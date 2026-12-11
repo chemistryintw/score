@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手機讀卡機</title>
+<meta name="claude:search" content="用手機拍照批改畫卡答案卡的讀卡工具，像學校的讀卡機。可下載 60 題 A–D 單選答案卡列印，輸入或掃描標準答案，拍照或一次上傳多張照片自動辨識座號與作答並算分。成績頁有全班分數、每題答對率與選項分布，可匯出 CSV。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE 實用、俐落，像老師桌上的批改工具
+   IDEA 答案卡本身：白紙、黑色定位塊、鉛筆畫記、紅筆批改
+   PICTURE 每個分頁的主角就是工作本身：答案卡預覽、答案格、掃描結果、成績表
+   COLOUR 紙白 + 墨黑，紅筆 #d62839 當重點，鉛筆灰當輔助；夜間是黑板般的深灰
+   TYPE Noto Sans TC 900 標題 / 400 內文；LAYOUT 單欄、頂部分頁，手機優先 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#141619);--card:light-dark(#fff,#1e2125);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#62676f,#9aa0a8);--line:light-dark(#dcdad3,#30343a);--red:light-dark(#d62839,#ff5a68);--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#b45309,#f0a54a);--soft:light-dark(#efede7,#262a2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+h2{font-size:22px;font-weight:900;margin:24px 0 6px;line-height:1.2}
+.note{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);font-weight:700}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.red{border-color:var(--red);color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.field input,.field textarea,.field select{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px}
+.logo{width:34px;height:46px;flex:none}
+header h1{font-size:24px;font-weight:900;margin:0;line-height:1.1}
+header p{margin:2px 0 0;font-size:13px;opacity:.75}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:6px;padding-bottom:6px}
+nav a{display:grid;place-items:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:15px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a small{font-size:11px;font-weight:500;opacity:.8}
+section{display:none;padding-bottom:60px}section.on{display:block}
+</style>
+<header><div class="wrap">
+<svg class="logo" viewBox="0 0 34 46" aria-hidden="true"><rect x="1" y="1" width="32" height="44" rx="2" fill="#fff"/><rect x="3" y="3" width="5" height="5" fill="#111"/><rect x="26" y="3" width="5" height="5" fill="#111"/><rect x="3" y="38" width="5" height="5" fill="#111"/><rect x="26" y="38" width="5" height="5" fill="#111"/><g fill="none" stroke="#888" stroke-width="1"><circle cx="11" cy="16" r="2.3"/><circle cx="17" cy="16" r="2.3"/><circle cx="23" cy="16" r="2.3"/><circle cx="11" cy="23" r="2.3"/><circle cx="23" cy="23" r="2.3"/><circle cx="11" cy="30" r="2.3"/><circle cx="17" cy="30" r="2.3"/></g><circle cx="17" cy="23" r="2.4" fill="#222"/><circle cx="23" cy="30" r="2.4" fill="#222"/><path d="M8 17l3 3 6-8" stroke="#d62839" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+<div><h1>手機讀卡機</h1><p id="hdr">拍照改畫卡・60 題 A–D 單選</p></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#card" data-t="card">答案卡<small>印出來</small></a>
+<a href="#key" data-t="key">標準答案<small id="nKey">尚未設定</small></a>
+<a href="#scan" data-t="scan">掃描<small id="nScan">0 張</small></a>
+<a href="#results" data-t="results">成績<small>分析</small></a>
+</div></nav>
+
+<style>
+.cardview{background:#fff;border-radius:6px;box-shadow:0 1px 2px #0002,0 8px 30px #0001;max-width:440px;margin:0 auto;aspect-ratio:210/297}
+.cardview svg{width:100%;height:100%;display:block}
+.steps{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding-left:34px;position:relative;font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700}
+</style>
+<section id="card"><div class="wrap">
+<h2>先印答案卡</h2>
+<p class="note">一張卡最多 60 題，小考只畫前面幾題就好。座號用畫卡的，掃描時會自動認出是誰。</p>
+<div class="row" style="margin-bottom:14px">
+<label class="field" style="flex:1 1 220px">印在卡上的標題（選填）<input id="cTitle" maxlength="20" placeholder="例如：○○補習班 理化"></label>
+<button class="btn pri" id="dlCard" style="align-self:end">下載答案卡 PDF</button>
+</div>
+<p class="note" id="dlMsg"></p>
+<div class="cardview" id="cardView"></div>
+<ol class="steps">
+<li>用 A4 紙列印，縮放選「實際大小」或「符合頁面」都可以。</li>
+<li>學生用 2B 鉛筆或深色原子筆畫卡（螢光筆、淺粉紅等太淡的顏色不行），座號兩格都要畫（例如 7 號畫 0 和 7）。</li>
+<li>四個角的黑色方塊和左上角的黑色長條不要遮住，掃描靠它們對位。</li>
+</ol>
+</div></section>
+
+<style>
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:6px 14px;margin-top:14px}
+.kq{display:flex;align-items:center;gap:4px}
+.kq b{width:26px;text-align:right;font-size:14px;margin-right:4px;font-variant-numeric:tabular-nums}
+.kq button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);padding:0}
+.kq button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.kq.miss b{color:var(--red)}
+</style>
+<section id="key"><div class="wrap">
+<h2>設定標準答案</h2>
+<p class="note">直接點選，或在下面一次打一串，例如 ABDC CBAD…（空格會略過）。也可以畫一張標準答案卡拍起來。</p>
+<div class="panel">
+<div class="row">
+<label class="field" style="flex:2 1 200px">考試名稱<input id="kExam" placeholder="例如：第二次段考 理化"></label>
+<label class="field" style="flex:1 1 90px">題數<input id="kN" type="number" min="1" max="60" inputmode="numeric"></label>
+<div class="field" style="flex:1 1 90px">每題<strong id="kPer" style="color:var(--ink);font-size:18px;padding:8px 0">–</strong></div>
+</div>
+<label class="field" style="margin-top:10px">快速輸入<input id="kText" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD…"></label>
+<div class="row" style="margin-top:12px"><label class="btn"><input type="file" accept="image/*" id="kPhoto" hidden>拍標準答案卡</label><span class="note" id="kMsg" style="margin:0"></span></div>
+</div>
+<div class="keygrid" id="keyGrid"></div>
+</div></section>
+
+<style>
+.bigpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 10px}
+.bigpick label{display:grid;place-items:center;text-align:center;gap:2px;min-height:96px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-weight:900;font-size:18px;cursor:pointer;padding:10px}
+.bigpick label.pri{background:var(--ink);color:var(--bg)}
+.bigpick small{font-weight:400;font-size:13px;opacity:.8}
+.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.log{display:grid;gap:8px;margin-top:10px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;cursor:pointer;text-align:left;width:100%}
+.item img{width:64px;height:84px;object-fit:cover;border-radius:6px;background:var(--soft)}
+.item .sc{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.item .t{font-weight:700}.item .s{font-size:13px;color:var(--mute)}
+.item.err{border-color:var(--red);cursor:default}.item.err .t{color:var(--red)}
+.w{color:var(--warn)}
+.livebtn{display:grid;place-items:center;text-align:center;gap:2px;width:100%;min-height:84px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:900;font-size:19px;margin-top:6px}
+.livebtn small{font-weight:400;font-size:13px;opacity:.9}
+.livebtn:disabled{background:var(--soft);border-color:var(--line);color:var(--mute)}
+.live{position:fixed;inset:0;z-index:15;background:#000;display:none;flex-direction:column;color:#fff}
+.live.on{display:flex}
+.live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
+.live .top b{font-size:18px}
+.live .stage{position:relative;flex:1;min-height:0}
+.live video,.live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.live .bot{padding:10px 14px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.pill{justify-self:center;background:#fff;color:#111;border-radius:999px;padding:10px 20px;font-weight:900;font-size:17px;text-align:center;max-width:100%}
+.pill.ok{background:#18a058;color:#fff}.pill.warn{background:#f5b301}
+.livelast{font-size:14px;text-align:center;opacity:.85;min-height:1.5em}
+.flash{animation:fl .35s}@keyframes fl{from{background:#18a058}to{background:#000}}
+</style>
+<section id="scan"><div class="wrap">
+<h2>拍照掃描</h2>
+<p class="note" id="scanHint">掃描前請先設定標準答案。</p>
+<button class="livebtn" id="liveGo">連續掃描<small id="liveSub">開鏡頭，對準就自動辨識，一張接一張</small></button>
+<div class="bigpick">
+<label class="pri"><input type="file" accept="image/*" capture="environment" id="sCam" hidden>拍一張<small>開相機拍</small></label>
+<label><input type="file" accept="image/*" multiple id="sMany" hidden>選多張照片<small>一次改一整疊</small></label>
+</div>
+<div class="prog" id="prog" hidden><i></i></div>
+<p class="note"><b>連續掃描</b>：答案卡一張一張放到鏡頭下，看到綠色「已讀取」就換下一張。<br><b>拍一張</b>：補拍個別的卡。<b>選多張照片</b>：先用相機拍完整疊再一次上傳，事務機掃描出來的 JPG 也可以。<br>拍照時：光線充足、紙放平、四個角的黑色方塊都要入鏡，歪一點沒關係。</p>
+<div class="log" id="log"></div>
+</div></section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:clamp(22px,6vw,32px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.big{font-weight:900;font-size:18px}
+.ia{display:grid;gap:6px}
+.iq{display:grid;grid-template-columns:42px 30px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}
+.iq .bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.iq .bar i{display:block;height:100%;background:var(--ok)}
+.iq.low .bar i{background:var(--red)}.iq.low b{color:var(--red)}
+.iq .d{grid-column:3/5;font-size:12px;color:var(--mute);margin-top:-4px}
+.empty{padding:30px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section id="results"><div class="wrap">
+<h2 id="rTitle">成績</h2>
+<div class="tiles" id="tiles"></div>
+<div id="rTable"></div>
+<div class="row" style="margin:14px 0">
+<button class="btn pri" id="dlCsv">下載成績 CSV</button>
+<button class="btn" id="cpTsv">複製到 Excel</button>
+<button class="btn red" id="clr">清除全部成績</button>
+</div>
+<p class="note" id="rMsg"></p>
+<h2>每題答對率</h2>
+<div class="row" style="justify-content:space-between"><p class="note" style="margin:0">紅色是答對率低於 50% 的題目。</p><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="iaSort"> 依答對率排序</label></div>
+<div class="ia" id="ia" style="margin-top:10px"></div>
+<h2>學生名單（選填）</h2>
+<p class="note">每行一位，格式「座號 姓名」，成績表就會顯示名字。</p>
+<label class="field"><textarea id="roster" rows="5" placeholder="1 王小明&#10;2 林小華"></textarea></label>
+</div></section>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
+.dlg.on{display:flex}
+.sheet{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px max(4vw,14px) 24px}
+.sheet h3{margin:0;font-size:20px;font-weight:900}
+.sheet img{width:100%;max-width:360px;display:block;margin:12px auto;border-radius:8px}
+.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px}
+.ans button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:14px;padding:4px;font-variant-numeric:tabular-nums}
+.ans button.r{border-color:var(--ok)}.ans button.x{border-color:var(--red);color:var(--red)}.ans button.m{border-color:var(--warn);color:var(--warn)}
+</style>
+<div class="live" id="live" role="dialog" aria-modal="true" aria-label="連續掃描">
+<div class="top"><b>本次 <span id="liveN">0</span> 張</b><button class="btn" id="liveStop" style="background:#fff;color:#111;border-color:#fff">結束掃描</button></div>
+<div class="stage" id="stage"><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas></div>
+<div class="bot"><div class="pill" id="pill">請把答案卡放進畫面</div><div class="livelast" id="liveLast"></div></div>
+</div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>// 答案卡版面：所有座標單位為 mm（A4 210 x 297）
+var OMRCard = (function () {
+  var L = {
+    W: 210, H: 297,
+    markers: [[15, 15], [195, 15], [195, 282], [15, 282]], // TL TR BR BL 中心
+    markerSize: 10,
+    bar: { x: 24, y: 12, w: 16, h: 6 },
+    seatCols: [166, 180], seatY0: 41.5, seatPitch: 4.3, seatR: 1.8,
+    qCols: [24, 84, 144], qY0: 100, qPitch: 8.6, qR: 2.5, optDx: 8, optX0: 12,
+    whiteRefs: [],
+    N: 60, OPTS: ['A', 'B', 'C', 'D']
+  };
+  for (var i = 0; i < 20; i += 3) { var y = L.qY0 + i * L.qPitch; L.whiteRefs.push([79, y], [139, y]); }
+  L.whiteRefs.push([140, 45], [140, 70], [125, 36], [125, 58]);
+
+  function qPos(q, k) { // q: 0..59, k: 0..3
+    var col = Math.floor(q / 20), row = q % 20;
+    return [L.qCols[col] + L.optX0 + k * L.optDx, L.qY0 + row * L.qPitch];
+  }
+  function seatPos(c, d) { return [L.seatCols[c], L.seatY0 + d * L.seatPitch]; }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  function svg(opts) {
+    opts = opts || {};
+    var f = "font-family=\"'Noto Sans TC','Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif\"";
+    var o = [];
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" ' + f + '>');
+    o.push('<rect width="210" height="297" fill="#fff"/>');
+    var m = L.markerSize / 2;
+    L.markers.forEach(function (p) { o.push('<rect x="' + (p[0] - m) + '" y="' + (p[1] - m) + '" width="' + L.markerSize + '" height="' + L.markerSize + '" fill="#000"/>'); });
+    o.push('<rect x="' + L.bar.x + '" y="' + L.bar.y + '" width="' + L.bar.w + '" height="' + L.bar.h + '" fill="#000"/>');
+    o.push('<text x="46" y="19.5" font-size="7" font-weight="700" fill="#111">答案卡</text>');
+    if (opts.title) o.push('<text x="72" y="19.2" font-size="4.2" fill="#333">' + esc(opts.title) + '</text>');
+    var labels = ['姓名', '班級', '科目'];
+    labels.forEach(function (t, i) {
+      var y = 32 + i * 11;
+      o.push('<text x="22" y="' + (y + 5.6) + '" font-size="3.6" fill="#333">' + t + '</text>');
+      o.push('<rect x="34" y="' + y + '" width="86" height="8" fill="none" stroke="#777" stroke-width="0.3" rx="0.8"/>');
+    });
+    // 座號
+    o.push('<text x="173" y="26.5" font-size="3.4" fill="#333" text-anchor="middle">座號</text>');
+    L.seatCols.forEach(function (x, c) {
+      o.push('<rect x="' + (x - 5) + '" y="29" width="10" height="7.5" fill="none" stroke="#777" stroke-width="0.3" rx="0.8"/>');
+      for (var d = 0; d < 10; d++) {
+        var p = seatPos(c, d);
+        o.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + L.seatR + '" fill="none" stroke="#555" stroke-width="0.22"/>');
+        o.push('<text x="' + p[0] + '" y="' + (p[1] + 0.85) + '" font-size="2.3" fill="#a0a0a0" text-anchor="middle">' + d + '</text>');
+      }
+    });
+    o.push('<text x="161" y="' + (L.seatY0 + 0.9) + '" font-size="2.2" fill="#888" text-anchor="end">十位</text>');
+    o.push('<text x="185" y="' + (L.seatY0 + 0.9) + '" font-size="2.2" fill="#888">個位</text>');
+    o.push('<text x="22" y="88" font-size="3.1" fill="#333">請用 2B 鉛筆或深色筆把圓圈塗滿，每題只畫一個；用鉛筆修改時請擦乾淨。</text>');
+    o.push('<line x1="22" y1="92" x2="188" y2="92" stroke="#bbb" stroke-width="0.3"/>');
+    for (var q = 0; q < L.N; q++) {
+      var col = Math.floor(q / 20), row = q % 20, x0 = L.qCols[col], y = L.qY0 + row * L.qPitch;
+      var bold = (q + 1) % 5 === 0;
+      o.push('<text x="' + (x0 + 7) + '" y="' + (y + 1.3) + '" font-size="3.6" text-anchor="end" fill="#111"' + (bold ? ' font-weight="700"' : '') + '>' + (q + 1) + '</text>');
+      for (var k = 0; k < 4; k++) {
+        var p = qPos(q, k);
+        o.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + L.qR + '" fill="none" stroke="#555" stroke-width="0.25"/>');
+        o.push('<text x="' + p[0] + '" y="' + (p[1] + 1.05) + '" font-size="2.9" fill="#a0a0a0" text-anchor="middle">' + L.OPTS[k] + '</text>');
+      }
+      if (row % 5 === 4 && row < 19) o.push('<line x1="' + (x0 + 8) + '" y1="' + (y + 4.3) + '" x2="' + (x0 + 51) + '" y2="' + (y + 4.3) + '" stroke="#ccc" stroke-width="0.25"/>');
+    }
+    o.push('<text x="105" y="285.2" font-size="2.6" fill="#999" text-anchor="middle">四個角的黑色方塊請勿遮住、塗改或折到</text>');
+    if (opts.fill) { // 測試用：畫上答案
+      opts.fill.forEach(function (a, q) { var k = L.OPTS.indexOf(a); if (k >= 0) { var p = qPos(q, k); o.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (L.qR * 0.85) + '" fill="#333"/>'); } });
+      if (opts.seat != null) { var s = ('0' + opts.seat).slice(-2); for (var c = 0; c < 2; c++) { var p = seatPos(c, +s[c]); o.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (L.seatR * 0.85) + '" fill="#333"/>'); } }
+    }
+    o.push('</svg>');
+    return o.join('');
+  }
+  return { L: L, qPos: qPos, seatPos: seatPos, svg: svg };
+})();
+</script>
+<script>// 讀卡辨識：灰階影像 → 找四角定位塊 → 透視轉換 → 讀圓圈
+var OMRReader = (function (Card) {
+  var L = Card.L;
+
+  function homography(src, dst) { // 4 組點，src(mm) → dst(px)
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    for (var c = 0; c < 8; c++) {
+      var p = c; for (var r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      var t = A[c]; A[c] = A[p]; A[p] = t; t = b[c]; b[c] = b[p]; b[p] = t;
+      if (Math.abs(A[c][c]) < 1e-12) return null;
+      for (r = 0; r < 8; r++) if (r !== c) {
+        var f = A[r][c] / A[c][c]; if (!f) continue;
+        for (var k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c];
+      }
+    }
+    var h = []; for (c = 0; c < 8; c++) h.push(b[c] / A[c][c]); h.push(1); return h;
+  }
+  function mapPt(h, x, y) { var w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; }
+
+  function toGray(data, w, h) { var g = new Uint8Array(w * h); for (var i = 0, j = 0; i < g.length; i++, j += 4) { var r = data[j], gg = data[j + 1], bb = data[j + 2]; g[i] = r < gg ? (r < bb ? r : bb) : (gg < bb ? gg : bb); } return g; }
+
+  function findMarkers(g, w, h) {
+    var W1 = w + 1, I = new Float64Array(W1 * (h + 1));
+    for (var y = 0; y < h; y++) { var s = 0; for (var x = 0; x < w; x++) { s += g[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + s; } }
+    var r = Math.max(8, Math.round(Math.max(w, h) / 14)), bin = new Uint8Array(w * h);
+    for (y = 0; y < h; y++) {
+      var y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (x = 0; x < w; x++) {
+        var x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        var sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+        var mean = sum / ((y1 - y0) * (x1 - x0));
+        if (g[y * w + x] < mean * 0.72) bin[y * w + x] = 1;
+      }
+    }
+    var lab = new Int32Array(w * h), stack = new Int32Array(w * h), comps = [], id = 0, M = Math.max(w, h);
+    var minS = M * 0.01, maxS = M * 0.15;
+    for (var i = 0; i < w * h; i++) {
+      if (!bin[i] || lab[i]) continue;
+      id++; var sp = 0; stack[sp++] = i; lab[i] = id;
+      var n = 0, sx = 0, sy = 0, mnx = w, mxx = 0, mny = h, mxy = 0;
+      while (sp) {
+        var p = stack[--sp], px = p % w, py = (p - px) / w;
+        n++; sx += px; sy += py;
+        if (px < mnx) mnx = px; if (px > mxx) mxx = px; if (py < mny) mny = py; if (py > mxy) mxy = py;
+        if (px > 0 && bin[p - 1] && !lab[p - 1]) { lab[p - 1] = id; stack[sp++] = p - 1; }
+        if (px < w - 1 && bin[p + 1] && !lab[p + 1]) { lab[p + 1] = id; stack[sp++] = p + 1; }
+        if (py > 0 && bin[p - w] && !lab[p - w]) { lab[p - w] = id; stack[sp++] = p - w; }
+        if (py < h - 1 && bin[p + w] && !lab[p + w]) { lab[p + w] = id; stack[sp++] = p + w; }
+      }
+      var bw = mxx - mnx + 1, bh = mxy - mny + 1;
+      if (bw < minS || bh < minS || bw > maxS || bh > maxS) continue;
+      var asp = bw / bh; if (asp < 0.55 || asp > 1.8) continue;
+      var fill = n / (bw * bh); if (fill < 0.72) continue;
+      comps.push({ x: sx / n, y: sy / n, n: n, fill: fill });
+    }
+    comps.sort(function (a, b) { return b.n - a.n; });
+    return comps.slice(0, 12);
+  }
+
+  function area(q) { var a = 0; for (var i = 0; i < 4; i++) { var p = q[i], n = q[(i + 1) % 4]; a += p.x * n.y - n.x * p.y; } return a / 2; }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  function sampler(g, w, h, H) {
+    return function (cx, cy, r) { // mm 圓內平均灰階
+      var s = 0, n = 0, st = r / 3;
+      for (var dy = -r; dy <= r + 1e-9; dy += st) for (var dx = -r; dx <= r + 1e-9; dx += st) {
+        if (dx * dx + dy * dy > r * r + 1e-9) continue;
+        var p = mapPt(H, cx + dx, cy + dy), x = Math.round(p[0]), y = Math.round(p[1]);
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        s += g[y * w + x]; n++;
+      }
+      return n ? s / n : 255;
+    };
+  }
+
+  function locate(g, w, h) {
+    var c = findMarkers(g, w, h);
+    if (c.length < 4) return { ok: false, reason: '找不到四個角的黑色方塊' };
+    var best = null, M = Math.max(w, h);
+    for (var a = 0; a < c.length; a++) for (var b = a + 1; b < c.length; b++) for (var d = b + 1; d < c.length; d++) for (var e = d + 1; e < c.length; e++) {
+      var pts = [c[a], c[b], c[d], c[e]];
+      var ns = pts.map(function (p) { return p.n; });
+      if (Math.max.apply(null, ns) / Math.min.apply(null, ns) > 3.5) continue;
+      var cx = 0, cy = 0; pts.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; });
+      pts.sort(function (p, q) { return Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx); });
+      var ar = area(pts); if (ar <= 0) continue;
+      var conv = true;
+      for (var i = 0; i < 4; i++) { var p0 = pts[i], p1 = pts[(i + 1) % 4], p2 = pts[(i + 2) % 4]; if ((p1.x - p0.x) * (p2.y - p1.y) - (p1.y - p0.y) * (p2.x - p1.x) <= 0) conv = false; }
+      if (!conv) continue;
+      var side = Math.sqrt(ar / (180 * 267)) * 10, msz = Math.sqrt(ns.reduce(function (s, v) { return s + v; }, 0) / 4);
+      if (msz / side < 0.45 || msz / side > 1.9) continue;
+      if (!best || ar > best.ar) best = { ar: ar, pts: pts };
+    }
+    if (!best) return { ok: false, reason: '找不到四個角的黑色方塊' };
+    if (best.ar < w * h * 0.05) return { ok: false, reason: '答案卡太小，請靠近一點拍' };
+    var cand = [];
+    for (var s = 0; s < 4; s++) {
+      var q = [0, 1, 2, 3].map(function (k) { return best.pts[(s + k) % 4]; });
+      var hor = dist(q[0], q[1]) + dist(q[2], q[3]), ver = dist(q[1], q[2]) + dist(q[3], q[0]);
+      var ratio = ver / hor; if (ratio < 1.05 || ratio > 2.1) continue;
+      var H = homography(L.markers, q.map(function (p) { return [p.x, p.y]; })); if (!H) continue;
+      var S = sampler(g, w, h, H);
+      var wr = L.whiteRefs.map(function (p) { return S(p[0], p[1], 1.2); }).sort(function (x, y) { return x - y; });
+      var white = wr[Math.floor(wr.length * 0.6)];
+      var black = L.markers.reduce(function (t, p) { return t + S(p[0], p[1], 2.5); }, 0) / 4;
+      if (white - black < 30) continue;
+      var bar = S(L.bar.x + 5, 15, 1.6) + S(L.bar.x + 11, 15, 1.6);
+      var barFill = (white - bar / 2) / (white - black);
+      cand.push({ H: H, white: white, black: black, barFill: barFill, quad: q });
+    }
+    cand.sort(function (a, b) { return b.barFill - a.barFill; });
+    if (!cand.length || cand[0].barFill < 0.5) return { ok: false, reason: '無法判斷答案卡方向，請確認左上角的黑色長條有入鏡' };
+    var r = cand[0]; r.ok = true; return r;
+  }
+
+  var TH = 0.37;
+  function pick(f) {
+    var o = f.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; });
+    if (o[0][0] < TH) return -1;
+    if (o[1][0] >= TH && o[1][0] > o[0][0] * 0.62) return -2;
+    return o[0][1];
+  }
+
+  function read(g, w, h) {
+    var loc = locate(g, w, h);
+    if (!loc.ok) return loc;
+    var S = sampler(g, w, h, loc.H), rng = loc.white - loc.black;
+    function fillAt(p, r) { return Math.max(0, Math.min(1, (loc.white - S(p[0], p[1], r)) / rng)); }
+    var answers = [], fills = [];
+    for (var q = 0; q < L.N; q++) {
+      var f = [0, 1, 2, 3].map(function (k) { return fillAt(Card.qPos(q, k), L.qR * 0.62); });
+      fills.push(f);
+      var k = pick(f); answers.push(k >= 0 ? L.OPTS[k] : k === -2 ? '*' : '');
+    }
+    var digits = [], seatOk = true, seatFills = [];
+    for (var c = 0; c < 2; c++) {
+      var f2 = []; for (var d = 0; d < 10; d++) f2.push(fillAt(Card.seatPos(c, d), L.seatR * 0.62));
+      seatFills.push(f2);
+      var dd = pick(f2); if (dd < 0) seatOk = false; digits.push(dd);
+    }
+    return { ok: true, H: loc.H, quad: loc.quad, answers: answers, fills: fills, seatFills: seatFills,
+      seat: seatOk ? digits[0] * 10 + digits[1] : null, seatErr: seatOk ? '' : (digits.indexOf(-2) >= 0 ? '座號畫了兩個以上' : '座號沒有畫') };
+  }
+
+  return { read: read, toGray: toGray, mapPt: mapPt, locate: locate };
+})(OMRCard);
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), O=['A','B','C','D'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='omr-v1';
+let S={title:'',exam:'',n:20,key:Array(60).fill(''),roster:'',stu:{}};
+try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)S=Object.assign(S,t);}catch(e){}
+const thumbs={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let dl=null;
+
+// 分頁
+const tabs=['card','key','scan','results'];
+function route(){const t=tabs.includes(location.hash.slice(1))?location.hash.slice(1):(S.key.slice(0,S.n).some(Boolean)?'scan':'card');
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+  if(t==='results')renderResults();}
+addEventListener('hashchange',route);
+
+// 答案卡
+function renderCard(){$('#cardView').innerHTML=OMRCard.svg({title:S.title});}
+$('#cTitle').value=S.title;
+$('#cTitle').addEventListener('input',e=>{S.title=e.target.value;save();renderCard();});
+$('#dlCard').addEventListener('click',async()=>{
+  const msg=$('#dlMsg');
+  if(!dl){msg.textContent='這個檢視方式無法下載檔案，請在 claude.ai 打開此頁面。';return;}
+  if(!window.jspdf){msg.textContent='PDF 工具還在載入，請稍等再按一次。';return;}
+  msg.textContent='產生中…';
+  try{
+    const svg=OMRCard.svg({title:S.title}).replace('width="210mm" height="297mm"','width="1654" height="2339"');
+    const img=new Image();img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    await img.decode();
+    const c=document.createElement('canvas');c.width=1654;c.height=2339;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+    await dl.save({filename:'答案卡_60題.pdf',data:pdf.output('blob')});msg.textContent='已下載。';
+  }catch(e){msg.textContent='沒有下載成功：'+(e&&e.message||e);}
+});
+
+// 標準答案
+const filledKey=()=>S.key.slice(0,S.n).filter(Boolean).length;
+function per(){return Math.round(10000/S.n)/100;}
+function renderKey(){
+  $('#kN').value=S.n;$('#kExam').value=S.exam;$('#kPer').textContent=per()+' 分';
+  $('#kText').value=S.key.slice(0,S.n).map(a=>a||'_').join('').replace(/_+$/,'');
+  let h='';for(let q=0;q<S.n;q++)h+=`<div class="kq${S.key[q]?'':' miss'}"><b>${q+1}</b>${O.map(o=>`<button data-q="${q}" data-o="${o}" class="${S.key[q]===o?'on':''}" aria-label="第${q+1}題 ${o}">${o}</button>`).join('')}</div>`;
+  $('#keyGrid').innerHTML=h;updateNav();}
+function updateNav(){const f=filledKey();$('#nKey').textContent=f===S.n?S.n+' 題':f?`${f}/${S.n} 題`:'尚未設定';
+  $('#nScan').textContent=Object.keys(S.stu).length+' 張';
+  $('#scanHint').textContent=f===S.n?`${S.exam||'本次考試'}：${S.n} 題，每題 ${per()} 分。`:'標準答案還沒設定完整，掃描結果會先保留，設定好會自動重新計分。';
+  $('#hdr').textContent=S.exam?`${S.exam}・${S.n} 題`:'拍照改畫卡・60 題 A–D 單選';}
+$('#keyGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=+b.dataset.q;S.key[q]=S.key[q]===b.dataset.o?'':b.dataset.o;save();renderKey();});
+$('#kN').addEventListener('change',e=>{S.n=Math.max(1,Math.min(60,parseInt(e.target.value)||1));save();renderKey();});
+$('#kExam').addEventListener('input',e=>{S.exam=e.target.value;save();updateNav();});
+$('#kText').addEventListener('change',e=>{
+  const v=e.target.value.toUpperCase().replace(/[1-4]/g,d=>O[d-1]).replace(/[^ABCD_]/g,'');
+  for(let q=0;q<60;q++)S.key[q]=q<v.length&&v[q]!=='_'?v[q]:'';
+  if(v.length>S.n)S.n=Math.min(60,v.length);save();renderKey();});
+$('#kPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('#kMsg').textContent='辨識中…';
+  try{const r=await readFile(f);if(!r.ok){$('#kMsg').textContent=r.reason;return;}
+    const last=r.answers.reduce((m,a,i)=>a?i:m,-1);if(last<0){$('#kMsg').textContent='卡上沒有讀到任何答案。';return;}
+    S.n=last+1;S.key=r.answers.map(a=>a==='*'?'':a);save();renderKey();
+    const m=r.answers.slice(0,S.n).filter(a=>a==='*').length,b=r.answers.slice(0,S.n).filter(a=>!a).length;
+    $('#kMsg').textContent=`讀到 ${S.n} 題`+(m||b?`，有 ${b} 題空白、${m} 題多畫，請在下面補上`:'，請再核對一次');
+  }catch(err){$('#kMsg').textContent='讀取失敗：'+err.message;}});
+
+// 讀圖
+function readSrc(src,sw,sh,max){
+  const sc=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*sc),h=Math.round(sh*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);
+  const r=OMRReader.read(OMRReader.toGray(x.getImageData(0,0,w,h).data,w,h),w,h);r.canvas=c;r.w=w;r.h=h;return r;
+}
+async function readFile(file){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    return readSrc(img,img.naturalWidth,img.naturalHeight,1400);
+  }finally{URL.revokeObjectURL(url);}
+}
+function thumb(r,key){ // 在照片上標示讀到的畫記
+  const c=r.canvas,x=c.getContext('2d'),L=OMRCard.L;
+  const px=(p)=>OMRReader.mapPt(r.H,p[0],p[1]);
+  const unit=Math.hypot(...[0,1].map(i=>px([1,0])[i]-px([0,0])[i]));
+  x.lineWidth=Math.max(2,unit*0.6);
+  r.answers.forEach((a,q)=>{if(q>=S.n)return;const k=O.indexOf(a);
+    if(k>=0){const p=px(OMRCard.qPos(q,k));x.strokeStyle=key[q]?(key[q]===a?'#18a058':'#e0243a'):'#2563eb';x.beginPath();x.arc(p[0],p[1],unit*3.4,0,7);x.stroke();}
+    else{const p=px(OMRCard.qPos(q,-1));x.fillStyle='#e08a00';x.beginPath();x.arc(p[0],p[1],unit*1.6,0,7);x.fill();}});
+  const t=document.createElement('canvas'),s=Math.min(1,700/Math.max(c.width,c.height));t.width=c.width*s;t.height=c.height*s;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  return t.toDataURL('image/jpeg',0.7);
+}
+function grade(ans){let ok=0,blank=0,multi=0;for(let q=0;q<S.n;q++){if(ans[q]==='*')multi++;else if(!ans[q])blank++;else if(ans[q]===S.key[q])ok++;}
+  return {ok,blank,multi,score:Math.round(ok*1000/S.n)/10};}
+const names=()=>{const m={};S.roster.split('\n').forEach(l=>{const t=l.trim().match(/^(\d+)[\s,、.:：\t]+(.+)$/);if(t)m[+t[1]]=t[2].trim();});return m;};
+const flags=g=>[g.blank?g.blank+' 題空白':'',g.multi?g.multi+' 題多畫':''].filter(Boolean).join('、');
+
+let busy=false;
+async function scanFiles(files){
+  if(busy||!files.length)return;busy=true;
+  const pg=$('#prog');pg.hidden=false;const bar=pg.firstElementChild;
+  for(let i=0;i<files.length;i++){
+    bar.style.width=(i/files.length*100)+'%';
+    let r;try{r=await readFile(files[i]);}catch(e){r={ok:false,reason:'無法讀取這張照片'};}
+    if(r.ok&&r.seat==null){r={ok:false,reason:r.seatErr+'，請補畫座號後重拍',img:thumb(r,S.key)};}
+    addLog(r,files[i].name);
+    await new Promise(z=>setTimeout(z,0));
+  }
+  bar.style.width='100%';setTimeout(()=>pg.hidden=true,600);busy=false;save();updateNav();
+}
+function addLog(r,fname){
+  const el=document.createElement('button');el.type='button';el.className='item'+(r.ok?'':' err');
+  if(!r.ok){el.innerHTML=`${r.img?`<img src="${r.img}" alt="">`:'<img alt="">'}<div><div class="t">沒有讀到</div><div class="s">${esc(r.reason)}</div><div class="s">${esc(fname)}</div></div><span></span>`;}
+  else{const seat=r.seat,prev=S.stu[seat],same=prev&&prev.a.join()===r.answers.join();
+    S.stu[seat]={a:r.answers,t:Date.now()};thumbs[seat]=thumb(r,S.key);
+    const g=grade(r.answers),nm=names()[seat]||'',f=flags(g);
+    el.dataset.seat=seat;
+    el.innerHTML=`<img src="${thumbs[seat]}" alt=""><div><div class="t">${seat} 號 ${esc(nm)}</div><div class="s">答對 ${g.ok}/${S.n}${prev?(same?'・重複掃描':'・已更新先前的結果'):''}</div>${f?`<div class="s w">${f}</div>`:''}</div><span class="sc">${g.score}</span>`;}
+  $('#log').prepend(el);
+}
+// 連續掃描
+let stream=null,liveOn=false,stable=0,lastSig='',capSig='',liveN=0,actx=null;
+const canLive=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;
+if(!canLive){$('#liveGo').disabled=true;$('#liveSub').textContent='這裡無法開鏡頭；放到 https 網站（例如 GitHub Pages）就能用';}
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=1320;g.gain.value=0.15;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+0.09);}catch(e){}}
+$('#liveGo').addEventListener('click',async()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});}
+  catch(e){$('#liveGo').disabled=true;$('#liveSub').textContent='沒辦法開鏡頭（可能沒有允許相機權限，或這個頁面不允許）。可以改用「拍一張」。';return;}
+  const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});
+  liveN=0;$('#liveN').textContent=0;$('#liveLast').textContent='';stable=0;lastSig='';capSig='';
+  $('#live').classList.add('on');liveOn=true;tick();
+});
+function stopLive(){liveOn=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#live').classList.remove('on');save();updateNav();}
+$('#liveStop').addEventListener('click',stopLive);
+function pill(t,c){const p=$('#pill');p.textContent=t;p.className='pill'+(c?' '+c:'');}
+function drawQuad(r,color){
+  const v=$('#vid'),o=$('#ovl'),vw=o.clientWidth,vh=o.clientHeight;o.width=vw;o.height=vh;const x=o.getContext('2d');x.clearRect(0,0,vw,vh);
+  if(!r||!r.quad)return;const s=Math.min(vw/r.w,vh/r.h),ox=(vw-r.w*s)/2,oy=(vh-r.h*s)/2;
+  x.strokeStyle=color;x.lineWidth=4;x.beginPath();r.quad.forEach((p,i)=>{const X=ox+p.x*s,Y=oy+p.y*s;i?x.lineTo(X,Y):x.moveTo(X,Y);});x.closePath();x.stroke();
+}
+function tick(){
+  if(!liveOn)return;const v=$('#vid');
+  if(v.readyState>=2&&v.videoWidth){
+    let r;try{r=readSrc(v,v.videoWidth,v.videoHeight,1100);}catch(e){r={ok:false,reason:'辨識失敗'};}
+    if(!r.ok){stable=0;lastSig='';drawQuad(null);pill(/^(找不到|無法判斷)/.test(r.reason)?'請把答案卡放進畫面，四個角都要入鏡':r.reason);}
+    else if(r.seat==null){stable=0;drawQuad(r,'#f5b301');pill(r.seatErr,'warn');}
+    else{const sig=r.seat+':'+r.answers.join('');stable=sig===lastSig?stable+1:1;lastSig=sig;
+      if(sig===capSig){drawQuad(r,'#18a058');pill(`✓ ${r.seat} 號已讀取，請換下一張`,'ok');}
+      else if(stable>=3){capSig=sig;addLog(r,'連續掃描');liveN++;$('#liveN').textContent=liveN;
+        const g=grade(r.answers),f=flags(g);$('#liveLast').textContent=`${r.seat} 號 ${names()[r.seat]||''}・${g.score} 分${f?'・'+f:''}`;
+        drawQuad(r,'#18a058');pill(`✓ ${r.seat} 號已讀取，請換下一張`,'ok');beep();try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+        const st=$('#live');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');save();}
+      else{drawQuad(r,'#ffffff');pill('辨識中，請拿穩…');}}
+  }
+  setTimeout(tick,120);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOn)stopLive();});
+
+$('#sCam').addEventListener('change',e=>{scanFiles([...e.target.files]);e.target.value='';});
+$('#sMany').addEventListener('change',e=>{scanFiles([...e.target.files]);e.target.value='';});
+$('#log').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b)openStu(+b.dataset.seat);});
+
+// 成績
+function rows(){const nm=names();return Object.keys(S.stu).map(Number).sort((a,b)=>a-b).map(s=>({s,nm:nm[s]||'',g:grade(S.stu[s].a),a:S.stu[s].a}));}
+function renderResults(){
+  const R=rows();$('#rTitle').textContent=S.exam?S.exam+' 成績':'成績';
+  if(!R.length){$('#tiles').innerHTML='';$('#rTable').innerHTML='<div class="empty">還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';return;}
+  const sc=R.map(r=>r.g.score),avg=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10;
+  $('#tiles').innerHTML=[[R.length,'人'],[avg,'平均'],[Math.max(...sc),'最高'],[Math.min(...sc),'最低']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#rTable').innerHTML=`<table class="stack"><thead><tr><th>座號</th><th>姓名</th><th>分數</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${r.g.score}</td><td class="n">${r.g.ok}/${S.n}</td><td class="w">${flags(r.g)}</td></tr>`).join('')}</tbody></table>`;
+  let ia=[];for(let q=0;q<S.n;q++){const cnt={A:0,B:0,C:0,D:0,'':0,'*':0};R.forEach(r=>cnt[r.a[q]||'']++);const ok=S.key[q]?cnt[S.key[q]]:0;ia.push({q,cnt,p:Math.round(ok/R.length*100)});}
+  if($('#iaSort').checked)ia.sort((a,b)=>a.p-b.p);
+  $('#ia').innerHTML=ia.map(i=>`<div class="iq${S.key[i.q]&&i.p<50?' low':''}"><b>${i.q+1}</b><span>${S.key[i.q]||'–'}</span><div class="bar"><i style="width:${i.p}%"></i></div><b style="text-align:right">${S.key[i.q]?i.p+'%':''}</b><div class="d">${O.map(o=>`${o} ${i.cnt[o]}`).join('・')}${i.cnt['']?'・空白 '+i.cnt['']:''}${i.cnt['*']?'・多畫 '+i.cnt['*']:''}</div></div>`).join('');
+}
+$('#iaSort').addEventListener('change',renderResults);
+$('#rTable').addEventListener('click',e=>{const t=e.target.closest('tr[data-seat]');if(t)openStu(+t.dataset.seat);});
+$('#roster').value=S.roster;$('#roster').addEventListener('input',e=>{S.roster=e.target.value;save();renderResults();});
+function table(){return [['座號','姓名','分數','答對','空白','多畫',...Array.from({length:S.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...S.key.slice(0,S.n)],...rows().map(r=>[r.s,r.nm,r.g.score,r.g.ok,r.g.blank,r.g.multi,...r.a.slice(0,S.n)])];}
+$('#dlCsv').addEventListener('click',async()=>{const m=$('#rMsg');if(!dl){m.textContent='這個檢視方式無法下載，請改用「複製到 Excel」。';return;}
+  const csv='﻿'+table().map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\r\n');
+  try{await dl.save({filename:(S.exam||'成績')+'.csv',data:new Blob([csv],{type:'text/csv'})});m.textContent='已下載。';}catch(e){m.textContent='沒有下載成功。';}});
+$('#cpTsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(table().map(r=>r.join('\t')).join('\n'));$('#rMsg').textContent='已複製，到 Excel 或 Google 試算表貼上即可。';}catch(e){$('#rMsg').textContent='這裡不允許複製。';}});
+$('#clr').addEventListener('click',()=>{openDlg(`<h3>清除全部成績？</h3><p class="note">會刪掉 ${Object.keys(S.stu).length} 位學生的掃描結果，標準答案會保留。這個動作不能復原。</p><div class="row"><button class="btn red" id="yes">清除</button><button class="btn" data-close>取消</button></div>`);
+  $('#yes').onclick=()=>{S.stu={};for(const k in thumbs)delete thumbs[k];$('#log').innerHTML='';save();updateNav();renderResults();closeDlg();};});
+
+// 學生詳細／手動修正
+function openDlg(h){$('#sheet').innerHTML=h;$('#dlg').classList.add('on');}
+function closeDlg(){$('#dlg').classList.remove('on');}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.closest('[data-close]'))closeDlg();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg();});
+function openStu(seat){const st=S.stu[seat];if(!st)return;const g=grade(st.a),nm=names()[seat]||'';
+  const cells=Array.from({length:S.n},(_,q)=>{const a=st.a[q],k=S.key[q],c=a==='*'?'m':!a?'m':k&&a===k?'r':k?'x':'';return `<button data-q="${q}" class="${c}">${q+1}. ${a==='*'?'多畫':a||'空白'}${k&&a!==k?` <small>(${k})</small>`:''}</button>`;}).join('');
+  openDlg(`<div class="row" style="justify-content:space-between"><h3>${seat} 號 ${esc(nm)}・${g.score} 分</h3><button class="btn" data-close>關閉</button></div>
+  <p class="note">點一題可以手動改答案（A→B→C→D→空白）。綠框答對、紅框答錯，括號是正確答案。</p>${thumbs[seat]?`<img src="${thumbs[seat]}" alt="掃描的答案卡">`:''}
+  <div class="ans" id="ans">${cells}</div><div class="row" style="margin-top:16px"><button class="btn red" id="del">刪除這張</button></div>`);
+  $('#ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=+b.dataset.q,cur=st.a[q],seq=['A','B','C','D',''];st.a[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];save();openStu(seat);renderResults();};
+  $('#del').onclick=()=>{delete S.stu[seat];delete thumbs[seat];document.querySelectorAll(`#log [data-seat="${seat}"]`).forEach(n=>n.remove());save();updateNav();renderResults();closeDlg();};
+}
+
+renderCard();renderKey();route();
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d;}).catch(()=>{});
+else dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}};
+}
+</script>
+</body>
+</html>
