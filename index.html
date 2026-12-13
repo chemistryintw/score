@@ -162,7 +162,8 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 .live{position:fixed;inset:0;z-index:15;background:#000;display:none;flex-direction:column;color:#fff}
 .live.on{display:flex}
 .live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
-.live .top b{font-size:16px}
+.live .top b{font-size:15px}
+#liveTorch.on{background:#ffd60a!important;color:#000!important;border-color:#ffd60a!important}
 .live .stage{position:relative;flex:1;min-height:0}
 .live video,.live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .live .bot{padding:10px 14px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
@@ -256,7 +257,7 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .ans button.r{border-color:var(--ok)}.ans button.x{border-color:var(--red);color:var(--red)}.ans button.m{border-color:var(--warn);color:var(--warn)}
 </style>
 <div class="live" id="live" role="dialog" aria-modal="true" aria-label="連續掃描">
-<div class="top"><b><span id="liveEx"></span>・本次 <span id="liveN">0</span> 張</b><button class="btn" id="liveStop" style="background:#fff;color:#111;border-color:#fff">結束掃描</button></div>
+<div class="top"><b><span id="liveEx"></span>・本次 <span id="liveN">0</span> 張</b><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="liveTorch" style="background:#000;color:#fff;border-color:#fff">補光：關</button><button class="btn" id="liveStop" style="background:#fff;color:#111;border-color:#fff">結束掃描</button></span></div>
 <div class="stage"><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas></div>
 <div class="bot"><div class="pill" id="pill">請把答案卡放進畫面</div><div class="livelast" id="liveLast"></div></div>
 </div>
@@ -469,8 +470,7 @@ var OMRReader = (function (Card) {
     var r = cand[0]; r.ok = true; return r;
   }
 
-  var TH = 0.37;
-  function pick(f) {
+  function pick(f, TH) {
     var o = f.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; });
     if (o[0][0] < TH) return -1;
     if (o[1][0] >= TH && o[1][0] > o[0][0] * 0.62) return -2;
@@ -482,19 +482,32 @@ var OMRReader = (function (Card) {
     if (!loc.ok) return loc;
     var S = sampler(g, w, h, loc.H), rng = loc.white - loc.black;
     function fillAt(p, r) { return Math.max(0, Math.min(1, (loc.white - S(p[0], p[1], r)) / rng)); }
-    var answers = [], fills = [];
-    for (var q = 0; q < L.N; q++) {
-      var f = [0, 1, 2, 3].map(function (k) { return fillAt(Card.qPos(q, k), L.qR * 0.62); });
-      fills.push(f);
-      var k = pick(f); answers.push(k >= 0 ? L.OPTS[k] : k === -2 ? '*' : '');
+    // 用每題圓圈之間的白紙當「局部白色」，抵消光線不均（一邊亮一邊暗）
+    function localFill(pts, r, gapR) {
+      var wl = [];
+      for (var i = 0; i + 1 < pts.length; i++) wl.push(S((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2, gapR));
+      wl.sort(function (a, b) { return b - a; });
+      var wloc = Math.max(wl[Math.min(1, wl.length - 1)], loc.black + 30), rr = Math.max(20, wloc - loc.black);
+      return pts.map(function (p) { return Math.max(0, Math.min(1, (wloc - S(p[0], p[1], r)) / rr)); });
     }
+    var answers = [], fills = [], all = [];
+    for (var q = 0; q < L.N; q++) {
+      var f = localFill([0, 1, 2, 3].map(function (k) { return Card.qPos(q, k); }), L.qR * 0.62, 0.6);
+      fills.push(f); all.push.apply(all, f);
+    }
+    // 依這張卡空白圓圈的底色自動調整門檻，淺色鉛筆也讀得到
+    all.sort(function (a, b) { return a - b; });
+    var base = all[Math.floor(all.length * 0.4)];
+    var TH = Math.max(0.2, Math.min(0.35, base + 0.14));
+    fills.forEach(function (f) { var k = pick(f, TH); answers.push(k >= 0 ? L.OPTS[k] : k === -2 ? '*' : ''); });
     var digits = [], seatOk = true, seatFills = [];
     for (var c = 0; c < 2; c++) {
-      var f2 = []; for (var d = 0; d < 10; d++) f2.push(fillAt(Card.seatPos(c, d), L.seatR * 0.62));
+      var sp = []; for (var d = 0; d < 10; d++) sp.push(Card.seatPos(c, d));
+      var f2 = localFill(sp, L.seatR * 0.62, 0.45);
       seatFills.push(f2);
-      var dd = pick(f2); if (dd < 0) seatOk = false; digits.push(dd);
+      var dd = pick(f2, TH); if (dd < 0) seatOk = false; digits.push(dd);
     }
-    return { ok: true, H: loc.H, quad: loc.quad, answers: answers, fills: fills, seatFills: seatFills,
+    return { ok: true, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, fills: fills, seatFills: seatFills,
       seat: seatOk ? digits[0] * 10 + digits[1] : null, seatErr: seatOk ? '' : (digits.indexOf(-2) >= 0 ? '座號畫了兩個以上' : '座號沒有畫') };
   }
 
@@ -743,8 +756,17 @@ $('#liveGo').addEventListener('click',async()=>{
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});}
   catch(e){$('#liveGo').disabled=true;$('#liveSub').textContent='沒辦法開鏡頭（可能沒有允許相機權限，或這個頁面不允許）。可以改用「拍一張」。';return;}
   const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});
+  torchOn=false;setTorchBtn();
   liveN=0;$('#liveN').textContent=0;$('#liveLast').textContent='';$('#liveEx').textContent=exLabel(E());stable=0;lastSig='';capSig='';
   $('#live').classList.add('on');liveOn=true;tick();});
+let torchOn=false;
+function torchCaps(){try{const t=stream&&stream.getVideoTracks()[0];return !!(t&&t.getCapabilities&&t.getCapabilities().torch);}catch(e){return false;}}
+function setTorchBtn(){const b=$('#liveTorch');b.textContent='補光：'+(torchOn?'開':'關');b.classList.toggle('on',torchOn);}
+$('#liveTorch').addEventListener('click',async()=>{
+  const t=stream&&stream.getVideoTracks()[0];
+  if(!t||!torchCaps()){$('#liveLast').textContent='這支手機的瀏覽器不讓網頁開閃光燈（iPhone 常見）。請改用檯燈、靠窗邊，或請旁人用另一支手機的手電筒照。';return;}
+  try{await t.applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;setTorchBtn();}
+  catch(e){$('#liveLast').textContent='開閃光燈失敗，請改用檯燈補光。';}});
 function stopLive(){liveOn=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#live').classList.remove('on');save();updateNav();}
 $('#liveStop').addEventListener('click',stopLive);
 function pill(t,c){const p=$('#pill');p.textContent=t;p.className='pill'+(c?' '+c:'');}
@@ -862,10 +884,10 @@ $('#pSlip').addEventListener('click',async()=>{const e=E();if(!Object.keys(e.stu
 $('#cpRep').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(repText(E()));$('#rMsg').textContent='已複製讀卡結果文字。';}catch(err){$('#rMsg').textContent='這裡不允許複製。';}});
 
 // 匯出
-function examTable(e){const R=rowsOf(e),cap=isCap(e);return [['座號','姓名',cap?'等級':'分數','答對','空白','多畫',...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,cap?r.g.level:r.g.score,r.g.ok,r.g.blank,r.g.multi,...r.a.slice(0,e.n).map(a=>a==='*'?'多畫':a)])];}
-function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班級',C(e.classId).name],['考試',e.name],cap?['題數',e.n,'計分','會考等級',...LV.slice(0,6).map((l,i)=>l+'≥'+(e.cap||CAP0)[i])]:['題數',e.n,'每題',per(e)],[]];
+function examTable(e){const R=rowsOf(e),cap=isCap(e);return [['座號','姓名',cap?'等級':'分數','答對','空白','多畫',...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,cap?r.g.level:r.g.score,r.g.ok,r.g.blank,r.g.multi,...marks(e,r.a)])];}
+function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班級',C(e.classId).name],['考試',e.name],cap?['題數',e.n,'計分','會考等級',...LV.slice(0,6).map((l,i)=>l+'≥'+(e.cap||CAP0)[i])]:['題數',e.n,'每題',per(e)],['說明','每題欄位：. 答對，字母是答錯時畫的答案，- 空白，* 多畫'],[]];
   examTable(e).forEach(r=>aoa.push(r));aoa.push([]);
-  aoa.push(['讀卡結果','（. 答對　- 空白　* 多畫）']);aoa.push(['','標準答案',grp(e.key.slice(0,e.n).map(k=>k||'-'))]);R.forEach(r=>aoa.push([r.s,r.nm,grp(marks(e,r.a))]));aoa.push([]);
+  aoa.push(['讀卡結果','（. 答對，字母是答錯時畫的答案，- 空白，* 多畫）']);aoa.push(['','標準答案',grp(e.key.slice(0,e.n).map(k=>k||'-'))]);R.forEach(r=>aoa.push([r.s,r.nm,grp(marks(e,r.a))]));aoa.push([]);
   if(st){if(cap){aoa.push(['人數','平均答對','中位數','最多','最少','標準差']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd]);aoa.push([]);
       aoa.push(['等級分布',...LV]);aoa.push(['人數',...st.lv]);aoa.push([]);}
     else{aoa.push(['人數','平均','中位數','最高','最低','標準差','及格率']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']);aoa.push([]);
@@ -873,7 +895,7 @@ function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班�
     aoa.push(['成績分布',...bins.map((_,i)=>`${i*10}-${i<9?i*10+9:100}`)]);aoa.push(['人數',...bins]);aoa.push([]);}
     aoa.push(['題號','正確答案','答對率','A','B','C','D','空白','多畫','鑑別度']);
     items(e,R).forEach(i=>aoa.push([i.q+1,e.key[i.q]||'',e.key[i.q]?i.p/100:'',i.cnt.A,i.cnt.B,i.cnt.C,i.cnt.D,i.cnt[''],i.cnt['*'],i.d??'']));}
-  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:8},{wch:12},{wch:8},{wch:8}];
+  const ws=XLSX.utils.aoa_to_sheet(aoa);aoa.forEach((row,ri)=>row.forEach((v,ci)=>{if(v==='.'||v==='-'||v==='*'){const c=ws[XLSX.utils.encode_cell({r:ri,c:ci})];if(c)c.t='s';}}));ws['!cols']=[{wch:8},{wch:12},{wch:8},{wch:8}];
   for(const k in ws){if(k[0]==='!')continue;const c=ws[k];if(typeof c.v==='number'&&c.v<=1&&c.v>0&&aoa[XLSX.utils.decode_cell(k).r]?.length===10&&XLSX.utils.decode_cell(k).c===2)c.z='0%';}
   return ws;}
 function sheetName(s,used){let n=String(s).replace(/[\[\]:*?\/\\]/g,' ').slice(0,28)||'工作表';let m=n,i=2;while(used.has(m))m=n.slice(0,25)+'('+(i++)+')';used.add(m);return m;}
