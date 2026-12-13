@@ -210,6 +210,7 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .iq .bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.iq .bar i{display:block;height:100%;background:var(--ok)}
 .iq.low .bar i{background:var(--red)}.iq.low b{color:var(--red)}
 .iq .d{grid-column:2/5;font-size:12px;color:var(--mute);margin-top:-4px}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.6 ui-monospace,Menlo,Consolas,'Courier New',monospace;overflow-x:auto;max-height:420px;margin:0}
 .empty{padding:30px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 .exp{display:grid;gap:8px}
 .exp .btn{text-align:left;display:grid;gap:0}
@@ -230,9 +231,15 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 <div class="exp">
 <button class="btn pri" id="xCls">下載 Excel：這一班歷次成績<small id="xClsSub">每場考試一頁，最後一頁是總表</small></button>
 <button class="btn" id="xName">下載 Excel：同名考試各班比較<small id="xNameSub">每個班一頁</small></button>
+<button class="btn" id="pRep">下載讀卡結果表 PDF<small>第一排標準答案，接著每位學生一排，答對印「．」、答錯印學生畫的答案</small></button>
+<button class="btn" id="pSlip">下載個人成績條 PDF<small>每位學生一條，有分數或等級和每題結果，印好剪開發下去</small></button>
 <div class="row"><button class="btn" id="dlCsv">下載這場 CSV</button><button class="btn" id="cpTsv">複製到 Excel</button><button class="btn red" id="clr">清除這場成績</button></div>
 </div>
 <p class="note" id="rMsg"></p>
+<h2>讀卡結果</h2>
+<p class="note" style="margin-top:0">「.」答對，字母是答錯時畫的答案，「-」空白，「*」多畫；每 5 題一組。</p>
+<div class="row" style="margin-bottom:8px"><button class="btn sm" id="cpRep">複製文字版</button></div>
+<pre class="rep" id="repPre"></pre>
 <h2>每題答對率</h2>
 <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">紅色是答對率低於 50% 的題目。鑑別度＝高分組答對率減低分組答對率（各取前後 27%），0.4 以上很好、0.2–0.4 尚可、0.2 以下建議檢討題目。</p><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="iaSort"> 依答對率排序</label></div>
 <div class="ia" id="ia" style="margin-top:10px"></div>
@@ -776,7 +783,7 @@ function renderResults(){const e=E(),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
   $('#xClsSub').textContent=`「${C(e.classId).name}」每場考試一頁，最後一頁是總表`;
   const same=S.exams.filter(x=>x.name===e.name);$('#xNameSub').textContent=`所有叫「${e.name}」的考試，每個班一頁（目前 ${same.length} 班）`;
   renderDups();
-  if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';return;}
+  if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';$('#repPre').textContent='';return;}
   const tl=cap?[[st.n,'人數'],[st.avg,'平均答對'],[st.med,'中位數'],[st.max,'最多'],[st.min,'最少'],[Math.round((st.lv[0]+st.lv[1]+st.lv[2])/st.n*100)+'%','精熟 A 以上'],[st.lv[6],'待加強 C']]:[[st.n,'人數'],[st.avg,'平均'],[st.med,'中位數'],[st.max,'最高'],[st.min,'最低'],[st.sd,'標準差'],[st.pass+'%','及格率']];
   $('#tiles').innerHTML=tl.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
   let bins,lo,lab;
@@ -785,6 +792,7 @@ function renderResults(){const e=E(),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
   const bm=Math.max(...bins);
   $('#hist').innerHTML=bins.map((c,i)=>`<div class="${lo(i)?'lo':''}" title="${lab(i)}：${c} 人"><b>${c||''}</b><i style="height:${c?c/bm*82:0}%"></i></div>`).join('');
   $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${big(r.g,e)}</td><td class="n">${r.g.ok}/${e.n}</td><td class="w">${flags(r.g)}</td></tr>`).join('')}</tbody></table>`;
+  $('#repPre').textContent=repText(e);
   let ia=items(e,R);if($('#iaSort').checked)ia.sort((a,b)=>a.p-b.p);
   $('#ia').innerHTML=ia.map(i=>`<div class="iq${e.key[i.q]&&i.p<50?' low':''}"><b>${i.q+1}</b><span>${e.key[i.q]||'–'}</span><div class="bar"><i style="width:${i.p}%"></i></div><b style="text-align:right">${e.key[i.q]?i.p+'%':''}</b><div class="d">${O.map(o=>`${o} ${i.cnt[o]}`).join('・')}${i.cnt['']?'・空白 '+i.cnt['']:''}${i.cnt['*']?'・多畫 '+i.cnt['*']:''}${i.d!=null?`・<span class="${i.d<0.2?'w':''}">鑑別度 ${i.d.toFixed(2)}</span>`:''}</div></div>`).join('');}
 function renderDups(){const e=E();
@@ -802,10 +810,62 @@ $('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]')
 $('#iaSort').addEventListener('change',renderResults);
 $('#rTable').addEventListener('click',ev=>{const t=ev.target.closest('tr[data-seat]');if(t)openStu(+t.dataset.seat);});
 
+// 讀卡結果表與成績條
+function marks(e,a){return Array.from({length:e.n},(_,q)=>{const k=e.key[q],x=a[q];if(x==='*')return '*';if(!x)return '-';if(k&&x===k)return '.';return x;});}
+const grp=arr=>arr.reduce((t,c,i)=>t+(i&&i%5===0?' ':'')+c,'');
+function repText(e){const R=rowsOf(e),cap=isCap(e),w=cap?4:5;
+  const L=[`${exLabel(e)}  讀卡結果（. 答對　- 空白　* 多畫）`,'',`座號 ${cap?'等級':'分數'}  ${grp(e.key.slice(0,e.n).map(k=>k||'-'))}  標準答案`];
+  R.forEach(r=>L.push(`${String(r.s).padStart(4)} ${String(big(r.g,e)).padStart(w)}  ${grp(marks(e,r.a))}  ${r.nm}`));return L.join('\n');}
+function page(wmm,hmm,dpi){const k=dpi/25.4,c=document.createElement('canvas');c.width=Math.round(wmm*k);c.height=Math.round(hmm*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(k,k);x.textBaseline='middle';return {c,x};}
+const FONT="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+function txt(x,t,X,Y,sz,o={}){x.font=`${o.b?'700 ':''}${sz}px ${FONT}`;x.fillStyle=o.c||'#000';x.textAlign=o.a||'left';x.fillText(String(t),X,Y);}
+function cells(x,chars,X0,Y,cw,gap,sz,o={}){chars.forEach((ch,i)=>{const cx=X0+(i+Math.floor(i/5)*gap)*cw+cw/2;
+  if(ch==='.'){x.fillStyle='#000';x.beginPath();x.arc(cx,Y,Math.min(0.42,cw*0.13),0,7);x.fill();}
+  else txt(x,ch,cx,Y,sz,{a:'center',b:o.b!==false,c:ch==='-'?'#999':o.c||'#000'});});}
+function groupNums(x,n,X0,Y,cw,gap,sz,start=0){for(let i=0;i<n;i+=5)txt(x,start+i+1,X0+(i+Math.floor(i/5)*gap)*cw+cw/2,Y,sz,{c:'#777',a:'center'});}
+function repPages(e){const R=rowsOf(e),cap=isCap(e),n=e.n,gap=0.7,gaps=Math.ceil(n/5)-1,X0=78,cw=Math.min(5,(287-X0)/(n+gaps*gap)),rowH=6.2,top=40,per=Math.floor((200-top)/rowH);
+  const P=Math.max(1,Math.ceil(R.length/per)),out=[],d=new Date(),ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,fs=Math.min(3.6,cw*0.8);
+  for(let p=0;p<P;p++){const {c,x}=page(297,210,200);
+    txt(x,exLabel(e)+'　讀卡結果',10,13,5.2,{b:1});
+    txt(x,`${ds}　共 ${R.length} 人　第 ${p+1}/${P} 頁`,287,13,3,{a:'right',c:'#555'});
+    txt(x,'．＝答對　字母＝答錯時畫的答案　－＝空白　＊＝多畫',10,19,3,{c:'#555'});
+    const hy=27;[['座號',16],['姓名',34],[cap?'等級':'分數',58],['答對',70]].forEach(([t,X])=>txt(x,t,X,hy,3,{c:'#555',a:'center'}));
+    groupNums(x,n,X0,hy,cw,gap,2.6);
+    x.fillStyle='#eee';x.fillRect(10,30.4,277,6.2);txt(x,'標準答案',34,33.5,3.2,{b:1,a:'center'});cells(x,e.key.slice(0,n).map(k=>k||'-'),X0,33.5,cw,gap,fs);
+    R.slice(p*per,(p+1)*per).forEach((r,i)=>{const y=top+i*rowH;
+      if(i%5===4){x.strokeStyle='#ccc';x.lineWidth=0.2;x.beginPath();x.moveTo(10,y+rowH/2);x.lineTo(287,y+rowH/2);x.stroke();}
+      txt(x,r.s,16,y,3.4,{a:'center'});txt(x,r.nm,34,y,3.4,{a:'center'});txt(x,big(r.g,e),58,y,3.6,{b:1,a:'center'});txt(x,r.g.ok,70,y,3.4,{a:'center'});
+      cells(x,marks(e,r.a),X0,y,cw,gap,fs);});
+    out.push(c);}
+  return out;}
+function slipPages(e){const R=rowsOf(e),cap=isCap(e),n=e.n,B=Math.ceil(n/30),H=15+B*15,per=Math.floor((297-12)/H),out=[],cls=C(e.classId).name,gap=0.6,lw=20,X0=8+lw,cw=Math.min(5.2,(202-X0)/(30+5*gap)),fs=Math.min(3.8,cw*0.78);
+  for(let p=0;p*per<R.length;p++){const {c,x}=page(210,297,200);
+    R.slice(p*per,(p+1)*per).forEach((r,i)=>{const y0=6+i*H,g=r.g,m=marks(e,r.a),wrong=n-g.ok;
+      txt(x,r.nm||'（未填姓名）',10,y0+5,4.6,{b:1});
+      x.font=`700 4.6px ${FONT}`;const nw=x.measureText(r.nm||'（未填姓名）').width;
+      txt(x,`座號 ${r.s}　${cls}・${e.name}`,14+nw,y0+5.2,3.2,{c:'#444'});
+      txt(x,`答對 ${g.ok} 題　答錯 ${wrong} 題${g.blank?`（含空白 ${g.blank}）`:''}${g.multi?`（含多畫 ${g.multi}）`:''}`,10,y0+10.5,3.2,{c:'#222'});
+      txt(x,cap?g.level:g.score,200,y0+7,cap?9:8,{b:1,a:'right'});txt(x,cap?'會考等級':'分',201,y0+12.6,2.6,{c:'#666',a:'right'});
+      for(let b=0;b<B;b++){const st=b*30,cnt=Math.min(30,n-st),by=y0+15+b*15;
+        groupNums(x,cnt,X0,by,cw,gap,2.5,st);
+        txt(x,'標準答案',8,by+4.6,2.9,{c:'#555'});cells(x,e.key.slice(st,st+cnt).map(k=>k||'-'),X0,by+4.6,cw,gap,fs,{c:'#555',b:false});
+        txt(x,'你的作答',8,by+10,2.9,{b:1});cells(x,m.slice(st,st+cnt),X0,by+10,cw,gap,fs+0.2,{c:'#d00'});}
+      x.strokeStyle='#999';x.lineWidth=0.25;x.setLineDash([1.5,1.5]);x.beginPath();x.moveTo(4,y0+H-1);x.lineTo(206,y0+H-1);x.stroke();x.setLineDash([]);});
+    out.push(c);}
+  return out;}
+async function pagesPdf(pages,land,name,msg){if(!window.jspdf){msg.textContent='PDF 工具還在載入，請稍等再按一次。';return;}
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'landscape':'portrait'});
+  pages.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,land?297:210,land?210:297);});
+  await saveFile(name.replace(/[\\\/:*?"<>|]/g,' '),pdf.output('blob'),msg);}
+$('#pRep').addEventListener('click',async()=>{const e=E();if(!Object.keys(e.stu).length){$('#rMsg').textContent='這場考試還沒有成績。';return;}$('#rMsg').textContent='產生中…';await document.fonts?.ready;await pagesPdf(repPages(e),true,exLabel(e)+'_讀卡結果表.pdf',$('#rMsg'));});
+$('#pSlip').addEventListener('click',async()=>{const e=E();if(!Object.keys(e.stu).length){$('#rMsg').textContent='這場考試還沒有成績。';return;}$('#rMsg').textContent='產生中…';await document.fonts?.ready;await pagesPdf(slipPages(e),false,exLabel(e)+'_個人成績條.pdf',$('#rMsg'));});
+$('#cpRep').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(repText(E()));$('#rMsg').textContent='已複製讀卡結果文字。';}catch(err){$('#rMsg').textContent='這裡不允許複製。';}});
+
 // 匯出
 function examTable(e){const R=rowsOf(e),cap=isCap(e);return [['座號','姓名',cap?'等級':'分數','答對','空白','多畫',...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,cap?r.g.level:r.g.score,r.g.ok,r.g.blank,r.g.multi,...r.a.slice(0,e.n).map(a=>a==='*'?'多畫':a)])];}
 function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班級',C(e.classId).name],['考試',e.name],cap?['題數',e.n,'計分','會考等級',...LV.slice(0,6).map((l,i)=>l+'≥'+(e.cap||CAP0)[i])]:['題數',e.n,'每題',per(e)],[]];
   examTable(e).forEach(r=>aoa.push(r));aoa.push([]);
+  aoa.push(['讀卡結果','（. 答對　- 空白　* 多畫）']);aoa.push(['','標準答案',grp(e.key.slice(0,e.n).map(k=>k||'-'))]);R.forEach(r=>aoa.push([r.s,r.nm,grp(marks(e,r.a))]));aoa.push([]);
   if(st){if(cap){aoa.push(['人數','平均答對','中位數','最多','最少','標準差']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd]);aoa.push([]);
       aoa.push(['等級分布',...LV]);aoa.push(['人數',...st.lv]);aoa.push([]);}
     else{aoa.push(['人數','平均','中位數','最高','最低','標準差','及格率']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']);aoa.push([]);
