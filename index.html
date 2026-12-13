@@ -128,6 +128,11 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <label class="field" style="flex:2 1 200px">考試名稱<input id="kExam" placeholder="例如：第二次段考"></label>
 <label class="field" style="flex:1 1 140px">班級<select id="kCls"></select></label>
 </div>
+<label class="field" style="margin-top:10px">計分方式<select id="kMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考自然模擬（固定 50 題，看答對題數和等級）</option></select></label>
+<div id="capBox" class="panel" style="margin-top:10px;background:var(--soft)" hidden>
+<p class="note" style="margin:0 0 8px">每個等級最少要答對幾題（預設是 115 年會考自然科的標準，之後每年公布新標準可以在這裡改）。0～<span id="cMinB">18</span> 題是 C。</p>
+<div id="capIn" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px"></div>
+</div>
 <div class="row" style="margin-top:10px">
 <label class="field" style="flex:1 1 90px">題數<input id="kN" type="number" min="1" max="60" inputmode="numeric"></label>
 <div class="field" style="flex:1 1 90px">每題<strong id="kPer" style="color:var(--ink);font-size:18px;padding:8px 0">–</strong></div>
@@ -210,14 +215,14 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .exp .btn{text-align:left;display:grid;gap:0}
 .exp .btn small{font-weight:400;font-size:13px;color:var(--mute)}
 .exp .btn.pri small{color:inherit;opacity:.8}
-@media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:8px 10px}table.res{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:8px 10px}table.res{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.res.stack td.n{text-align:start}}
 </style>
 <section id="results"><div class="wrap">
 <h2 id="rTitle">成績</h2>
 <div id="dups"></div>
 <div class="tiles" id="tiles"></div>
-<h2 style="margin-top:4px">成績分布</h2>
-<p class="note" style="margin-top:0">每一格 10 分，紅色是不及格（60 分以下）。</p>
+<h2 style="margin-top:4px" id="histH">成績分布</h2>
+<p class="note" style="margin-top:0" id="histNote">每一格 10 分，紅色是不及格（60 分以下）。</p>
 <div class="hist" id="hist"></div><div class="hx" id="hx"></div>
 <h2>個人成績</h2>
 <div id="rTable"></div>
@@ -293,7 +298,16 @@ var OMRCard = (function () {
     lab(78, 21.6, '班級'); box(86, 17, 52, 6.5);
     lab(10, 30.6, '科目'); box(18, 26, 56, 6.5);
     lab(78, 30.6, '座號'); box(86, 26, 8, 6.5); box(96, 26, 8, 6.5);
-    o.push('<text x="106" y="30.6" font-size="2.2" fill="#888">← 寫座號，下面也要畫</text>');
+    var ft = function (x, y, t, sz) { o.push('<text x="' + x + '" y="' + y + '" font-size="' + sz + '" fill="#000" font-weight="700">' + esc(t) + '</text>'); };
+    if (opts.name) ft(21, 21.9, opts.name, 4.2);
+    if (opts.cls) ft(89, 21.9, opts.cls, 3.8);
+    if (opts.subject) ft(21, 30.9, opts.subject, 3.8);
+    var pre = opts.seat != null && !opts.fill;
+    if (pre) {
+      var sd = ('0' + opts.seat).slice(-2);
+      [90, 100].forEach(function (x, i) { o.push('<text x="' + x + '" y="31.2" font-size="4.6" font-weight="700" text-anchor="middle" fill="#000">' + sd[i] + '</text>'); });
+      o.push('<text x="106" y="30.6" font-size="2.2" fill="#888">座號已印好，不用再畫</text>');
+    } else o.push('<text x="106" y="30.6" font-size="2.2" fill="#888">← 寫座號，下面也要畫</text>');
     ['十位', '個位'].forEach(function (t, c) {
       o.push('<text x="' + (L.seatX0 - 3.5) + '" y="' + (L.seatYs[c] + 0.8) + '" font-size="2.3" fill="#555" text-anchor="end">' + t + '</text>');
       for (var d = 0; d < 10; d++) {
@@ -303,6 +317,7 @@ var OMRCard = (function () {
       }
     });
     lab(10, 39.4, '座號', 2.5);
+    if (pre) for (var c2 = 0; c2 < 2; c2++) { var pp = seatPos(c2, +sd[c2]); o.push('<circle cx="' + pp[0] + '" cy="' + pp[1] + '" r="' + (L.seatR * 0.92) + '" fill="#000"/>'); }
     o.push('<text x="10" y="50.3" font-size="2.3" fill="#333">請用 2B 鉛筆或深色筆把圓圈塗滿，每題只畫一個；鉛筆修改請擦乾淨。四角黑色方塊請勿遮住或折到。</text>');
     o.push('<line x1="10" y1="52.5" x2="138" y2="52.5" stroke="#bbb" stroke-width="0.25"/>');
     for (var q = 0; q < L.N; q++) {
@@ -486,13 +501,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KEY='omr-v2';
 let S=null;
-function blankExam(classId,name){return {id:uid(),classId,name:name||'新考試',n:20,key:Array(60).fill(''),stu:{},dups:[],created:Date.now()};}
+const CAP0=[47,46,43,36,29,19],LV=['A++','A+','A','B++','B+','B','C'];
+function blankExam(classId,name){return {id:uid(),classId,name:name||'新考試',mode:'pct',cap:[...CAP0],n:20,key:Array(60).fill(''),stu:{},dups:[],created:Date.now()};}
 function fresh(){const c={id:uid(),name:'我的班級',roster:''};const e=blankExam(c.id,'第一次考試');return {title:'',classes:[c],exams:[e],cur:e.id};}
 try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
 if(!S){S=fresh();try{const o=JSON.parse(localStorage.getItem('omr-v1')||'null');
   if(o&&(Object.keys(o.stu||{}).length||(o.key||[]).some(Boolean))){const c=S.classes[0];c.name='未分班';c.roster=o.roster||'';const e=S.exams[0];
     Object.assign(e,{name:o.exam||'未命名考試',n:o.n||20,key:o.key||Array(60).fill(''),stu:o.stu||{}});S.title=o.title||'';}}catch(e){}}
 const thumbs={};
+const isCap=e=>e.mode==='cap';
+const levelOf=(ok,e)=>{const c=e.cap||CAP0;for(let i=0;i<6;i++)if(ok>=c[i])return LV[i];return 'C';};
+const disp=(g,e)=>isCap(e)?`${g.ok} 題・${g.level}`:g.score+' 分';
+const big=(g,e)=>isCap(e)?g.level:g.score;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const E=()=>S.exams.find(e=>e.id===S.cur)||S.exams[0];
 const C=id=>S.classes.find(c=>c.id===id)||{id:'',name:'（未指定班級）',roster:''};
@@ -518,7 +538,7 @@ function updateNav(){const e=E(),f=e.key.slice(0,e.n).filter(Boolean).length;
   $('#nCls').textContent=S.classes.length+' 班';
   $('#nKey').textContent=f===e.n?e.n+' 題':f?`${f}/${e.n} 題`:'未設定';
   $('#nScan').textContent=Object.keys(e.stu).length+' 張';
-  $('#scanHint').textContent=`存到：${exLabel(e)}。`+(f===e.n?`${e.n} 題，每題 ${per(e)} 分。`:'標準答案還沒設定完整，掃描結果會先保留，設定好會自動重新計分。');}
+  $('#scanHint').textContent=`存到：${exLabel(e)}。`+(f===e.n?(isCap(e)?`會考模擬 ${e.n} 題，看答對題數和等級。`:`${e.n} 題，每題 ${per(e)} 分。`):'標準答案還沒設定完整，掃描結果會先保留，設定好會自動重新計分。');}
 $('#newEx').addEventListener('click',()=>newExamDlg());
 function newExamDlg(){
   const e0=E();
@@ -526,15 +546,16 @@ function newExamDlg(){
   <label class="field">班級<select id="nxCls">${S.classes.map(c=>`<option value="${c.id}"${c.id===e0.classId?' selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new">＋ 新班級…</option></select></label>
   <label class="field" id="nxNewWrap" hidden>新班級名稱<input id="nxNew" placeholder="例如：國三A班"></label>
   <label class="field">考試名稱<input id="nxName" placeholder="例如：第二次段考"></label>
+  <label class="field">計分方式<select id="nxMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考自然模擬（固定 50 題，看答對題數和等級）</option></select></label>
   <label class="field">標準答案<select id="nxCopy"><option value="">之後再設定</option>${S.exams.map(e=>`<option value="${e.id}">複製「${esc(exLabel(e))}」</option>`).join('')}</select></label>
   <p class="note" style="margin:0">同一份卷子考好幾班時，選「複製」就不用再輸入一次答案，考試名稱也取一樣的，之後可以匯出各班比較。</p>
   <div class="row"><button class="btn pri" id="nxOk">建立</button><button class="btn" data-close>取消</button></div><p class="note" id="nxMsg" style="margin:0"></p></div>`);
   $('#nxCls').onchange=e=>{$('#nxNewWrap').hidden=e.target.value!=='__new';};
-  $('#nxCopy').onchange=e=>{const s=S.exams.find(x=>x.id===e.target.value);if(s&&!$('#nxName').value)$('#nxName').value=s.name;};
+  $('#nxCopy').onchange=e=>{const s=S.exams.find(x=>x.id===e.target.value);if(s&&!$('#nxName').value)$('#nxName').value=s.name;if(s)$('#nxMode').value=s.mode||'pct';};
   $('#nxOk').onclick=()=>{let cid=$('#nxCls').value;const nm=$('#nxName').value.trim();
     if(cid==='__new'){const cn=$('#nxNew').value.trim();if(!cn){$('#nxMsg').textContent='請輸入新班級名稱。';return;}const c={id:uid(),name:cn,roster:''};S.classes.push(c);cid=c.id;}
     if(!nm){$('#nxMsg').textContent='請輸入考試名稱。';return;}
-    const ex=blankExam(cid,nm),src=S.exams.find(x=>x.id===$('#nxCopy').value);if(src){ex.n=src.n;ex.key=[...src.key];}
+    const ex=blankExam(cid,nm),src=S.exams.find(x=>x.id===$('#nxCopy').value);ex.mode=$('#nxMode').value;if(ex.mode==='cap')ex.n=50;if(src){ex.n=src.n;ex.key=[...src.key];if(src.mode==='cap'){ex.mode='cap';ex.cap=[...(src.cap||CAP0)];}}
     S.exams.push(ex);S.cur=ex.id;save();closeDlg();$('#log').innerHTML='';renderExSel();location.hash=src?'scan':'key';route();};
 }
 
@@ -546,19 +567,27 @@ async function saveFile(name,blob,msgEl){
   if(!dl){msgEl.textContent='這個檢視方式無法下載檔案。';return false;}
   try{await dl.save({filename:name,data:blob});msgEl.textContent='已下載：'+name;return true;}catch(e){msgEl.textContent='沒有下載成功。';return false;}
 }
+async function cardJpeg(opts,dpi){const L=OMRCard.L,pw=Math.round(L.W/25.4*dpi),ph=Math.round(L.H/25.4*dpi);
+  const svg=OMRCard.svg(opts).replace(`width="${L.W}mm" height="${L.H}mm"`,`width="${pw}" height="${ph}"`);
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  try{const img=new Image();img.src=url;await img.decode();
+    const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pw,ph);x.drawImage(img,0,0,pw,ph);
+    return c.toDataURL('image/jpeg',0.9);}finally{URL.revokeObjectURL(url);}}
+async function cardsPdf(list,mode,dpi,onProg){const L=OMRCard.L;let pdf;
+  if(mode==='2up'){pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+    for(let i=0;i<list.length;i+=2){if(i)pdf.addPage();pdf.addImage(await cardJpeg(list[i],dpi),'JPEG',0,0,L.W,L.H);
+      if(list[i+1])pdf.addImage(await cardJpeg(list[i+1],dpi),'JPEG',297-L.W,0,L.W,L.H);
+      pdf.setDrawColor(190);pdf.setLineDashPattern([2,2],0);pdf.line(148.5,0,148.5,210);onProg&&onProg(Math.min(i+2,list.length));}}
+  else{pdf=new jspdf.jsPDF({unit:'mm',format:'a5'});
+    for(let i=0;i<list.length;i++){if(i)pdf.addPage();pdf.addImage(await cardJpeg(list[i],dpi),'JPEG',0,0,L.W,L.H);onProg&&onProg(i+1);}}
+  return pdf.output('blob');}
 async function dlCardPdf(mode){
   const msg=$('#dlMsg'),L=OMRCard.L;
   if(!window.jspdf){msg.textContent='PDF 工具還在載入，請稍等再按一次。';return;}
   msg.textContent='產生中…';
   try{
-    const pw=Math.round(L.W/25.4*300),ph=Math.round(L.H/25.4*300);
-    const svg=OMRCard.svg({title:S.title}).replace(`width="${L.W}mm" height="${L.H}mm"`,`width="${pw}" height="${ph}"`);
-    const img=new Image();img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await img.decode();
-    const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pw,ph);x.drawImage(img,0,0,pw,ph);
-    const jpg=c.toDataURL('image/jpeg',0.92);let pdf;
-    if(mode==='2up'){pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});pdf.addImage(jpg,'JPEG',0,0,L.W,L.H);pdf.addImage(jpg,'JPEG',297-L.W,0,L.W,L.H);pdf.setDrawColor(190);pdf.setLineDashPattern([2,2],0);pdf.line(148.5,0,148.5,210);}
-    else{pdf=new jspdf.jsPDF({unit:'mm',format:'a5'});pdf.addImage(jpg,'JPEG',0,0,L.W,L.H);}
-    await saveFile(mode==='2up'?'答案卡_A4一頁兩張.pdf':'答案卡_A5.pdf',pdf.output('blob'),msg);
+    const o={title:S.title};
+    await saveFile(mode==='2up'?'答案卡_A4一頁兩張.pdf':'答案卡_A5.pdf',await cardsPdf(mode==='2up'?[o,o]:[o],mode,300),msg);
   }catch(e){msg.textContent='沒有下載成功：'+(e&&e.message||e);}
 }
 $('#dlCard').addEventListener('click',()=>dlCardPdf('a5'));
@@ -569,8 +598,8 @@ const names=cls=>{const m={};(cls.roster||'').split('\n').forEach(l=>{const t=l.
 function classSummary(c){
   const ex=S.exams.filter(e=>e.classId===c.id).sort((a,b)=>a.created-b.created),nm=names(c);
   const seats=new Set(Object.keys(nm).map(Number));ex.forEach(e=>Object.keys(e.stu).forEach(s=>seats.add(+s)));
-  const rows=[...seats].sort((a,b)=>a-b).map(s=>{const sc=ex.map(e=>e.stu[s]?grade(e.stu[s].a,e).score:null);const v=sc.filter(x=>x!=null);return {s,nm:nm[s]||'',sc,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};});
-  const colAvg=ex.map((e,i)=>{const v=rows.map(r=>r.sc[i]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;});
+  const rows=[...seats].sort((a,b)=>a-b).map(s=>{const gs=ex.map(e=>e.stu[s]?grade(e.stu[s].a,e):null);const sc=ex.map((e,i)=>gs[i]?(isCap(e)?gs[i].ok+'題 '+gs[i].level:gs[i].score):null);const v=ex.map((e,i)=>gs[i]&&!isCap(e)?gs[i].score:null).filter(x=>x!=null);return {s,nm:nm[s]||'',sc,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};});
+  const colAvg=ex.map((e,i)=>{const v=ex[i]&&isCap(e)?Object.values(e.stu).map(st=>grade(st.a,e).ok):rows.map(r=>r.sc[i]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10+(isCap(e)?' 題':''):null;});
   return {ex,rows,colAvg};
 }
 function renderClasses(){
@@ -578,16 +607,34 @@ function renderClasses(){
     return `<div class="panel cls" data-c="${c.id}"><div class="hd"><input value="${esc(c.name)}" data-k="name" aria-label="班級名稱"><button class="btn sm red" data-act="del">刪除</button></div>
     <label class="field">名單（${Object.keys(names(c)).length} 人）<textarea rows="4" data-k="roster" placeholder="1 王小明&#10;2 林小華">${esc(c.roster)}</textarea></label>
     <details><summary>歷次成績總表（${sm.ex.length} 場考試）</summary>${sm.ex.length&&sm.rows.length?`<div class="scroll"><table class="sum"><thead><tr><th class="n">座號</th><th>姓名</th>${sm.ex.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}<th class="n">平均</th></tr></thead><tbody>${sm.rows.map(r=>`<tr><td class="n">${r.s}</td><td>${esc(r.nm)}</td>${r.sc.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td class="n">${r.avg??'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>班平均</td>${sm.colAvg.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>`:'<p class="note">還沒有成績。</p>'}
-    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="xls">下載這班 Excel</button></div></details></div>`;}).join('');
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="xls">下載這班 Excel</button></div></details>
+    <button class="btn sm pri" data-act="cards" style="justify-self:start">印這班的個人答案卡</button></div>`;}).join('');
 }
 $('#clsList').addEventListener('input',e=>{const p=e.target.closest('[data-c]');if(!p||!e.target.dataset.k)return;const c=C(p.dataset.c);c[e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==='name')renderExSel();});
 $('#clsList').addEventListener('change',e=>{if(e.target.dataset.k==='roster')renderClasses();});
 $('#clsList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const c=C(b.closest('[data-c]').dataset.c);
   if(b.dataset.act==='xls'){exportClass(c,$('#bkMsg'));return;}
+  if(b.dataset.act==='cards'){personalDlg(c);return;}
   const n=S.exams.filter(x=>x.classId===c.id).length;
   if(S.classes.length<=1){openDlg(`<h3>至少要保留一個班級</h3><p class="note">可以直接改名字或清空名單。</p><button class="btn" data-close>好</button>`);return;}
   openDlg(`<h3>刪除「${esc(c.name)}」？</h3><p class="note">這個班的名單和 ${n} 場考試的成績都會一起刪除，不能復原。建議先下載這班 Excel 或匯出備份。</p><div class="row"><button class="btn red" id="yes">刪除</button><button class="btn" data-close>取消</button></div>`);
   $('#yes').onclick=()=>{S.classes=S.classes.filter(x=>x!==c);S.exams=S.exams.filter(x=>x.classId!==c.id);if(!S.exams.length)S.exams.push(blankExam(S.classes[0].id,'新考試'));if(!S.exams.some(x=>x.id===S.cur))S.cur=S.exams[0].id;save();closeDlg();renderExSel();renderClasses();};});
+function personalDlg(c){const n=Object.keys(names(c)).length;
+  openDlg(`<h3>印「${esc(c.name)}」的個人答案卡</h3><p class="note">每位學生一張，姓名、班級、座號都先印好，座號圓圈也先塗黑，學生直接作答就好。名單目前有 ${n} 人。</p>
+  <div style="display:grid;gap:12px">
+  <label class="field">科目或考試名稱（選填，會印在「科目」欄）<input id="pcSub" placeholder="例如：理化"></label>
+  <label class="field">備用空白卡（只印班級，給新同學或畫壞時用）<input id="pcBlank" type="number" min="0" max="40" value="5" inputmode="numeric"></label>
+  <label class="field">紙張<select id="pcMode"><option value="2up">A4 一頁兩張（印好從中間裁開）</option><option value="a5">A5 一頁一張</option></select></label>
+  <div class="row"><button class="btn pri" id="pcGo"${n?'':' disabled'}>產生 PDF</button><button class="btn" data-close>關閉</button></div><p class="note" id="pcMsg" style="margin:0">${n?'':'請先在名單貼上「座號 姓名」。'}</p></div>`);
+  $('#pcGo').onclick=async()=>{const msg=$('#pcMsg');if(!window.jspdf){msg.textContent='PDF 工具還在載入，請稍等再按一次。';return;}
+    const sub=$('#pcSub').value.trim(),bl=Math.max(0,Math.min(40,parseInt($('#pcBlank').value)||0)),mode=$('#pcMode').value,nm=names(c);
+    const list=Object.keys(nm).map(Number).sort((a,b)=>a-b).filter(s=>s<100).map(s=>({seat:s,name:nm[s],cls:c.name,subject:sub,title:S.title}));
+    for(let i=0;i<bl;i++)list.push({cls:c.name,subject:sub,title:S.title});
+    $('#pcGo').disabled=true;
+    try{const blob=await cardsPdf(list,mode,200,k=>{msg.textContent=`產生中… ${k}/${list.length}`;});
+      await saveFile(`${c.name}_個人答案卡${mode==='2up'?'_A4一頁兩張':'_A5'}.pdf`.replace(/[\\\/:*?"<>|]/g,' '),blob,msg);}
+    catch(e){msg.textContent='沒有產生成功：'+(e&&e.message||e);}
+    $('#pcGo').disabled=false;};}
 $('#addCls').addEventListener('click',()=>{S.classes.push({id:uid(),name:'新班級 '+(S.classes.length+1),roster:''});save();renderClasses();updateNav();const i=document.querySelectorAll('#clsList .hd input');i[i.length-1].focus();i[i.length-1].select();});
 $('#bkOut').addEventListener('click',()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');saveFile(`讀卡機備份_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`,new Blob([JSON.stringify(S)],{type:'application/json'}),$('#bkMsg'));});
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -599,26 +646,31 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 // 考試設定與標準答案
 function per(e){return Math.round(10000/e.n)/100;}
 function renderKey(){const e=E();
-  $('#kN').value=e.n;$('#kExam').value=e.name;$('#kPer').textContent=per(e)+' 分';
+  $('#kMode').value=e.mode||'pct';$('#capBox').hidden=!isCap(e);$('#kN').disabled=isCap(e);
+  if(isCap(e)){const c=e.cap||CAP0;$('#capIn').innerHTML=LV.slice(0,6).map((l,i)=>`<label class="field">${l} ≥<input type="number" min="0" max="50" inputmode="numeric" data-i="${i}" value="${c[i]}"></label>`).join('');$('#cMinB').textContent=c[5]-1;}
+  $('#kPer').textContent=isCap(e)?'看答對題數':'';
+  $('#kN').value=e.n;$('#kExam').value=e.name;if(!isCap(e))$('#kPer').textContent=per(e)+' 分';
   $('#kCls').innerHTML=S.classes.map(c=>`<option value="${c.id}"${c.id===e.classId?' selected':''}>${esc(c.name)}</option>`).join('');
   $('#kCopyFrom').innerHTML=S.exams.filter(x=>x!==e).map(x=>`<option value="${x.id}">${esc(exLabel(x))}</option>`).join('')||'<option value="">（沒有其他考試）</option>';
   $('#kText').value=e.key.slice(0,e.n).map(a=>a||'_').join('').replace(/_+$/,'');
   let h='';for(let q=0;q<e.n;q++)h+=`<div class="kq${e.key[q]?'':' miss'}"><b>${q+1}</b>${O.map(o=>`<button data-q="${q}" data-o="${o}" class="${e.key[q]===o?'on':''}" aria-label="第${q+1}題 ${o}">${o}</button>`).join('')}</div>`;
   $('#keyGrid').innerHTML=h;updateNav();}
 $('#keyGrid').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=E(),q=+b.dataset.q;e.key[q]=e.key[q]===b.dataset.o?'':b.dataset.o;save();renderKey();});
+$('#kMode').addEventListener('change',ev=>{const e=E();e.mode=ev.target.value;if(isCap(e)){e.n=50;e.cap=e.cap||[...CAP0];}save();renderKey();});
+$('#capIn').addEventListener('change',ev=>{const i=ev.target.dataset.i;if(i==null)return;const e=E();e.cap=e.cap||[...CAP0];e.cap[+i]=Math.max(0,Math.min(50,parseInt(ev.target.value)||0));save();renderKey();});
 $('#kN').addEventListener('change',ev=>{E().n=Math.max(1,Math.min(60,parseInt(ev.target.value)||1));save();renderKey();});
 $('#kExam').addEventListener('input',ev=>{E().name=ev.target.value||'未命名考試';save();renderExSel();});
 $('#kCls').addEventListener('change',ev=>{E().classId=ev.target.value;save();renderExSel();});
 $('#kText').addEventListener('change',ev=>{const e=E();
   const v=ev.target.value.toUpperCase().replace(/[1-4]/g,d=>O[d-1]).replace(/[^ABCD_]/g,'');
   for(let q=0;q<60;q++)e.key[q]=q<v.length&&v[q]!=='_'?v[q]:'';
-  if(v.length>e.n)e.n=Math.min(60,v.length);save();renderKey();});
-$('#kCopy').addEventListener('click',()=>{const s=S.exams.find(x=>x.id===$('#kCopyFrom').value);if(!s)return;const e=E();e.n=s.n;e.key=[...s.key];save();renderKey();$('#kMsg').textContent=`已複製「${exLabel(s)}」的標準答案。`;});
+  if(v.length>e.n&&!isCap(e))e.n=Math.min(60,v.length);save();renderKey();});
+$('#kCopy').addEventListener('click',()=>{const s=S.exams.find(x=>x.id===$('#kCopyFrom').value);if(!s)return;const e=E();e.n=s.n;e.key=[...s.key];e.mode=s.mode||'pct';e.cap=[...(s.cap||CAP0)];save();renderKey();$('#kMsg').textContent=`已複製「${exLabel(s)}」的標準答案。`;});
 $('#kPhoto').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const e=E();
   $('#kMsg').textContent='辨識中…';
   try{const r=await readFile(f);if(!r.ok){$('#kMsg').textContent=r.reason;return;}
     const last=r.answers.reduce((m,a,i)=>a?i:m,-1);if(last<0){$('#kMsg').textContent='卡上沒有讀到任何答案。';return;}
-    e.n=last+1;e.key=r.answers.map(a=>a==='*'?'':a);save();renderKey();
+    if(!isCap(e))e.n=last+1;e.key=r.answers.map(a=>a==='*'?'':a);save();renderKey();
     const m=r.answers.slice(0,e.n).filter(a=>a==='*').length,b=r.answers.slice(0,e.n).filter(a=>!a).length;
     $('#kMsg').textContent=`讀到 ${e.n} 題`+(m||b?`，有 ${b} 題空白、${m} 題多畫，請在下面補上`:'，請再核對一次');
   }catch(err){$('#kMsg').textContent='讀取失敗：'+err.message;}});
@@ -643,7 +695,7 @@ function thumb(r,e){const c=r.canvas,x=c.getContext('2d');
   const t=document.createElement('canvas'),s=Math.min(1,700/Math.max(c.width,c.height));t.width=c.width*s;t.height=c.height*s;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
   return t.toDataURL('image/jpeg',0.7);}
 function grade(ans,e){let ok=0,blank=0,multi=0;for(let q=0;q<e.n;q++){if(ans[q]==='*')multi++;else if(!ans[q])blank++;else if(ans[q]===e.key[q])ok++;}
-  return {ok,blank,multi,score:Math.round(ok*1000/e.n)/10};}
+  return {ok,blank,multi,score:Math.round(ok*1000/e.n)/10,level:levelOf(ok,e)};}
 const flags=g=>[g.blank?g.blank+' 題空白':'',g.multi?g.multi+' 題多畫':''].filter(Boolean).join('、');
 
 // 存入一張卡：同座號不同答案時不覆蓋，列為「座號重複」
@@ -657,9 +709,9 @@ function addLog(r,fname){const e=E();
   if(!r.ok){el.innerHTML=`${r.img?`<img src="${r.img}" alt="">`:'<img alt="">'}<div><div class="t">沒有讀到</div><div class="s">${esc(r.reason)}</div><div class="s">${esc(fname)}</div></div><span></span>`;$('#log').prepend(el);return null;}
   const res=store(r),seat=r.seat,g=grade(r.answers,e),nm=names(C(e.classId))[seat]||'',f=flags(g);
   if(res.kind==='dup'){el.className='item err';el.dataset.go='dups';
-    el.innerHTML=`<img src="${thumbs[e.id+':d'+e.dups[e.dups.length-1].id]}" alt=""><div><div class="t">${seat} 號座號重複</div><div class="s">已經有另一張不同答案的 ${seat} 號，兩張都先留著，請到成績頁處理</div></div><span class="sc">${g.score}</span>`;}
+    el.innerHTML=`<img src="${thumbs[e.id+':d'+e.dups[e.dups.length-1].id]}" alt=""><div><div class="t">${seat} 號座號重複</div><div class="s">已經有另一張不同答案的 ${seat} 號，兩張都先留著，請到成績頁處理</div></div><span class="sc">${big(g,e)}</span>`;}
   else{el.dataset.seat=seat;
-    el.innerHTML=`<img src="${thumbs[e.id+':'+seat]}" alt=""><div><div class="t">${seat} 號 ${esc(nm)}</div><div class="s">答對 ${g.ok}/${e.n}${res.kind==='same'?'・重複掃描（相同）':''}</div>${f?`<div class="s w">${f}</div>`:''}</div><span class="sc">${g.score}</span>`;}
+    el.innerHTML=`<img src="${thumbs[e.id+':'+seat]}" alt=""><div><div class="t">${seat} 號 ${esc(nm)}</div><div class="s">答對 ${g.ok}/${e.n}${res.kind==='same'?'・重複掃描（相同）':''}</div>${f?`<div class="s w">${f}</div>`:''}</div><span class="sc">${big(g,e)}</span>`;}
   $('#log').prepend(el);return {res,g,nm,f};}
 
 let busy=false;
@@ -700,7 +752,7 @@ function tick(){if(!liveOn)return;const v=$('#vid');
     else{const sig=r.seat+':'+r.answers.join('');stable=sig===lastSig?stable+1:1;lastSig=sig;
       if(sig===capSig){drawQuad(r,'#18a058');pill(`✓ ${r.seat} 號已讀取，請換下一張`,'ok');}
       else if(stable>=3){capSig=sig;const info=addLog(r,'連續掃描');liveN++;$('#liveN').textContent=liveN;
-        $('#liveLast').textContent=info.res.kind==='dup'?`⚠ ${r.seat} 號座號重複，兩張都先留著`:`${r.seat} 號 ${info.nm}・${info.g.score} 分${info.f?'・'+info.f:''}`;
+        $('#liveLast').textContent=info.res.kind==='dup'?`⚠ ${r.seat} 號座號重複，兩張都先留著`:`${r.seat} 號 ${info.nm}・${disp(info.g,E())}${info.f?'・'+info.f:''}`;
         drawQuad(r,'#18a058');pill(`✓ ${r.seat} 號已讀取，請換下一張`,'ok');beep();try{navigator.vibrate&&navigator.vibrate(info.res.kind==='dup'?[80,60,80]:80);}catch(e){}
         const st=$('#live');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');save();}
       else{drawQuad(r,'#ffffff');pill('辨識中，請拿穩…');}}}
@@ -709,30 +761,36 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOn)sto
 
 // 成績
 function rowsOf(e){const nm=names(C(e.classId));return Object.keys(e.stu).map(Number).sort((a,b)=>a-b).map(s=>({s,nm:nm[s]||'',g:grade(e.stu[s].a,e),a:e.stu[s].a}));}
-function stats(R){const sc=R.map(r=>r.g.score),n=sc.length;if(!n)return null;const mean=sc.reduce((a,b)=>a+b,0)/n;
+function stats(R,cap){const sc=R.map(r=>cap?r.g.ok:r.g.score),n=sc.length;if(!n)return null;const mean=sc.reduce((a,b)=>a+b,0)/n;
   const so=[...sc].sort((a,b)=>a-b),med=n%2?so[(n-1)/2]:Math.round((so[n/2-1]+so[n/2])*5)/10;
-  return {n,avg:Math.round(mean*10)/10,med,max:so[n-1],min:so[0],sd:Math.round(Math.sqrt(sc.reduce((a,b)=>a+(b-mean)**2,0)/n)*10)/10,pass:Math.round(sc.filter(v=>v>=60).length/n*100)};}
+  return {n,avg:Math.round(mean*10)/10,med,max:so[n-1],min:so[0],sd:Math.round(Math.sqrt(sc.reduce((a,b)=>a+(b-mean)**2,0)/n)*10)/10,pass:Math.round(sc.filter(v=>v>=60).length/n*100),lv:LV.map(l=>R.filter(r=>r.g.level===l).length)};}
 function items(e,R){const byS=[...R].sort((a,b)=>b.g.score-a.g.score),k=Math.max(1,Math.round(R.length*0.27)),hi=byS.slice(0,k),lo=byS.slice(-k),useD=R.length>=4;
   const rate=(g,q)=>g.filter(r=>r.a[q]===e.key[q]).length/g.length;const ia=[];
   for(let q=0;q<e.n;q++){const cnt={A:0,B:0,C:0,D:0,'':0,'*':0};R.forEach(r=>cnt[r.a[q]||'']++);const ok=e.key[q]?cnt[e.key[q]]:0;
     ia.push({q,cnt,p:R.length?Math.round(ok/R.length*100):0,d:useD&&e.key[q]?Math.round((rate(hi,q)-rate(lo,q))*100)/100:null});}return ia;}
-$('#hx').innerHTML=Array.from({length:10},(_,i)=>`<span>${i*10}–${i<9?i*10+9:100}</span>`).join('');
-function renderResults(){const e=E(),R=rowsOf(e),st=stats(R);
+function renderResults(){const e=E(),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
+  $('#histH').textContent=cap?'會考等級分布':'成績分布';$('#histNote').textContent=cap?`依答對題數換算（${LV.slice(0,6).map((l,i)=>l+' ≥'+(e.cap||CAP0)[i]).join('、')}），紅色是待加強 C。`:'每一格 10 分，紅色是不及格（60 分以下）。';
+  $('#hx').innerHTML=cap?['C','B','B+','B++','A','A+','A++'].map(l=>`<span>${l}</span>`).join(''):Array.from({length:10},(_,i)=>`<span>${i*10}–${i<9?i*10+9:100}</span>`).join('');
+  $('#hist').style.gridTemplateColumns=$('#hx').style.gridTemplateColumns=`repeat(${cap?7:10},minmax(0,1fr))`;
   $('#rTitle').textContent=exLabel(e);
   $('#xClsSub').textContent=`「${C(e.classId).name}」每場考試一頁，最後一頁是總表`;
   const same=S.exams.filter(x=>x.name===e.name);$('#xNameSub').textContent=`所有叫「${e.name}」的考試，每個班一頁（目前 ${same.length} 班）`;
   renderDups();
   if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';return;}
-  $('#tiles').innerHTML=[[st.n,'人數'],[st.avg,'平均'],[st.med,'中位數'],[st.max,'最高'],[st.min,'最低'],[st.sd,'標準差'],[st.pass+'%','及格率']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
-  const bins=Array(10).fill(0);R.forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);const bm=Math.max(...bins);
-  $('#hist').innerHTML=bins.map((c,i)=>`<div class="${i<6?'lo':''}" title="${i*10}–${i<9?i*10+9:100} 分：${c} 人"><b>${c||''}</b><i style="height:${c?c/bm*82:0}%"></i></div>`).join('');
-  $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>分數</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${r.g.score}</td><td class="n">${r.g.ok}/${e.n}</td><td class="w">${flags(r.g)}</td></tr>`).join('')}</tbody></table>`;
+  const tl=cap?[[st.n,'人數'],[st.avg,'平均答對'],[st.med,'中位數'],[st.max,'最多'],[st.min,'最少'],[Math.round((st.lv[0]+st.lv[1]+st.lv[2])/st.n*100)+'%','精熟 A 以上'],[st.lv[6],'待加強 C']]:[[st.n,'人數'],[st.avg,'平均'],[st.med,'中位數'],[st.max,'最高'],[st.min,'最低'],[st.sd,'標準差'],[st.pass+'%','及格率']];
+  $('#tiles').innerHTML=tl.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  let bins,lo,lab;
+  if(cap){const order=['C','B','B+','B++','A','A+','A++'];bins=order.map(l=>R.filter(r=>r.g.level===l).length);lo=i=>i===0;lab=i=>order[i];}
+  else{bins=Array(10).fill(0);R.forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);lo=i=>i<6;lab=i=>`${i*10}–${i<9?i*10+9:100} 分`;}
+  const bm=Math.max(...bins);
+  $('#hist').innerHTML=bins.map((c,i)=>`<div class="${lo(i)?'lo':''}" title="${lab(i)}：${c} 人"><b>${c||''}</b><i style="height:${c?c/bm*82:0}%"></i></div>`).join('');
+  $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${big(r.g,e)}</td><td class="n">${r.g.ok}/${e.n}</td><td class="w">${flags(r.g)}</td></tr>`).join('')}</tbody></table>`;
   let ia=items(e,R);if($('#iaSort').checked)ia.sort((a,b)=>a.p-b.p);
   $('#ia').innerHTML=ia.map(i=>`<div class="iq${e.key[i.q]&&i.p<50?' low':''}"><b>${i.q+1}</b><span>${e.key[i.q]||'–'}</span><div class="bar"><i style="width:${i.p}%"></i></div><b style="text-align:right">${e.key[i.q]?i.p+'%':''}</b><div class="d">${O.map(o=>`${o} ${i.cnt[o]}`).join('・')}${i.cnt['']?'・空白 '+i.cnt['']:''}${i.cnt['*']?'・多畫 '+i.cnt['*']:''}${i.d!=null?`・<span class="${i.d<0.2?'w':''}">鑑別度 ${i.d.toFixed(2)}</span>`:''}</div></div>`).join('');}
 function renderDups(){const e=E();
   if(!e.dups.length){$('#dups').innerHTML='';return;}
   $('#dups').innerHTML=`<p class="note" style="color:var(--red);font-weight:700">有 ${e.dups.length} 張座號重複，請看照片上寫的名字決定。</p>`+e.dups.map(d=>{const p=e.stu[d.seat],g1=p?grade(p.a,e):null,g2=grade(d.a,e);
-    return `<div class="dup" data-d="${d.id}"><b>${d.seat} 號有兩張不同的答案卡</b><div class="pair"><div>${thumbs[e.id+':'+d.seat]?`<img src="${thumbs[e.id+':'+d.seat]}" alt="">`:''}<div class="cap">原本的：${g1?g1.score+' 分':'（已刪除）'}</div></div><div>${thumbs[e.id+':d'+d.id]?`<img src="${thumbs[e.id+':d'+d.id]}" alt="">`:''}<div class="cap">新的：${g2.score} 分</div></div></div>
+    return `<div class="dup" data-d="${d.id}"><b>${d.seat} 號有兩張不同的答案卡</b><div class="pair"><div>${thumbs[e.id+':'+d.seat]?`<img src="${thumbs[e.id+':'+d.seat]}" alt="">`:''}<div class="cap">原本的：${g1?disp(g1,e):'（已刪除）'}</div></div><div>${thumbs[e.id+':d'+d.id]?`<img src="${thumbs[e.id+':d'+d.id]}" alt="">`:''}<div class="cap">新的：${disp(g2,e)}</div></div></div>
     <div class="row"><button class="btn sm" data-act="keep">保留原本的</button><button class="btn sm" data-act="swap">改用新的</button><span class="row" style="gap:6px"><input type="number" min="0" max="99" inputmode="numeric" placeholder="座號" style="width:76px;min-height:38px;font-size:16px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)"><button class="btn sm pri" data-act="move">新的改成這個座號</button></span></div></div>`;}).join('');}
 $('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const e=E(),box=b.closest('[data-d]'),d=e.dups.find(x=>x.id===box.dataset.d);if(!d)return;
   const done=()=>{e.dups=e.dups.filter(x=>x!==d);delete thumbs[e.id+':d'+d.id];save();updateNav();renderResults();};
@@ -745,12 +803,14 @@ $('#iaSort').addEventListener('change',renderResults);
 $('#rTable').addEventListener('click',ev=>{const t=ev.target.closest('tr[data-seat]');if(t)openStu(+t.dataset.seat);});
 
 // 匯出
-function examTable(e){const R=rowsOf(e);return [['座號','姓名','分數','答對','空白','多畫',...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,r.g.score,r.g.ok,r.g.blank,r.g.multi,...r.a.slice(0,e.n).map(a=>a==='*'?'多畫':a)])];}
-function examSheet(e){const R=rowsOf(e),st=stats(R),aoa=[['班級',C(e.classId).name],['考試',e.name],['題數',e.n,'每題',per(e)],[]];
+function examTable(e){const R=rowsOf(e),cap=isCap(e);return [['座號','姓名',cap?'等級':'分數','答對','空白','多畫',...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,cap?r.g.level:r.g.score,r.g.ok,r.g.blank,r.g.multi,...r.a.slice(0,e.n).map(a=>a==='*'?'多畫':a)])];}
+function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班級',C(e.classId).name],['考試',e.name],cap?['題數',e.n,'計分','會考等級',...LV.slice(0,6).map((l,i)=>l+'≥'+(e.cap||CAP0)[i])]:['題數',e.n,'每題',per(e)],[]];
   examTable(e).forEach(r=>aoa.push(r));aoa.push([]);
-  if(st){aoa.push(['人數','平均','中位數','最高','最低','標準差','及格率']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']);aoa.push([]);
+  if(st){if(cap){aoa.push(['人數','平均答對','中位數','最多','最少','標準差']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd]);aoa.push([]);
+      aoa.push(['等級分布',...LV]);aoa.push(['人數',...st.lv]);aoa.push([]);}
+    else{aoa.push(['人數','平均','中位數','最高','最低','標準差','及格率']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']);aoa.push([]);
     const bins=Array(10).fill(0);R.forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);
-    aoa.push(['成績分布',...bins.map((_,i)=>`${i*10}-${i<9?i*10+9:100}`)]);aoa.push(['人數',...bins]);aoa.push([]);
+    aoa.push(['成績分布',...bins.map((_,i)=>`${i*10}-${i<9?i*10+9:100}`)]);aoa.push(['人數',...bins]);aoa.push([]);}
     aoa.push(['題號','正確答案','答對率','A','B','C','D','空白','多畫','鑑別度']);
     items(e,R).forEach(i=>aoa.push([i.q+1,e.key[i.q]||'',e.key[i.q]?i.p/100:'',i.cnt.A,i.cnt.B,i.cnt.C,i.cnt.D,i.cnt[''],i.cnt['*'],i.d??'']));}
   const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:8},{wch:12},{wch:8},{wch:8}];
@@ -768,7 +828,7 @@ async function exportClass(c,msg){if(!window.XLSX){msg.textContent='Excel 工具
 async function exportByName(e,msg){if(!window.XLSX){msg.textContent='Excel 工具還在載入，請稍等再按一次。';return;}
   const same=S.exams.filter(x=>x.name===e.name),wb=XLSX.utils.book_new(),used=new Set();
   same.forEach(x=>XLSX.utils.book_append_sheet(wb,examSheet(x),sheetName(C(x.classId).name,used)));
-  const cmp=[['班級','人數','平均','中位數','最高','最低','標準差','及格率'],...same.map(x=>{const st=stats(rowsOf(x));return st?[C(x.classId).name,st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']:[C(x.classId).name,0];})];
+  const cp=isCap(e),cmp=[cp?['班級','人數','平均答對','中位數','最多','最少','標準差',...LV]:['班級','人數','平均','中位數','最高','最低','標準差','及格率'],...same.map(x=>{const st=stats(rowsOf(x),isCap(x));return st?(cp?[C(x.classId).name,st.n,st.avg,st.med,st.max,st.min,st.sd,...st.lv]:[C(x.classId).name,st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']):[C(x.classId).name,0];})];
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(cmp),sheetName('各班比較',used));
   await xlsxOut(wb,e.name+'_各班.xlsx',msg);}
 $('#xCls').addEventListener('click',()=>exportClass(C(E().classId),$('#rMsg')));
@@ -786,7 +846,7 @@ $('#dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg'||ev.target.close
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeDlg();});
 function openStu(seat){const e=E(),st=e.stu[seat];if(!st)return;const g=grade(st.a,e),nm=names(C(e.classId))[seat]||'',tk=e.id+':'+seat;
   const cells=Array.from({length:e.n},(_,q)=>{const a=st.a[q],k=e.key[q],c=a==='*'||!a?'m':k&&a===k?'r':k?'x':'';return `<button data-q="${q}" class="${c}">${q+1}. ${a==='*'?'多畫':a||'空白'}${k&&a!==k?` <small>(${k})</small>`:''}</button>`;}).join('');
-  openDlg(`<div class="row" style="justify-content:space-between"><h3>${seat} 號 ${esc(nm)}・${g.score} 分</h3><button class="btn" data-close>關閉</button></div>
+  openDlg(`<div class="row" style="justify-content:space-between"><h3>${seat} 號 ${esc(nm)}・${disp(g,e)}</h3><button class="btn" data-close>關閉</button></div>
   <p class="note">點一題可以手動改答案（A→B→C→D→空白）。綠框答對、紅框答錯，括號是正確答案。</p>${thumbs[tk]?`<img src="${thumbs[tk]}" alt="掃描的答案卡">`:''}
   <div class="ans" id="ans">${cells}</div><div class="row" style="margin-top:16px"><button class="btn red" id="del">刪除這張</button></div>`);
   $('#ans').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const q=+b.dataset.q,cur=st.a[q],seq=['A','B','C','D',''];st.a[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];save();openStu(seat);renderResults();};
