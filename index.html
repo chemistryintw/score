@@ -162,8 +162,13 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 .live{position:fixed;inset:0;z-index:15;background:#000;display:none;flex-direction:column;color:#fff}
 .live.on{display:flex}
 .live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
-.live .top b{font-size:15px}
-#liveTorch.on{background:#ffd60a!important;color:#000!important;border-color:#ffd60a!important}
+.live .info{display:grid;gap:2px;flex:1;min-width:0}
+.live .info span{font-size:14px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .info b{font-size:20px;font-variant-numeric:tabular-nums}
+.lbtns{display:flex;gap:8px;flex:none}
+.lb{min-height:44px;min-width:92px;padding:8px 12px;border-radius:10px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+.lb.wh{background:#fff;color:#111}
+.lb.on{background:#ffd60a;border-color:#ffd60a;color:#000}
 .live .stage{position:relative;flex:1;min-height:0}
 .live video,.live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .live .bot{padding:10px 14px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
@@ -211,7 +216,16 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .iq .bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.iq .bar i{display:block;height:100%;background:var(--ok)}
 .iq.low .bar i{background:var(--red)}.iq.low b{color:var(--red)}
 .iq .d{grid-column:2/5;font-size:12px;color:var(--mute);margin-top:-4px}
-.rep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.6 ui-monospace,Menlo,Consolas,'Courier New',monospace;overflow-x:auto;max-height:420px;margin:0}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;overflow:auto;max-height:460px}
+.rep table{border-collapse:collapse;font-size:14px}
+.rep th,.rep td{padding:3px 6px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.rep th{font-size:12px;color:var(--mute);font-weight:500;position:sticky;top:-8px;background:var(--card)}
+.rep tr.k td{background:var(--soft);font-weight:700}
+.rep td.nm{text-align:left}
+.rep .g{display:inline-flex;margin-right:.6em}.rep .g:last-child{margin-right:0}
+.rep .g i{font-style:normal;width:.95em;text-align:center;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}
+.rep .g i.n{text-align:left;font-weight:500;font-family:inherit;overflow:visible}.rep .g i.x{color:var(--red)}.rep .g i.b{color:var(--mute)}
+.rep tbody tr:nth-child(5n+6) td{border-bottom:1px solid var(--line)}
 .empty{padding:30px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 .exp{display:grid;gap:8px}
 .exp .btn{text-align:left;display:grid;gap:0}
@@ -238,9 +252,9 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 </div>
 <p class="note" id="rMsg"></p>
 <h2>讀卡結果</h2>
-<p class="note" style="margin-top:0">「.」答對，字母是答錯時畫的答案，「-」空白，「*」多畫；每 5 題一組。</p>
+<p class="note" style="margin-top:0">「•」答對，紅色字母是答錯時畫的答案，「-」空白，「*」多畫；每 5 題一組。PDF 和 Excel 裡答對印成「.」。</p>
 <div class="row" style="margin-bottom:8px"><button class="btn sm" id="cpRep">複製文字版</button></div>
-<pre class="rep" id="repPre"></pre>
+<div class="rep" id="repPre"></div>
 <h2>每題答對率</h2>
 <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">紅色是答對率低於 50% 的題目。鑑別度＝高分組答對率減低分組答對率（各取前後 27%），0.4 以上很好、0.2–0.4 尚可、0.2 以下建議檢討題目。</p><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="iaSort"> 依答對率排序</label></div>
 <div class="ia" id="ia" style="margin-top:10px"></div>
@@ -257,7 +271,7 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .ans button.r{border-color:var(--ok)}.ans button.x{border-color:var(--red);color:var(--red)}.ans button.m{border-color:var(--warn);color:var(--warn)}
 </style>
 <div class="live" id="live" role="dialog" aria-modal="true" aria-label="連續掃描">
-<div class="top"><b><span id="liveEx"></span>・本次 <span id="liveN">0</span> 張</b><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="liveTorch" style="background:#000;color:#fff;border-color:#fff">補光：關</button><button class="btn" id="liveStop" style="background:#fff;color:#111;border-color:#fff">結束掃描</button></span></div>
+<div class="top"><div class="info"><span id="liveEx"></span><b>本次 <span id="liveN">0</span> 張</b></div><div class="lbtns"><button class="lb" id="liveTorch">補光 關</button><button class="lb wh" id="liveStop">結束掃描</button></div></div>
 <div class="stage"><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas></div>
 <div class="bot"><div class="pill" id="pill">請把答案卡放進畫面</div><div class="livelast" id="liveLast"></div></div>
 </div>
@@ -761,7 +775,7 @@ $('#liveGo').addEventListener('click',async()=>{
   $('#live').classList.add('on');liveOn=true;tick();});
 let torchOn=false;
 function torchCaps(){try{const t=stream&&stream.getVideoTracks()[0];return !!(t&&t.getCapabilities&&t.getCapabilities().torch);}catch(e){return false;}}
-function setTorchBtn(){const b=$('#liveTorch');b.textContent='補光：'+(torchOn?'開':'關');b.classList.toggle('on',torchOn);}
+function setTorchBtn(){const b=$('#liveTorch');b.textContent='補光 '+(torchOn?'開':'關');b.classList.toggle('on',torchOn);}
 $('#liveTorch').addEventListener('click',async()=>{
   const t=stream&&stream.getVideoTracks()[0];
   if(!t||!torchCaps()){$('#liveLast').textContent='這支手機的瀏覽器不讓網頁開閃光燈（iPhone 常見）。請改用檯燈、靠窗邊，或請旁人用另一支手機的手電筒照。';return;}
@@ -805,7 +819,7 @@ function renderResults(){const e=E(),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
   $('#xClsSub').textContent=`「${C(e.classId).name}」每場考試一頁，最後一頁是總表`;
   const same=S.exams.filter(x=>x.name===e.name);$('#xNameSub').textContent=`所有叫「${e.name}」的考試，每個班一頁（目前 ${same.length} 班）`;
   renderDups();
-  if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';$('#repPre').textContent='';return;}
+  if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';$('#repPre').innerHTML='';return;}
   const tl=cap?[[st.n,'人數'],[st.avg,'平均答對'],[st.med,'中位數'],[st.max,'最多'],[st.min,'最少'],[Math.round((st.lv[0]+st.lv[1]+st.lv[2])/st.n*100)+'%','精熟 A 以上'],[st.lv[6],'待加強 C']]:[[st.n,'人數'],[st.avg,'平均'],[st.med,'中位數'],[st.max,'最高'],[st.min,'最低'],[st.sd,'標準差'],[st.pass+'%','及格率']];
   $('#tiles').innerHTML=tl.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
   let bins,lo,lab;
@@ -814,7 +828,9 @@ function renderResults(){const e=E(),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
   const bm=Math.max(...bins);
   $('#hist').innerHTML=bins.map((c,i)=>`<div class="${lo(i)?'lo':''}" title="${lab(i)}：${c} 人"><b>${c||''}</b><i style="height:${c?c/bm*82:0}%"></i></div>`).join('');
   $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${big(r.g,e)}</td><td class="n">${r.g.ok}/${e.n}</td><td class="w">${flags(r.g)}</td></tr>`).join('')}</tbody></table>`;
-  $('#repPre').textContent=repText(e);
+  const cellsH=arr=>{let h='';for(let i=0;i<arr.length;i+=5)h+='<span class="g">'+arr.slice(i,i+5).map(c=>`<i class="${c==='.'?'':c==='-'?'b':'x'}">${c==='.'?'•':esc(c)}</i>`).join('')+'</span>';return h;};
+  const nums=()=>{let h='';for(let i=0;i<e.n;i+=5)h+='<span class="g">'+Array.from({length:Math.min(5,e.n-i)},(_,j)=>`<i class="n">${j?'':i+1}</i>`).join('')+'</span>';return h;};
+  $('#repPre').innerHTML=`<table><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th style="text-align:left">${nums()}</th></tr></thead><tbody><tr class="k"><td></td><td class="nm">標準答案</td><td></td><td style="text-align:left">${cellsH(e.key.slice(0,e.n).map(k=>k||'-')).replace(/class="x"/g,'')}</td></tr>${R.map(r=>`<tr><td>${r.s}</td><td class="nm">${esc(r.nm)}</td><td><b>${big(r.g,e)}</b></td><td style="text-align:left">${cellsH(marks(e,r.a))}</td></tr>`).join('')}</tbody></table>`;
   let ia=items(e,R);if($('#iaSort').checked)ia.sort((a,b)=>a.p-b.p);
   $('#ia').innerHTML=ia.map(i=>`<div class="iq${e.key[i.q]&&i.p<50?' low':''}"><b>${i.q+1}</b><span>${e.key[i.q]||'–'}</span><div class="bar"><i style="width:${i.p}%"></i></div><b style="text-align:right">${e.key[i.q]?i.p+'%':''}</b><div class="d">${O.map(o=>`${o} ${i.cnt[o]}`).join('・')}${i.cnt['']?'・空白 '+i.cnt['']:''}${i.cnt['*']?'・多畫 '+i.cnt['*']:''}${i.d!=null?`・<span class="${i.d<0.2?'w':''}">鑑別度 ${i.d.toFixed(2)}</span>`:''}</div></div>`).join('');}
 function renderDups(){const e=E();
