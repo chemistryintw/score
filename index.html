@@ -1066,7 +1066,7 @@ function cloudErr(e){const c=String(e&&e.code||'');
   if(c.includes('popup-closed')||c.includes('cancelled-popup'))return '登入沒有完成，請再按一次。';
   if(c==='slow'||c.includes('unavailable')||c.includes('network'))return '連線逾時，還不能確定有沒有上傳成功。請確認網路後再按一次，重複上傳不會有問題。';
   return '沒有上傳成功：'+(e&&e.message||c||'不明原因');}
-async function cloudLogin(){if(!navigator.onLine)throw {code:'network'};if(!cloudInit())throw {message:'雲端還沒設定好，或網頁還在載入。請確認 config.js 已填好並上傳，再重新整理。'};if(!fbUser){const r=await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());fbUser=r.user;}}
+async function cloudLogin(){if(!navigator.onLine)throw {code:'network'};if(!cloudInit())throw {message:'雲端還沒設定好，或網頁還在載入。請確認 config.js 已填好並上傳，再重新整理。'};if(!fbUser){const r=await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider().setCustomParameters({prompt:'select_account'}));fbUser=r.user;}}
 let upBusy=false;
 async function upload(force){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.id===e.classId);
   if(!c)return upSay('請先到「考試」頁選這場考試的班級。',1);
