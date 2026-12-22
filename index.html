@@ -132,9 +132,12 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <label class="field" style="flex:2 1 200px">考試名稱<input id="kExam" placeholder="例如：第二次段考"></label>
 <label class="field" style="flex:1 1 140px">班級<select id="kCls"></select></label>
 </div>
-<label class="field" style="margin-top:10px">計分方式<select id="kMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考自然模擬（固定 50 題，看答對題數和等級）</option></select></label>
+<label class="field" style="margin-top:10px">計分方式<select id="kMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考等級制（A++～C，題數不限）</option></select></label>
 <div id="capBox" class="panel" style="margin-top:10px;background:var(--soft)" hidden>
-<p class="note" style="margin:0 0 8px">每個等級最少要答對幾題（預設是 115 年會考自然科的標準，之後每年公布新標準可以在這裡改）。0～<span id="cMinB">18</span> 題是 C。</p>
+<label class="field">等級標準<select id="capKind"><option value="auto">自動換算（115 年會考）</option><option value="own">自訂（這本題本專用）</option></select></label>
+<p class="note" style="margin:8px 0">下面是每個等級最少要答對幾題。0～<span id="cMinB">18</span> 題是 C。</p>
+<p class="note" id="capWarn" style="margin:0 0 8px;color:var(--red);font-weight:700" hidden></p>
+<label class="field" id="capTextWrap" style="margin-bottom:10px" hidden>一次貼上 6 個門檻（A++、A+、A、B++、B+、B）<input id="capText" autocomplete="off" placeholder="例如：29,28,27,23,18,12"></label>
 <div id="capIn" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px"></div>
 </div>
 <div class="row" style="margin-top:10px">
@@ -145,6 +148,10 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <div class="row" style="margin-top:12px"><label class="btn"><input type="file" accept="image/*" id="kPhoto" hidden>拍標準答案卡</label><span class="note" id="kMsg" style="margin:0"></span></div>
 <div class="row" style="margin-top:12px"><label class="field" style="flex:1 1 200px">從其他考試複製標準答案<select id="kCopyFrom"></select></label><button class="btn" id="kCopy" style="align-self:end">複製</button></div>
 </div>
+<div class="panel" style="margin-top:14px"><b>考題資料（答案＋知識點）</b><p class="note" id="tagSt" style="margin:6px 0 10px"></p>
+<div class="row"><label class="btn pri"><input type="file" accept=".txt,text/plain" id="tagFile" hidden>選考題資料檔</label></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;min-height:36px">或直接貼上文字</summary><textarea id="tagText" rows="5" style="width:100%;font-size:15px" aria-label="考題資料文字" placeholder="1|B|第4冊|力與壓力|浮力|重點說明|A:選 A 的錯因"></textarea><button class="btn sm" id="tagGo" style="margin-top:8px">匯入貼上的文字</button></details>
+<p class="note" id="tagMsg" style="margin:8px 0 0" aria-live="polite"></p></div>
 <div class="keygrid" id="keyGrid"></div>
 <div class="row" style="margin-top:24px"><button class="btn red" id="delEx">刪除這場考試</button></div>
 </div></section>
@@ -184,6 +191,9 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <section id="scan"><div class="wrap">
 <h2>掃描</h2>
 <p class="note" id="scanHint"></p>
+<p class="note" id="lackHint" hidden></p>
+<label class="note" style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)"><input type="checkbox" id="mkOn" style="width:22px;height:22px">這批是補考的答案卡</label>
+<p class="note" id="mkNote" style="color:var(--red);font-weight:700" hidden>補考模式：現在掃的卡都會標成「補考」，掃完記得取消勾選。</p>
 <button class="livebtn" id="liveGo">連續掃描<small id="liveSub">開鏡頭，對準就自動辨識，一張接一張</small></button>
 <div class="bigpick">
 <label><input type="file" accept="image/*" capture="environment" id="sCam" hidden>拍一張<small>開相機拍</small></label>
@@ -239,8 +249,10 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 </style>
 <section id="results"><div class="wrap">
 <h2 id="rTitle">成績</h2>
+<div class="exp" style="margin-bottom:12px"><button class="btn pri" id="upGo">上傳成績給學生<small id="upSub"></small></button><p class="note" id="upMsg" style="margin:0" aria-live="polite"></p><div class="row"><button class="btn sm" id="upOff" hidden>從學生頁面撤下這場</button><button class="btn sm" id="upWho" hidden></button></div></div>
 <div id="dups"></div>
 <div class="tiles" id="tiles"></div>
+<p class="note" id="mkStat" hidden>補考的同學有成績，但不列入平均、分布和答對率。</p>
 <h2 style="margin-top:4px" id="histH">成績分布</h2>
 <p class="note" style="margin-top:0" id="histNote">每一格 10 分，紅色是不及格（60 分以下）。</p>
 <div class="hist" id="hist"></div><div class="hx" id="hx"></div>
@@ -282,6 +294,16 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>/* qrcode-generator 2.0.4, MIT, (c) Kazuhiko Arase */
+var __q=(()=>{var F=Object.defineProperty;var V=Object.getOwnPropertyDescriptor;var q=Object.getOwnPropertyNames;var z=Object.prototype.hasOwnProperty;var tt=(a,w)=>{for(var g in w)F(a,g,{get:w[g],enumerable:!0})},et=(a,w,g,i)=>{if(w&&typeof w=="object"||typeof w=="function")for(let o of q(w))!z.call(a,o)&&o!==g&&F(a,o,{get:()=>w[o],enumerable:!(i=V(w,o))||i.enumerable});return a};var nt=a=>et(F({},"__esModule",{value:!0}),a);var gt={};tt(gt,{default:()=>at,qrcode:()=>U,stringToBytes:()=>ht});var U=function(a,w){let o=a,l=j[w],e=null,t=0,u=null,x=[],y={},d=function(r,c){t=o*4+17,e=(function(n){let f=new Array(n);for(let s=0;s<n;s+=1){f[s]=new Array(n);for(let p=0;p<n;p+=1)f[s][p]=null}return f})(t),h(0,0),h(t-7,0),h(0,t-7),D(),P(),I(r,c),o>=7&&E(r),u==null&&(u=$(o,l,x)),m(u,c)},h=function(r,c){for(let n=-1;n<=7;n+=1)if(!(r+n<=-1||t<=r+n))for(let f=-1;f<=7;f+=1)c+f<=-1||t<=c+f||(0<=n&&n<=6&&(f==0||f==6)||0<=f&&f<=6&&(n==0||n==6)||2<=n&&n<=4&&2<=f&&f<=4?e[r+n][c+f]=!0:e[r+n][c+f]=!1)},_=function(){let r=0,c=0;for(let n=0;n<8;n+=1){d(!0,n);let f=O.getLostPoint(y);(n==0||r>f)&&(r=f,c=n)}return c},P=function(){for(let r=8;r<t-8;r+=1)e[r][6]==null&&(e[r][6]=r%2==0);for(let r=8;r<t-8;r+=1)e[6][r]==null&&(e[6][r]=r%2==0)},D=function(){let r=O.getPatternPosition(o);for(let c=0;c<r.length;c+=1)for(let n=0;n<r.length;n+=1){let f=r[c],s=r[n];if(e[f][s]==null)for(let p=-2;p<=2;p+=1)for(let A=-2;A<=2;A+=1)p==-2||p==2||A==-2||A==2||p==0&&A==0?e[f+p][s+A]=!0:e[f+p][s+A]=!1}},E=function(r){let c=O.getBCHTypeNumber(o);for(let n=0;n<18;n+=1){let f=!r&&(c>>n&1)==1;e[Math.floor(n/3)][n%3+t-8-3]=f}for(let n=0;n<18;n+=1){let f=!r&&(c>>n&1)==1;e[n%3+t-8-3][Math.floor(n/3)]=f}},I=function(r,c){let n=l<<3|c,f=O.getBCHTypeInfo(n);for(let s=0;s<15;s+=1){let p=!r&&(f>>s&1)==1;s<6?e[s][8]=p:s<8?e[s+1][8]=p:e[t-15+s][8]=p}for(let s=0;s<15;s+=1){let p=!r&&(f>>s&1)==1;s<8?e[8][t-s-1]=p:s<9?e[8][15-s-1+1]=p:e[8][15-s-1]=p}e[t-8][8]=!r},m=function(r,c){let n=-1,f=t-1,s=7,p=0,A=O.getMaskFunction(c);for(let B=t-1;B>0;B-=2)for(B==6&&(B-=1);;){for(let M=0;M<2;M+=1)if(e[f][B-M]==null){let T=!1;p<r.length&&(T=(r[p]>>>s&1)==1),A(f,B-M)&&(T=!T),e[f][B-M]=T,s-=1,s==-1&&(p+=1,s=7)}if(f+=n,f<0||t<=f){f-=n,n=-n;break}}},Z=function(r,c){let n=0,f=0,s=0,p=new Array(c.length),A=new Array(c.length);for(let b=0;b<c.length;b+=1){let C=c[b].dataCount,L=c[b].totalCount-C;f=Math.max(f,C),s=Math.max(s,L),p[b]=new Array(C);for(let R=0;R<p[b].length;R+=1)p[b][R]=255&r.getBuffer()[R+n];n+=C;let Q=O.getErrorCorrectPolynomial(L),S=K(p[b],Q.getLength()-1).mod(Q);A[b]=new Array(Q.getLength()-1);for(let R=0;R<A[b].length;R+=1){let Y=R+S.getLength()-A[b].length;A[b][R]=Y>=0?S.getAt(Y):0}}let B=0;for(let b=0;b<c.length;b+=1)B+=c[b].totalCount;let M=new Array(B),T=0;for(let b=0;b<f;b+=1)for(let C=0;C<c.length;C+=1)b<p[C].length&&(M[T]=p[C][b],T+=1);for(let b=0;b<s;b+=1)for(let C=0;C<c.length;C+=1)b<A[C].length&&(M[T]=A[C][b],T+=1);return M},$=function(r,c,n){let f=G.getRSBlocks(r,c),s=J();for(let A=0;A<n.length;A+=1){let B=n[A];s.put(B.getMode(),4),s.put(B.getLength(),O.getLengthInBits(B.getMode(),r)),B.write(s)}let p=0;for(let A=0;A<f.length;A+=1)p+=f[A].dataCount;if(s.getLengthInBits()>p*8)throw"code length overflow. ("+s.getLengthInBits()+">"+p*8+")";for(s.getLengthInBits()+4<=p*8&&s.put(0,4);s.getLengthInBits()%8!=0;)s.putBit(!1);for(;!(s.getLengthInBits()>=p*8||(s.put(236,8),s.getLengthInBits()>=p*8));)s.put(17,8);return Z(s,f)};y.addData=function(r,c){c=c||"Byte";let n=null;switch(c){case"Numeric":n=rt(r);break;case"Alphanumeric":n=ot(r);break;case"Byte":n=it(r);break;case"Kanji":n=st(r);break;default:throw"mode:"+c}x.push(n),u=null},y.isDark=function(r,c){if(r<0||t<=r||c<0||t<=c)throw r+","+c;return e[r][c]},y.getModuleCount=function(){return t},y.make=function(){if(o<1){let r=1;for(;r<40;r++){let c=G.getRSBlocks(r,l),n=J();for(let s=0;s<x.length;s++){let p=x[s];n.put(p.getMode(),4),n.put(p.getLength(),O.getLengthInBits(p.getMode(),r)),p.write(n)}let f=0;for(let s=0;s<c.length;s++)f+=c[s].dataCount;if(n.getLengthInBits()<=f*8)break}o=r}d(!1,_())},y.createTableTag=function(r,c){r=r||2,c=typeof c>"u"?r*4:c;let n="";n+='<table style="',n+=" border-width: 0px; border-style: none;",n+=" border-collapse: collapse;",n+=" padding: 0px; margin: "+c+"px;",n+='">',n+="<tbody>";for(let f=0;f<y.getModuleCount();f+=1){n+="<tr>";for(let s=0;s<y.getModuleCount();s+=1)n+='<td style="',n+=" border-width: 0px; border-style: none;",n+=" border-collapse: collapse;",n+=" padding: 0px; margin: 0px;",n+=" width: "+r+"px;",n+=" height: "+r+"px;",n+=" background-color: ",n+=y.isDark(f,s)?"#000000":"#ffffff",n+=";",n+='"/>';n+="</tr>"}return n+="</tbody>",n+="</table>",n},y.createSvgTag=function(r,c,n,f){let s={};typeof arguments[0]=="object"&&(s=arguments[0],r=s.cellSize,c=s.margin,n=s.alt,f=s.title),r=r||2,c=typeof c>"u"?r*4:c,n=typeof n=="string"?{text:n}:n||{},n.text=n.text||null,n.id=n.text?n.id||"qrcode-description":null,f=typeof f=="string"?{text:f}:f||{},f.text=f.text||null,f.id=f.text?f.id||"qrcode-title":null;let p=y.getModuleCount()*r+c*2,A,B,M,T,b="",C;for(C="l"+r+",0 0,"+r+" -"+r+",0 0,-"+r+"z ",b+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',b+=s.scalable?"":' width="'+p+'px" height="'+p+'px"',b+=' viewBox="0 0 '+p+" "+p+'" ',b+=' preserveAspectRatio="xMinYMin meet"',b+=f.text||n.text?' role="img" aria-labelledby="'+v([f.id,n.id].join(" ").trim())+'"':"",b+=">",b+=f.text?'<title id="'+v(f.id)+'">'+v(f.text)+"</title>":"",b+=n.text?'<description id="'+v(n.id)+'">'+v(n.text)+"</description>":"",b+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',b+='<path d="',M=0;M<y.getModuleCount();M+=1)for(T=M*r+c,A=0;A<y.getModuleCount();A+=1)y.isDark(M,A)&&(B=A*r+c,b+="M"+B+","+T+C);return b+='" stroke="transparent" fill="black"/>',b+="</svg>",b},y.createDataURL=function(r,c){r=r||2,c=typeof c>"u"?r*4:c;let n=y.getModuleCount()*r+c*2,f=c,s=n-c;return lt(n,n,function(p,A){if(f<=p&&p<s&&f<=A&&A<s){let B=Math.floor((p-f)/r),M=Math.floor((A-f)/r);return y.isDark(M,B)?0:1}else return 1})},y.createImgTag=function(r,c,n){r=r||2,c=typeof c>"u"?r*4:c;let f=y.getModuleCount()*r+c*2,s="";return s+="<img",s+=' src="',s+=y.createDataURL(r,c),s+='"',s+=' width="',s+=f,s+='"',s+=' height="',s+=f,s+='"',n&&(s+=' alt="',s+=v(n),s+='"'),s+="/>",s};let v=function(r){let c="";for(let n=0;n<r.length;n+=1){let f=r.charAt(n);switch(f){case"<":c+="&lt;";break;case">":c+="&gt;";break;case"&":c+="&amp;";break;case'"':c+="&quot;";break;default:c+=f;break}}return c},W=function(r){r=typeof r>"u"?2:r;let n=y.getModuleCount()*1+r*2,f=r,s=n-r,p,A,B,M,T,b={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},C={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},L="";for(p=0;p<n;p+=2){for(B=Math.floor((p-f)/1),M=Math.floor((p+1-f)/1),A=0;A<n;A+=1)T="\u2588",f<=A&&A<s&&f<=p&&p<s&&y.isDark(B,Math.floor((A-f)/1))&&(T=" "),f<=A&&A<s&&f<=p+1&&p+1<s&&y.isDark(M,Math.floor((A-f)/1))?T+=" ":T+="\u2588",L+=r<1&&p+1>=s?C[T]:b[T];L+=`
+`}return n%2&&r>0?L.substring(0,L.length-n-1)+Array(n+1).join("\u2580"):L.substring(0,L.length-1)};return y.createASCII=function(r,c){if(r=r||1,r<2)return W(c);r-=1,c=typeof c>"u"?r*2:c;let n=y.getModuleCount()*r+c*2,f=c,s=n-c,p,A,B,M,T=Array(r+1).join("\u2588\u2588"),b=Array(r+1).join("  "),C="",L="";for(p=0;p<n;p+=1){for(B=Math.floor((p-f)/r),L="",A=0;A<n;A+=1)M=1,f<=A&&A<s&&f<=p&&p<s&&y.isDark(B,Math.floor((A-f)/r))&&(M=0),L+=M?T:b;for(B=0;B<r;B+=1)C+=L+`
+`}return C.substring(0,C.length-1)},y.renderTo2dContext=function(r,c){c=c||2;let n=y.getModuleCount();for(let f=0;f<n;f++)for(let s=0;s<n;s++)r.fillStyle=y.isDark(f,s)?"black":"white",r.fillRect(s*c,f*c,c,c)},y};U.stringToBytes=function(a){let w=[];for(let g=0;g<a.length;g+=1){let i=a.charCodeAt(g);w.push(i&255)}return w};U.createStringToBytes=function(a,w){let g=(function(){let o=ct(a),l=function(){let u=o.read();if(u==-1)throw"eof";return u},e=0,t={};for(;;){let u=o.read();if(u==-1)break;let x=l(),y=l(),d=l(),h=String.fromCharCode(u<<8|x),_=y<<8|d;t[h]=_,e+=1}if(e!=w)throw e+" != "+w;return t})(),i=63;return function(o){let l=[];for(let e=0;e<o.length;e+=1){let t=o.charCodeAt(e);if(t<128)l.push(t);else{let u=g[o.charAt(e)];typeof u=="number"?(u&255)==u?l.push(u):(l.push(u>>>8),l.push(u&255)):l.push(i)}}return l}};var k={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},j={L:1,M:0,Q:3,H:2},N={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},O=(function(){let a=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],w=1335,g=7973,i=21522,o={},l=function(e){let t=0;for(;e!=0;)t+=1,e>>>=1;return t};return o.getBCHTypeInfo=function(e){let t=e<<10;for(;l(t)-l(w)>=0;)t^=w<<l(t)-l(w);return(e<<10|t)^i},o.getBCHTypeNumber=function(e){let t=e<<12;for(;l(t)-l(g)>=0;)t^=g<<l(t)-l(g);return e<<12|t},o.getPatternPosition=function(e){return a[e-1]},o.getMaskFunction=function(e){switch(e){case N.PATTERN000:return function(t,u){return(t+u)%2==0};case N.PATTERN001:return function(t,u){return t%2==0};case N.PATTERN010:return function(t,u){return u%3==0};case N.PATTERN011:return function(t,u){return(t+u)%3==0};case N.PATTERN100:return function(t,u){return(Math.floor(t/2)+Math.floor(u/3))%2==0};case N.PATTERN101:return function(t,u){return t*u%2+t*u%3==0};case N.PATTERN110:return function(t,u){return(t*u%2+t*u%3)%2==0};case N.PATTERN111:return function(t,u){return(t*u%3+(t+u)%2)%2==0};default:throw"bad maskPattern:"+e}},o.getErrorCorrectPolynomial=function(e){let t=K([1],0);for(let u=0;u<e;u+=1)t=t.multiply(K([1,H.gexp(u)],0));return t},o.getLengthInBits=function(e,t){if(1<=t&&t<10)switch(e){case k.MODE_NUMBER:return 10;case k.MODE_ALPHA_NUM:return 9;case k.MODE_8BIT_BYTE:return 8;case k.MODE_KANJI:return 8;default:throw"mode:"+e}else if(t<27)switch(e){case k.MODE_NUMBER:return 12;case k.MODE_ALPHA_NUM:return 11;case k.MODE_8BIT_BYTE:return 16;case k.MODE_KANJI:return 10;default:throw"mode:"+e}else if(t<41)switch(e){case k.MODE_NUMBER:return 14;case k.MODE_ALPHA_NUM:return 13;case k.MODE_8BIT_BYTE:return 16;case k.MODE_KANJI:return 12;default:throw"mode:"+e}else throw"type:"+t},o.getLostPoint=function(e){let t=e.getModuleCount(),u=0;for(let d=0;d<t;d+=1)for(let h=0;h<t;h+=1){let _=0,P=e.isDark(d,h);for(let D=-1;D<=1;D+=1)if(!(d+D<0||t<=d+D))for(let E=-1;E<=1;E+=1)h+E<0||t<=h+E||D==0&&E==0||P==e.isDark(d+D,h+E)&&(_+=1);_>5&&(u+=3+_-5)}for(let d=0;d<t-1;d+=1)for(let h=0;h<t-1;h+=1){let _=0;e.isDark(d,h)&&(_+=1),e.isDark(d+1,h)&&(_+=1),e.isDark(d,h+1)&&(_+=1),e.isDark(d+1,h+1)&&(_+=1),(_==0||_==4)&&(u+=3)}for(let d=0;d<t;d+=1)for(let h=0;h<t-6;h+=1)e.isDark(d,h)&&!e.isDark(d,h+1)&&e.isDark(d,h+2)&&e.isDark(d,h+3)&&e.isDark(d,h+4)&&!e.isDark(d,h+5)&&e.isDark(d,h+6)&&(u+=40);for(let d=0;d<t;d+=1)for(let h=0;h<t-6;h+=1)e.isDark(h,d)&&!e.isDark(h+1,d)&&e.isDark(h+2,d)&&e.isDark(h+3,d)&&e.isDark(h+4,d)&&!e.isDark(h+5,d)&&e.isDark(h+6,d)&&(u+=40);let x=0;for(let d=0;d<t;d+=1)for(let h=0;h<t;h+=1)e.isDark(h,d)&&(x+=1);let y=Math.abs(100*x/t/t-50)/5;return u+=y*10,u},o})(),H=(function(){let a=new Array(256),w=new Array(256);for(let i=0;i<8;i+=1)a[i]=1<<i;for(let i=8;i<256;i+=1)a[i]=a[i-4]^a[i-5]^a[i-6]^a[i-8];for(let i=0;i<255;i+=1)w[a[i]]=i;let g={};return g.glog=function(i){if(i<1)throw"glog("+i+")";return w[i]},g.gexp=function(i){for(;i<0;)i+=255;for(;i>=256;)i-=255;return a[i]},g})(),K=function(a,w){if(typeof a.length>"u")throw a.length+"/"+w;let g=(function(){let o=0;for(;o<a.length&&a[o]==0;)o+=1;let l=new Array(a.length-o+w);for(let e=0;e<a.length-o;e+=1)l[e]=a[e+o];return l})(),i={};return i.getAt=function(o){return g[o]},i.getLength=function(){return g.length},i.multiply=function(o){let l=new Array(i.getLength()+o.getLength()-1);for(let e=0;e<i.getLength();e+=1)for(let t=0;t<o.getLength();t+=1)l[e+t]^=H.gexp(H.glog(i.getAt(e))+H.glog(o.getAt(t)));return K(l,0)},i.mod=function(o){if(i.getLength()-o.getLength()<0)return i;let l=H.glog(i.getAt(0))-H.glog(o.getAt(0)),e=new Array(i.getLength());for(let t=0;t<i.getLength();t+=1)e[t]=i.getAt(t);for(let t=0;t<o.getLength();t+=1)e[t]^=H.gexp(H.glog(o.getAt(t))+l);return K(e,0).mod(o)},i},G=(function(){let a=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],w=function(o,l){let e={};return e.totalCount=o,e.dataCount=l,e},g={},i=function(o,l){switch(l){case j.L:return a[(o-1)*4+0];case j.M:return a[(o-1)*4+1];case j.Q:return a[(o-1)*4+2];case j.H:return a[(o-1)*4+3];default:return}};return g.getRSBlocks=function(o,l){let e=i(o,l);if(typeof e>"u")throw"bad rs block @ typeNumber:"+o+"/errorCorrectionLevel:"+l;let t=e.length/3,u=[];for(let x=0;x<t;x+=1){let y=e[x*3+0],d=e[x*3+1],h=e[x*3+2];for(let _=0;_<y;_+=1)u.push(w(d,h))}return u},g})(),J=function(){let a=[],w=0,g={};return g.getBuffer=function(){return a},g.getAt=function(i){let o=Math.floor(i/8);return(a[o]>>>7-i%8&1)==1},g.put=function(i,o){for(let l=0;l<o;l+=1)g.putBit((i>>>o-l-1&1)==1)},g.getLengthInBits=function(){return w},g.putBit=function(i){let o=Math.floor(w/8);a.length<=o&&a.push(0),i&&(a[o]|=128>>>w%8),w+=1},g},rt=function(a){let w=k.MODE_NUMBER,g=a,i={};i.getMode=function(){return w},i.getLength=function(e){return g.length},i.write=function(e){let t=g,u=0;for(;u+2<t.length;)e.put(o(t.substring(u,u+3)),10),u+=3;u<t.length&&(t.length-u==1?e.put(o(t.substring(u,u+1)),4):t.length-u==2&&e.put(o(t.substring(u,u+2)),7))};let o=function(e){let t=0;for(let u=0;u<e.length;u+=1)t=t*10+l(e.charAt(u));return t},l=function(e){if("0"<=e&&e<="9")return e.charCodeAt(0)-48;throw"illegal char :"+e};return i},ot=function(a){let w=k.MODE_ALPHA_NUM,g=a,i={};i.getMode=function(){return w},i.getLength=function(l){return g.length},i.write=function(l){let e=g,t=0;for(;t+1<e.length;)l.put(o(e.charAt(t))*45+o(e.charAt(t+1)),11),t+=2;t<e.length&&l.put(o(e.charAt(t)),6)};let o=function(l){if("0"<=l&&l<="9")return l.charCodeAt(0)-48;if("A"<=l&&l<="Z")return l.charCodeAt(0)-65+10;switch(l){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+l}};return i},it=function(a){let w=k.MODE_8BIT_BYTE,g=a,i=U.stringToBytes(a),o={};return o.getMode=function(){return w},o.getLength=function(l){return i.length},o.write=function(l){for(let e=0;e<i.length;e+=1)l.put(i[e],8)},o},st=function(a){let w=k.MODE_KANJI,g=a,i=U.stringToBytes;(function(e,t){let u=i(e);if(u.length!=2||(u[0]<<8|u[1])!=t)throw"sjis not supported."})("\u53CB",38726);let o=i(a),l={};return l.getMode=function(){return w},l.getLength=function(e){return~~(o.length/2)},l.write=function(e){let t=o,u=0;for(;u+1<t.length;){let x=(255&t[u])<<8|255&t[u+1];if(33088<=x&&x<=40956)x-=33088;else if(57408<=x&&x<=60351)x-=49472;else throw"illegal char at "+(u+1)+"/"+x;x=(x>>>8&255)*192+(x&255),e.put(x,13),u+=2}if(u<t.length)throw"illegal char at "+(u+1)},l},X=function(){let a=[],w={};return w.writeByte=function(g){a.push(g&255)},w.writeShort=function(g){w.writeByte(g),w.writeByte(g>>>8)},w.writeBytes=function(g,i,o){i=i||0,o=o||g.length;for(let l=0;l<o;l+=1)w.writeByte(g[l+i])},w.writeString=function(g){for(let i=0;i<g.length;i+=1)w.writeByte(g.charCodeAt(i))},w.toByteArray=function(){return a},w.toString=function(){let g="";g+="[";for(let i=0;i<a.length;i+=1)i>0&&(g+=","),g+=a[i];return g+="]",g},w},ft=function(){let a=0,w=0,g=0,i="",o={},l=function(t){i+=String.fromCharCode(e(t&63))},e=function(t){if(t<0)throw"n:"+t;if(t<26)return 65+t;if(t<52)return 97+(t-26);if(t<62)return 48+(t-52);if(t==62)return 43;if(t==63)return 47;throw"n:"+t};return o.writeByte=function(t){for(a=a<<8|t&255,w+=8,g+=1;w>=6;)l(a>>>w-6),w-=6},o.flush=function(){if(w>0&&(l(a<<6-w),a=0,w=0),g%3!=0){let t=3-g%3;for(let u=0;u<t;u+=1)i+="="}},o.toString=function(){return i},o},ct=function(a){let w=a,g=0,i=0,o=0,l={};l.read=function(){for(;o<8;){if(g>=w.length){if(o==0)return-1;throw"unexpected end of file./"+o}let u=w.charAt(g);if(g+=1,u=="=")return o=0,-1;if(u.match(/^\s$/))continue;i=i<<6|e(u.charCodeAt(0)),o+=6}let t=i>>>o-8&255;return o-=8,t};let e=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(t==43)return 62;if(t==47)return 63;throw"c:"+t};return l},ut=function(a,w){let g=a,i=w,o=new Array(a*w),l={};l.setPixel=function(x,y,d){o[y*g+x]=d},l.write=function(x){x.writeString("GIF87a"),x.writeShort(g),x.writeShort(i),x.writeByte(128),x.writeByte(0),x.writeByte(0),x.writeByte(0),x.writeByte(0),x.writeByte(0),x.writeByte(255),x.writeByte(255),x.writeByte(255),x.writeString(","),x.writeShort(0),x.writeShort(0),x.writeShort(g),x.writeShort(i),x.writeByte(0);let y=2,d=t(y);x.writeByte(y);let h=0;for(;d.length-h>255;)x.writeByte(255),x.writeBytes(d,h,255),h+=255;x.writeByte(d.length-h),x.writeBytes(d,h,d.length-h),x.writeByte(0),x.writeString(";")};let e=function(x){let y=x,d=0,h=0,_={};return _.write=function(P,D){if(P>>>D)throw"length over";for(;d+D>=8;)y.writeByte(255&(P<<d|h)),D-=8-d,P>>>=8-d,h=0,d=0;h=P<<d|h,d=d+D},_.flush=function(){d>0&&y.writeByte(h)},_},t=function(x){let y=1<<x,d=(1<<x)+1,h=x+1,_=u();for(let m=0;m<y;m+=1)_.add(String.fromCharCode(m));_.add(String.fromCharCode(y)),_.add(String.fromCharCode(d));let P=X(),D=e(P);D.write(y,h);let E=0,I=String.fromCharCode(o[E]);for(E+=1;E<o.length;){let m=String.fromCharCode(o[E]);E+=1,_.contains(I+m)?I=I+m:(D.write(_.indexOf(I),h),_.size()<4095&&(_.size()==1<<h&&(h+=1),_.add(I+m)),I=m)}return D.write(_.indexOf(I),h),D.write(d,h),D.flush(),P.toByteArray()},u=function(){let x={},y=0,d={};return d.add=function(h){if(d.contains(h))throw"dup key:"+h;x[h]=y,y+=1},d.size=function(){return y},d.indexOf=function(h){return x[h]},d.contains=function(h){return typeof x[h]<"u"},d};return l},lt=function(a,w,g){let i=ut(a,w);for(let t=0;t<w;t+=1)for(let u=0;u<a;u+=1)i.setPixel(u,t,g(u,t));let o=X();i.write(o);let l=ft(),e=o.toByteArray();for(let t=0;t<e.length;t+=1)l.writeByte(e[t]);return l.flush(),"data:image/gif;base64,"+l},at=U,ht=U.stringToBytes;return nt(gt);})();
+var qrcode=__q.default||__q.qrcode;
+</script>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>// 答案卡版面：所有座標單位為 mm（A5 148 x 210）
 var OMRCard = (function () {
@@ -548,7 +570,14 @@ if(!S){S=fresh();try{const o=JSON.parse(localStorage.getItem('omr-v1')||'null');
     Object.assign(e,{name:o.exam||'未命名考試',n:o.n||20,key:o.key||Array(60).fill(''),stu:o.stu||{}});S.title=o.title||'';}}catch(e){}}
 const thumbs={};
 const isCap=e=>e.mode==='cap';
-const levelOf=(ok,e)=>{const c=e.cap||CAP0;for(let i=0;i<6;i++)if(ok>=c[i])return LV[i];return 'C';};
+// 會考標準以 50 題為準，其他題數按比例換算（無條件進位）；老師手動改過的門檻只用在當時的題數
+const scaleCap=n=>CAP0.map(v=>Math.ceil(v*n/50));
+// capMode：'auto' 依 115 年會考換算、'own' 這本題本自己訂；舊資料沒有這個欄位時，改過門檻的視為自訂
+const isOwn=e=>e.capMode?e.capMode==='own':!!e.cap&&(e.capN||50)===e.n&&e.cap.join()!==scaleCap(e.n).join();
+const capOf=e=>isOwn(e)?e.cap:scaleCap(e.n);
+const capName=e=>isOwn(e)?'自訂等級標準':'115 年會考換算';
+const capBad=(c,n)=>c.some((v,i)=>i&&v>c[i-1])?'門檻要由高到低，請檢查。':c[0]>n?`A++ 的門檻超過總題數 ${n} 題，沒有人拿得到，請檢查。`:'';
+const levelOf=(ok,e)=>{const c=capOf(e);for(let i=0;i<6;i++)if(ok>=c[i])return LV[i];return 'C';};
 const disp=(g,e)=>isCap(e)?`${g.ok} 題・${g.level}`:g.score+' 分';
 const big=(g,e)=>isCap(e)?g.level:g.score;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -571,12 +600,14 @@ function renderExSel(){
   S.classes.forEach(c=>{const ex=S.exams.filter(e=>e.classId===c.id);if(ex.length)h+=`<optgroup label="${esc(c.name)}">${ex.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;});
   const orphan=S.exams.filter(e=>!S.classes.some(c=>c.id===e.classId));if(orphan.length)h+=`<optgroup label="未指定班級">${orphan.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;
   sel.innerHTML=h;sel.value=E().id;updateNav();}
-$('#curEx').addEventListener('change',e=>{S.cur=e.target.value;save();$('#log').innerHTML='';updateNav();route();});
+$('#curEx').addEventListener('change',e=>{$('#tagMsg').textContent='';S.cur=e.target.value;setMk(false);save();$('#log').innerHTML='';updateNav();route();});
 function updateNav(){const e=E(),f=e.key.slice(0,e.n).filter(Boolean).length;
   $('#nCls').textContent=S.classes.length+' 班';
   $('#nKey').textContent=f===e.n?e.n+' 題':f?`${f}/${e.n} 題`:'未設定';
   $('#nScan').textContent=Object.keys(e.stu).length+' 張';
-  $('#scanHint').textContent=`存到：${exLabel(e)}。`+(f===e.n?(isCap(e)?`會考模擬 ${e.n} 題，看答對題數和等級。`:`${e.n} 題，每題 ${per(e)} 分。`):'標準答案還沒設定完整，掃描結果會先保留，設定好會自動重新計分。');}
+  $('#scanHint').textContent=`存到：${exLabel(e)}。`+(f===e.n?(isCap(e)?`會考等級制 ${e.n} 題，看答對題數和等級。`:`${e.n} 題，每題 ${per(e)} 分。`):'標準答案還沒設定完整，掃描結果會先保留，設定好會自動重新計分。');
+  const have=Object.keys(e.stu),lack=have.length?Object.keys(names(C(e.classId))).filter(s=>!e.stu[s]).sort((a,b)=>a-b):[];
+  $('#lackHint').hidden=!lack.length;$('#lackHint').textContent=lack.length?`名單上還沒有成績：${lack.join('、')} 號。補考後選同一場考試，掃描就會加進來。`:'';}
 $('#newEx').addEventListener('click',()=>newExamDlg());
 function newExamDlg(){
   const e0=E();
@@ -584,7 +615,7 @@ function newExamDlg(){
   <label class="field">班級<select id="nxCls">${S.classes.map(c=>`<option value="${c.id}"${c.id===e0.classId?' selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new">＋ 新班級…</option></select></label>
   <label class="field" id="nxNewWrap" hidden>新班級名稱<input id="nxNew" placeholder="例如：國三A班"></label>
   <label class="field">考試名稱<input id="nxName" placeholder="例如：第二次段考"></label>
-  <label class="field">計分方式<select id="nxMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考自然模擬（固定 50 題，看答對題數和等級）</option></select></label>
+  <label class="field">計分方式<select id="nxMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考等級制（A++～C，題數不限）</option></select></label>
   <label class="field">標準答案<select id="nxCopy"><option value="">之後再設定</option>${S.exams.map(e=>`<option value="${e.id}">複製「${esc(exLabel(e))}」</option>`).join('')}</select></label>
   <p class="note" style="margin:0">同一份卷子考好幾班時，選「複製」就不用再輸入一次答案，考試名稱也取一樣的，之後可以匯出各班比較。</p>
   <div class="row"><button class="btn pri" id="nxOk">建立</button><button class="btn" data-close>取消</button></div><p class="note" id="nxMsg" style="margin:0"></p></div>`);
@@ -593,8 +624,8 @@ function newExamDlg(){
   $('#nxOk').onclick=()=>{let cid=$('#nxCls').value;const nm=$('#nxName').value.trim();
     if(cid==='__new'){const cn=$('#nxNew').value.trim();if(!cn){$('#nxMsg').textContent='請輸入新班級名稱。';return;}const c={id:uid(),name:cn,roster:''};S.classes.push(c);cid=c.id;}
     if(!nm){$('#nxMsg').textContent='請輸入考試名稱。';return;}
-    const ex=blankExam(cid,nm),src=S.exams.find(x=>x.id===$('#nxCopy').value);ex.mode=$('#nxMode').value;if(ex.mode==='cap')ex.n=50;if(src){ex.n=src.n;ex.key=[...src.key];if(src.mode==='cap'){ex.mode='cap';ex.cap=[...(src.cap||CAP0)];}}
-    S.exams.push(ex);S.cur=ex.id;save();closeDlg();$('#log').innerHTML='';renderExSel();location.hash=src?'scan':'key';route();};
+    const ex=blankExam(cid,nm),src=S.exams.find(x=>x.id===$('#nxCopy').value);ex.mode=$('#nxMode').value;if(ex.mode==='cap')ex.n=50;if(src){ex.n=src.n;ex.key=[...src.key];ex.q=copyQ(src);if(src.mode==='cap'){ex.mode='cap';ex.cap=[...capOf(src)];ex.capMode=isOwn(src)?'own':'auto';}}
+    S.exams.push(ex);S.cur=ex.id;setMk(false);save();closeDlg();$('#log').innerHTML='';renderExSel();location.hash=src?'scan':'key';route();};
 }
 
 // 答案卡
@@ -637,7 +668,7 @@ function classSummary(c){
   const ex=S.exams.filter(e=>e.classId===c.id).sort((a,b)=>a.created-b.created),nm=names(c);
   const seats=new Set(Object.keys(nm).map(Number));ex.forEach(e=>Object.keys(e.stu).forEach(s=>seats.add(+s)));
   const rows=[...seats].sort((a,b)=>a-b).map(s=>{const gs=ex.map(e=>e.stu[s]?grade(e.stu[s].a,e):null);const sc=ex.map((e,i)=>gs[i]?(isCap(e)?gs[i].ok+'題 '+gs[i].level:gs[i].score):null);const v=ex.map((e,i)=>gs[i]&&!isCap(e)?gs[i].score:null).filter(x=>x!=null);return {s,nm:nm[s]||'',sc,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};});
-  const colAvg=ex.map((e,i)=>{const v=ex[i]&&isCap(e)?Object.values(e.stu).map(st=>grade(st.a,e).ok):rows.map(r=>r.sc[i]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10+(isCap(e)?' 題':''):null;});
+  const colAvg=ex.map((e,i)=>{const v=ex[i]&&isCap(e)?reg(rowsOf(e)).map(r=>r.g.ok):reg(rowsOf(e)).map(r=>r.g.score);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10+(isCap(e)?' 題':''):null;});
   return {ex,rows,colAvg};
 }
 function renderClasses(){
@@ -646,13 +677,14 @@ function renderClasses(){
     <label class="field">名單（${Object.keys(names(c)).length} 人）<textarea rows="4" data-k="roster" placeholder="1 王小明&#10;2 林小華">${esc(c.roster)}</textarea></label>
     <details><summary>歷次成績總表（${sm.ex.length} 場考試）</summary>${sm.ex.length&&sm.rows.length?`<div class="scroll"><table class="sum"><thead><tr><th class="n">座號</th><th>姓名</th>${sm.ex.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}<th class="n">平均</th></tr></thead><tbody>${sm.rows.map(r=>`<tr><td class="n">${r.s}</td><td>${esc(r.nm)}</td>${r.sc.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td class="n">${r.avg??'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>班平均</td>${sm.colAvg.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>`:'<p class="note">還沒有成績。</p>'}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-act="xls">下載這班 Excel</button></div></details>
-    <button class="btn sm pri" data-act="cards" style="justify-self:start">印這班的個人答案卡</button></div>`;}).join('');
+    <button class="btn sm pri" data-act="cards" style="justify-self:start">印這班的個人答案卡</button><button class="btn sm" data-act="qr" style="justify-self:start">學生 QR code（列印、作廢重發）</button></div>`;}).join('');
 }
 $('#clsList').addEventListener('input',e=>{const p=e.target.closest('[data-c]');if(!p||!e.target.dataset.k)return;const c=C(p.dataset.c);c[e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==='name')renderExSel();});
 $('#clsList').addEventListener('change',e=>{if(e.target.dataset.k==='roster')renderClasses();});
 $('#clsList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const c=C(b.closest('[data-c]').dataset.c);
   if(b.dataset.act==='xls'){exportClass(c,$('#bkMsg'));return;}
   if(b.dataset.act==='cards'){personalDlg(c);return;}
+  if(b.dataset.act==='qr'){qrDlg(c);return;}
   const n=S.exams.filter(x=>x.classId===c.id).length;
   if(S.classes.length<=1){openDlg(`<h3>至少要保留一個班級</h3><p class="note">可以直接改名字或清空名單。</p><button class="btn" data-close>好</button>`);return;}
   openDlg(`<h3>刪除「${esc(c.name)}」？</h3><p class="note">這個班的名單和 ${n} 場考試的成績都會一起刪除，不能復原。建議先下載這班 Excel 或匯出備份。</p><div class="row"><button class="btn red" id="yes">刪除</button><button class="btn" data-close>取消</button></div>`);
@@ -684,31 +716,33 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 // 考試設定與標準答案
 function per(e){return Math.round(10000/e.n)/100;}
 function renderKey(){const e=E();
-  $('#kMode').value=e.mode||'pct';$('#capBox').hidden=!isCap(e);$('#kN').disabled=isCap(e);
-  if(isCap(e)){const c=e.cap||CAP0;$('#capIn').innerHTML=LV.slice(0,6).map((l,i)=>`<label class="field">${l} ≥<input type="number" min="0" max="50" inputmode="numeric" data-i="${i}" value="${c[i]}"></label>`).join('');$('#cMinB').textContent=c[5]-1;}
+  $('#kMode').value=e.mode||'pct';$('#capBox').hidden=!isCap(e);
+  if(isCap(e)){const c=capOf(e);const own=isOwn(e),w=capBad(c,e.n)||(new Set(c).size<6?'有些等級的門檻相同，所以不會出現每一級。':'');$('#capKind').value=own?'own':'auto';$('#capTextWrap').hidden=!own;$('#capText').value=own?c.join(','):'';$('#capWarn').textContent=w;$('#capWarn').hidden=!w;$('#capIn').innerHTML=LV.slice(0,6).map((l,i)=>`<label class="field">${l} ≥<input type="number" min="0" max="${e.n}" inputmode="numeric" data-i="${i}" value="${c[i]}"${own?'':' disabled'}></label>`).join('');$('#cMinB').textContent=Math.max(0,c[5]-1);}
   $('#kPer').textContent=isCap(e)?'看答對題數':'';
   $('#kN').value=e.n;$('#kExam').value=e.name;if(!isCap(e))$('#kPer').textContent=per(e)+' 分';
   $('#kCls').innerHTML=S.classes.map(c=>`<option value="${c.id}"${c.id===e.classId?' selected':''}>${esc(c.name)}</option>`).join('');
   $('#kCopyFrom').innerHTML=S.exams.filter(x=>x!==e).map(x=>`<option value="${x.id}">${esc(exLabel(x))}</option>`).join('')||'<option value="">（沒有其他考試）</option>';
   $('#kText').value=e.key.slice(0,e.n).map(a=>a||'_').join('').replace(/_+$/,'');
   let h='';for(let q=0;q<e.n;q++)h+=`<div class="kq${e.key[q]?'':' miss'}"><b>${q+1}</b>${O.map(o=>`<button data-q="${q}" data-o="${o}" class="${e.key[q]===o?'on':''}" aria-label="第${q+1}題 ${o}">${o}</button>`).join('')}</div>`;
-  $('#keyGrid').innerHTML=h;updateNav();}
+  $('#keyGrid').innerHTML=h;updateNav();renderTag();}
 $('#keyGrid').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=E(),q=+b.dataset.q;e.key[q]=e.key[q]===b.dataset.o?'':b.dataset.o;save();renderKey();});
-$('#kMode').addEventListener('change',ev=>{const e=E();e.mode=ev.target.value;if(isCap(e)){e.n=50;e.cap=e.cap||[...CAP0];}save();renderKey();});
-$('#capIn').addEventListener('change',ev=>{const i=ev.target.dataset.i;if(i==null)return;const e=E();e.cap=e.cap||[...CAP0];e.cap[+i]=Math.max(0,Math.min(50,parseInt(ev.target.value)||0));save();renderKey();});
+$('#kMode').addEventListener('change',ev=>{const e=E();e.mode=ev.target.value;save();renderKey();});
+$('#capIn').addEventListener('change',ev=>{const i=ev.target.dataset.i;if(i==null)return;const e=E();e.cap=[...capOf(e)];e.capMode='own';e.cap[+i]=Math.max(0,Math.min(e.n,parseInt(ev.target.value)||0));save();renderKey();});
+$('#capKind').addEventListener('change',ev=>{const e=E(),own=ev.target.value==='own';if(own&&!e.capMode&&!isOwn(e)||!e.cap)e.cap=scaleCap(e.n);e.capMode=own?'own':'auto';save();renderKey();});
+$('#capText').addEventListener('change',ev=>{const v=(ev.target.value.match(/\d+/g)||[]).map(Number),w=$('#capWarn');if(v.length!==6){w.textContent=`要剛好 6 個數字，現在是 ${v.length} 個，還沒有套用。`;w.hidden=false;return;}const e=E();e.cap=v;e.capMode='own';save();renderKey();});
 $('#kN').addEventListener('change',ev=>{E().n=Math.max(1,Math.min(60,parseInt(ev.target.value)||1));save();renderKey();});
 $('#kExam').addEventListener('input',ev=>{E().name=ev.target.value||'未命名考試';save();renderExSel();});
 $('#kCls').addEventListener('change',ev=>{E().classId=ev.target.value;save();renderExSel();});
 $('#kText').addEventListener('change',ev=>{const e=E();
   const v=ev.target.value.toUpperCase().replace(/[1-4]/g,d=>O[d-1]).replace(/[^ABCD_]/g,'');
   for(let q=0;q<60;q++)e.key[q]=q<v.length&&v[q]!=='_'?v[q]:'';
-  if(v.length>e.n&&!isCap(e))e.n=Math.min(60,v.length);save();renderKey();});
-$('#kCopy').addEventListener('click',()=>{const s=S.exams.find(x=>x.id===$('#kCopyFrom').value);if(!s)return;const e=E();e.n=s.n;e.key=[...s.key];e.mode=s.mode||'pct';e.cap=[...(s.cap||CAP0)];save();renderKey();$('#kMsg').textContent=`已複製「${exLabel(s)}」的標準答案。`;});
+  if(v.length>e.n)e.n=Math.min(60,v.length);save();renderKey();});
+$('#kCopy').addEventListener('click',()=>{const s=S.exams.find(x=>x.id===$('#kCopyFrom').value);if(!s)return;const e=E();e.n=s.n;e.key=[...s.key];e.q=copyQ(s);e.mode=s.mode||'pct';e.cap=[...capOf(s)];e.capMode=isOwn(s)?'own':'auto';save();renderKey();$('#kMsg').textContent=`已複製「${exLabel(s)}」的標準答案。`;});
 $('#kPhoto').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const e=E();
   $('#kMsg').textContent='辨識中…';
   try{const r=await readFile(f);if(!r.ok){$('#kMsg').textContent=r.reason;return;}
     const last=r.answers.reduce((m,a,i)=>a?i:m,-1);if(last<0){$('#kMsg').textContent='卡上沒有讀到任何答案。';return;}
-    if(!isCap(e))e.n=last+1;e.key=r.answers.map(a=>a==='*'?'':a);save();renderKey();
+    e.n=last+1;e.key=r.answers.map(a=>a==='*'?'':a);save();renderKey();
     const m=r.answers.slice(0,e.n).filter(a=>a==='*').length,b=r.answers.slice(0,e.n).filter(a=>!a).length;
     $('#kMsg').textContent=`讀到 ${e.n} 題`+(m||b?`，有 ${b} 題空白、${m} 題多畫，請在下面補上`:'，請再核對一次');
   }catch(err){$('#kMsg').textContent='讀取失敗：'+err.message;}});
@@ -734,18 +768,22 @@ function thumb(r,e){const c=r.canvas,x=c.getContext('2d');
   return t.toDataURL('image/jpeg',0.7);}
 function grade(ans,e){let ok=0,blank=0,multi=0;for(let q=0;q<e.n;q++){if(ans[q]==='*')multi++;else if(!ans[q])blank++;else if(ans[q]===e.key[q])ok++;}
   return {ok,blank,multi,score:Math.round(ok*1000/e.n)/10,level:levelOf(ok,e)};}
-const flags=g=>[g.blank?g.blank+' 題空白':'',g.multi?g.multi+' 題多畫':''].filter(Boolean).join('、');
+const flags=(g,mk)=>[mk?'補考':'',g.blank?g.blank+' 題空白':'',g.multi?g.multi+' 題多畫':''].filter(Boolean).join('、');
 
 // 存入一張卡：同座號不同答案時不覆蓋，列為「座號重複」
+const isNew=(nms,s)=>Object.keys(nms).length>0&&!nms[s];
+let mkOn=false;
+function setMk(v){mkOn=v;$('#mkOn').checked=v;$('#mkNote').hidden=!v;}
+$('#mkOn').addEventListener('change',ev=>setMk(ev.target.checked));
 function store(r){const e=E(),seat=r.seat,prev=e.stu[seat],tn=thumb(r,e);
-  if(!prev){e.stu[seat]={a:r.answers,t:Date.now()};thumbs[e.id+':'+seat]=tn;return {kind:'new',seat};}
+  if(!prev){e.stu[seat]={a:r.answers,t:Date.now(),...(mkOn?{mk:1}:{})};thumbs[e.id+':'+seat]=tn;return {kind:'new',seat};}
   if(prev.a.join()===r.answers.join()){if(!thumbs[e.id+':'+seat])thumbs[e.id+':'+seat]=tn;return {kind:'same',seat};}
   if(e.dups.some(d=>d.seat===seat&&d.a.join()===r.answers.join()))return {kind:'same',seat};
-  const d={id:uid(),seat,a:r.answers,t:Date.now()};e.dups.push(d);thumbs[e.id+':d'+d.id]=tn;return {kind:'dup',seat};}
+  const d={id:uid(),seat,a:r.answers,t:Date.now(),...(mkOn?{mk:1}:{})};e.dups.push(d);thumbs[e.id+':d'+d.id]=tn;return {kind:'dup',seat};}
 function addLog(r,fname){const e=E();
   const el=document.createElement('button');el.type='button';el.className='item'+(r.ok?'':' err');
   if(!r.ok){el.innerHTML=`${r.img?`<img src="${r.img}" alt="">`:'<img alt="">'}<div><div class="t">沒有讀到</div><div class="s">${esc(r.reason)}</div><div class="s">${esc(fname)}</div></div><span></span>`;$('#log').prepend(el);return null;}
-  const res=store(r),seat=r.seat,g=grade(r.answers,e),nm=names(C(e.classId))[seat]||'',f=flags(g);
+  const res=store(r),seat=r.seat,g=grade(r.answers,e),nms=names(C(e.classId)),nm=nms[seat]||'',f=[flags(g,res.kind==='dup'?mkOn:e.stu[seat].mk),isNew(nms,seat)?'名單上沒有這個座號':''].filter(Boolean).join('、');
   if(res.kind==='dup'){el.className='item err';el.dataset.go='dups';
     el.innerHTML=`<img src="${thumbs[e.id+':d'+e.dups[e.dups.length-1].id]}" alt=""><div><div class="t">${seat} 號座號重複</div><div class="s">已經有另一張不同答案的 ${seat} 號，兩張都先留著，請到成績頁處理</div></div><span class="sc">${big(g,e)}</span>`;}
   else{el.dataset.seat=seat;
@@ -807,31 +845,32 @@ function tick(){if(!liveOn)return;const v=$('#vid');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOn)stopLive();});
 
 // 成績
-function rowsOf(e){const nm=names(C(e.classId));return Object.keys(e.stu).map(Number).sort((a,b)=>a-b).map(s=>({s,nm:nm[s]||'',g:grade(e.stu[s].a,e),a:e.stu[s].a}));}
-function stats(R,cap){const sc=R.map(r=>cap?r.g.ok:r.g.score),n=sc.length;if(!n)return null;const mean=sc.reduce((a,b)=>a+b,0)/n;
+function rowsOf(e){const nm=names(C(e.classId));return Object.keys(e.stu).map(Number).sort((a,b)=>a-b).map(s=>({s,nm:nm[s]||'',g:grade(e.stu[s].a,e),a:e.stu[s].a,mk:!!e.stu[s].mk}));}
+const reg=R=>{const x=R.filter(r=>!r.mk);return x.length?x:R;};
+function stats(R,cap){R=reg(R);const sc=R.map(r=>cap?r.g.ok:r.g.score),n=sc.length;if(!n)return null;const mean=sc.reduce((a,b)=>a+b,0)/n;
   const so=[...sc].sort((a,b)=>a-b),med=n%2?so[(n-1)/2]:Math.round((so[n/2-1]+so[n/2])*5)/10;
   return {n,avg:Math.round(mean*10)/10,med,max:so[n-1],min:so[0],sd:Math.round(Math.sqrt(sc.reduce((a,b)=>a+(b-mean)**2,0)/n)*10)/10,pass:Math.round(sc.filter(v=>v>=60).length/n*100),lv:LV.map(l=>R.filter(r=>r.g.level===l).length)};}
-function items(e,R){const byS=[...R].sort((a,b)=>b.g.score-a.g.score),k=Math.max(1,Math.round(R.length*0.27)),hi=byS.slice(0,k),lo=byS.slice(-k),useD=R.length>=4;
+function items(e,R){R=reg(R);const byS=[...R].sort((a,b)=>b.g.score-a.g.score),k=Math.max(1,Math.round(R.length*0.27)),hi=byS.slice(0,k),lo=byS.slice(-k),useD=R.length>=4;
   const rate=(g,q)=>g.filter(r=>r.a[q]===e.key[q]).length/g.length;const ia=[];
   for(let q=0;q<e.n;q++){const cnt={A:0,B:0,C:0,D:0,'':0,'*':0};R.forEach(r=>cnt[r.a[q]||'']++);const ok=e.key[q]?cnt[e.key[q]]:0;
     ia.push({q,cnt,p:R.length?Math.round(ok/R.length*100):0,d:useD&&e.key[q]?Math.round((rate(hi,q)-rate(lo,q))*100)/100:null});}return ia;}
-function renderResults(){const e=E(),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
-  $('#histH').textContent=cap?'會考等級分布':'成績分布';$('#histNote').textContent=cap?`依答對題數換算（${LV.slice(0,6).map((l,i)=>l+' ≥'+(e.cap||CAP0)[i]).join('、')}），紅色是待加強 C。`:'每一格 10 分，紅色是不及格（60 分以下）。';
+function renderResults(){const e=E(),nms=names(C(e.classId)),R=rowsOf(e),cap=isCap(e),st=stats(R,cap);
+  $('#histH').textContent=cap?'會考等級分布':'成績分布';$('#histNote').textContent=cap?`${capName(e)}（${LV.slice(0,6).map((l,i)=>l+' ≥'+capOf(e)[i]).join('、')}），紅色是待加強 C。`:'每一格 10 分，紅色是不及格（60 分以下）。';
   $('#hx').innerHTML=cap?['C','B','B+','B++','A','A+','A++'].map(l=>`<span>${l}</span>`).join(''):Array.from({length:10},(_,i)=>`<span>${i*10}–${i<9?i*10+9:100}</span>`).join('');
   $('#hist').style.gridTemplateColumns=$('#hx').style.gridTemplateColumns=`repeat(${cap?7:10},minmax(0,1fr))`;
   $('#rTitle').textContent=exLabel(e);
   $('#xClsSub').textContent=`「${C(e.classId).name}」每場考試一頁，最後一頁是總表`;
   const same=S.exams.filter(x=>x.name===e.name);$('#xNameSub').textContent=`所有叫「${e.name}」的考試，每個班一頁（目前 ${same.length} 班）`;
-  renderDups();
+  renderDups();renderCloud();$('#upMsg').textContent='';$('#mkStat').hidden=!R.some(r=>r.mk);
   if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';$('#repPre').innerHTML='';return;}
   const tl=cap?[[st.n,'人數'],[st.avg,'平均答對'],[st.med,'中位數'],[st.max,'最多'],[st.min,'最少'],[Math.round((st.lv[0]+st.lv[1]+st.lv[2])/st.n*100)+'%','精熟 A 以上'],[st.lv[6],'待加強 C']]:[[st.n,'人數'],[st.avg,'平均'],[st.med,'中位數'],[st.max,'最高'],[st.min,'最低'],[st.sd,'標準差'],[st.pass+'%','及格率']];
   $('#tiles').innerHTML=tl.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
   let bins,lo,lab;
-  if(cap){const order=['C','B','B+','B++','A','A+','A++'];bins=order.map(l=>R.filter(r=>r.g.level===l).length);lo=i=>i===0;lab=i=>order[i];}
-  else{bins=Array(10).fill(0);R.forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);lo=i=>i<6;lab=i=>`${i*10}–${i<9?i*10+9:100} 分`;}
+  if(cap){const order=['C','B','B+','B++','A','A+','A++'];bins=order.map(l=>reg(R).filter(r=>r.g.level===l).length);lo=i=>i===0;lab=i=>order[i];}
+  else{bins=Array(10).fill(0);reg(R).forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);lo=i=>i<6;lab=i=>`${i*10}–${i<9?i*10+9:100} 分`;}
   const bm=Math.max(...bins);
   $('#hist').innerHTML=bins.map((c,i)=>`<div class="${lo(i)?'lo':''}" title="${lab(i)}：${c} 人"><b>${c||''}</b><i style="height:${c?c/bm*82:0}%"></i></div>`).join('');
-  $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${big(r.g,e)}</td><td class="n">${r.g.ok}/${e.n}</td><td class="w">${flags(r.g)}</td></tr>`).join('')}</tbody></table>`;
+  $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${big(r.g,e)}</td><td class="n">${r.g.ok}/${e.n}${cap?`・${r.g.score} 分`:''}</td><td class="w">${[flags(r.g,r.mk),isNew(nms,r.s)?'不在名單，點這裡補姓名':''].filter(Boolean).join('、')}</td></tr>`).join('')}</tbody></table>`;
   const cellsH=arr=>{let h='';for(let i=0;i<arr.length;i+=5)h+='<span class="g">'+arr.slice(i,i+5).map(c=>`<i class="${c==='.'?'':c==='-'?'b':'x'}">${c==='.'?'•':esc(c)}</i>`).join('')+'</span>';return h;};
   const nums=()=>{let h='';for(let i=0;i<e.n;i+=5)h+='<span class="g">'+Array.from({length:Math.min(5,e.n-i)},(_,j)=>`<i class="n">${j?'':i+1}</i>`).join('')+'</span>';return h;};
   $('#repPre').innerHTML=`<table><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th style="text-align:left">${nums()}</th></tr></thead><tbody><tr class="k"><td></td><td class="nm">標準答案</td><td></td><td style="text-align:left">${cellsH(e.key.slice(0,e.n).map(k=>k||'-')).replace(/class="x"/g,'')}</td></tr>${R.map(r=>`<tr><td>${r.s}</td><td class="nm">${esc(r.nm)}</td><td><b>${big(r.g,e)}</b></td><td style="text-align:left">${cellsH(marks(e,r.a))}</td></tr>`).join('')}</tbody></table>`;
@@ -845,10 +884,10 @@ function renderDups(){const e=E();
 $('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const e=E(),box=b.closest('[data-d]'),d=e.dups.find(x=>x.id===box.dataset.d);if(!d)return;
   const done=()=>{e.dups=e.dups.filter(x=>x!==d);delete thumbs[e.id+':d'+d.id];save();updateNav();renderResults();};
   if(b.dataset.act==='keep')done();
-  else if(b.dataset.act==='swap'){e.stu[d.seat]={a:d.a,t:d.t};thumbs[e.id+':'+d.seat]=thumbs[e.id+':d'+d.id];done();}
+  else if(b.dataset.act==='swap'){e.stu[d.seat]={a:d.a,t:d.t,...(d.mk?{mk:1}:{})};thumbs[e.id+':'+d.seat]=thumbs[e.id+':d'+d.id];done();}
   else{const n=parseInt(box.querySelector('input').value);if(isNaN(n)||n<0||n>99){box.querySelector('input').focus();return;}
     if(e.stu[n]&&n!==d.seat){d.seat=n;save();renderResults();return;}
-    e.stu[n]={a:d.a,t:d.t};thumbs[e.id+':'+n]=thumbs[e.id+':d'+d.id];done();}});
+    e.stu[n]={a:d.a,t:d.t,...(d.mk?{mk:1}:{})};thumbs[e.id+':'+n]=thumbs[e.id+':d'+d.id];done();}});
 $('#iaSort').addEventListener('change',renderResults);
 $('#rTable').addEventListener('click',ev=>{const t=ev.target.closest('tr[data-seat]');if(t)openStu(+t.dataset.seat);});
 
@@ -886,7 +925,7 @@ function slipPages(e){const R=rowsOf(e),cap=isCap(e),n=e.n,B=Math.ceil(n/30),H=1
       txt(x,r.nm||'（未填姓名）',10,y0+5,4.6,{b:1});
       x.font=`700 4.6px ${FONT}`;const nw=x.measureText(r.nm||'（未填姓名）').width;
       txt(x,`座號 ${r.s}　${cls}・${e.name}`,14+nw,y0+5.2,3.2,{c:'#444'});
-      txt(x,`答對 ${g.ok} 題　答錯 ${wrong} 題${g.blank?`（含空白 ${g.blank}）`:''}${g.multi?`（含多畫 ${g.multi}）`:''}`,10,y0+10.5,3.2,{c:'#222'});
+      txt(x,`${cap?g.score+' 分　':''}答對 ${g.ok} 題　答錯 ${wrong} 題${g.blank?`（含空白 ${g.blank}）`:''}${g.multi?`（含多畫 ${g.multi}）`:''}`,10,y0+10.5,3.2,{c:'#222'});
       txt(x,cap?g.level:g.score,200,y0+7,cap?9:8,{b:1,a:'right'});txt(x,cap?'會考等級':'分',201,y0+12.6,2.6,{c:'#666',a:'right'});
       for(let b=0;b<B;b++){const st=b*30,cnt=Math.min(30,n-st),by=y0+15+b*15;
         groupNums(x,cnt,X0,by,cw,gap,2.5,st);
@@ -904,14 +943,14 @@ $('#pSlip').addEventListener('click',async()=>{const e=E();if(!Object.keys(e.stu
 $('#cpRep').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(repText(E()));$('#rMsg').textContent='已複製讀卡結果文字。';}catch(err){$('#rMsg').textContent='這裡不允許複製。';}});
 
 // 匯出
-function examTable(e){const R=rowsOf(e),cap=isCap(e);return [['座號','姓名',cap?'等級':'分數','答對','空白','多畫',...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','','','','',...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,cap?r.g.level:r.g.score,r.g.ok,r.g.blank,r.g.multi,...marks(e,r.a)])];}
-function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班級',C(e.classId).name],['考試',e.name],cap?['題數',e.n,'計分','會考等級',...LV.slice(0,6).map((l,i)=>l+'≥'+(e.cap||CAP0)[i])]:['題數',e.n,'每題',per(e)],['說明','每題欄位：. 答對，字母是答錯時畫的答案，- 空白，* 多畫'],[]];
+function examTable(e){const R=rowsOf(e),cap=isCap(e);const sc=v=>cap?[v]:[],mkA=R.some(r=>r.mk);return [['座號','姓名',cap?'等級':'分數',...sc('分數'),'答對','空白','多畫',...(mkA?['備註']:[]),...Array.from({length:e.n},(_,i)=>'第'+(i+1)+'題')],['','標準答案','',...sc(''),'','','',...(mkA?['']:[]),...e.key.slice(0,e.n)],...R.map(r=>[r.s,r.nm,cap?r.g.level:r.g.score,...sc(r.g.score),r.g.ok,r.g.blank,r.g.multi,...(mkA?[r.mk?'補考':'']:[]),...marks(e,r.a)])];}
+function examSheet(e){const R=rowsOf(e),cap=isCap(e),st=stats(R,cap),aoa=[['班級',C(e.classId).name],['考試',e.name],cap?['題數',e.n,'計分','會考等級','標準',capName(e),...LV.slice(0,6).map((l,i)=>l+'≥'+capOf(e)[i])]:['題數',e.n,'每題',per(e)],['說明','每題欄位：. 答對，字母是答錯時畫的答案，- 空白，* 多畫'],[]];
   examTable(e).forEach(r=>aoa.push(r));aoa.push([]);
   aoa.push(['讀卡結果','（. 答對，字母是答錯時畫的答案，- 空白，* 多畫）']);aoa.push(['','標準答案',grp(e.key.slice(0,e.n).map(k=>k||'-'))]);R.forEach(r=>aoa.push([r.s,r.nm,grp(marks(e,r.a))]));aoa.push([]);
   if(st){if(cap){aoa.push(['人數','平均答對','中位數','最多','最少','標準差']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd]);aoa.push([]);
       aoa.push(['等級分布',...LV]);aoa.push(['人數',...st.lv]);aoa.push([]);}
     else{aoa.push(['人數','平均','中位數','最高','最低','標準差','及格率']);aoa.push([st.n,st.avg,st.med,st.max,st.min,st.sd,st.pass+'%']);aoa.push([]);
-    const bins=Array(10).fill(0);R.forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);
+    const bins=Array(10).fill(0);reg(R).forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);
     aoa.push(['成績分布',...bins.map((_,i)=>`${i*10}-${i<9?i*10+9:100}`)]);aoa.push(['人數',...bins]);aoa.push([]);}
     aoa.push(['題號','正確答案','答對率','A','B','C','D','空白','多畫','鑑別度']);
     items(e,R).forEach(i=>aoa.push([i.q+1,e.key[i.q]||'',e.key[i.q]?i.p/100:'',i.cnt.A,i.cnt.B,i.cnt.C,i.cnt.D,i.cnt[''],i.cnt['*'],i.d??'']));}
@@ -950,11 +989,129 @@ function openStu(seat){const e=E(),st=e.stu[seat];if(!st)return;const g=grade(st
   const cells=Array.from({length:e.n},(_,q)=>{const a=st.a[q],k=e.key[q],c=a==='*'||!a?'m':k&&a===k?'r':k?'x':'';return `<button data-q="${q}" class="${c}">${q+1}. ${a==='*'?'多畫':a||'空白'}${k&&a!==k?` <small>(${k})</small>`:''}</button>`;}).join('');
   openDlg(`<div class="row" style="justify-content:space-between"><h3>${seat} 號 ${esc(nm)}・${disp(g,e)}</h3><button class="btn" data-close>關閉</button></div>
   <p class="note">點一題可以手動改答案（A→B→C→D→空白）。綠框答對、紅框答錯，括號是正確答案。</p>${thumbs[tk]?`<img src="${thumbs[tk]}" alt="掃描的答案卡">`:''}
-  <div class="ans" id="ans">${cells}</div><div class="row" style="margin-top:16px"><button class="btn red" id="del">刪除這張</button></div>`);
+  ${nm||!S.classes.some(c=>c.id===e.classId)?'':`<div class="panel"><b>${seat} 號還沒有姓名</b><p class="note" style="margin:4px 0 8px">如果是新同學，填好姓名就會加進班級名單。如果是座號畫錯，請刪除這張，改好座號再掃一次。</p><div class="row"><input id="nmIn" placeholder="姓名" aria-label="姓名" style="flex:1 1 140px;min-height:44px;font-size:16px;padding:8px 10px"><button class="btn pri" id="nmGo">加入名單</button></div></div>`}<div class="ans" id="ans">${cells}</div><div class="row" style="margin-top:16px"><button class="btn" id="mkBtn">${st.mk?'取消補考標記':'標為補考'}</button><button class="btn red" id="del">刪除這張</button></div>`);
   $('#ans').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const q=+b.dataset.q,cur=st.a[q],seq=['A','B','C','D',''];st.a[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];save();openStu(seat);renderResults();};
+  if($('#nmGo'))$('#nmGo').onclick=()=>{const v=$('#nmIn').value.trim().replace(/\s+/g,' ');if(!v)return;const c=C(e.classId);c.roster=(c.roster||'').replace(/\s+$/,'');c.roster+=(c.roster?'\n':'')+seat+' '+v;save();updateNav();openStu(seat);renderResults();};
+  $('#mkBtn').onclick=()=>{if(st.mk)delete st.mk;else st.mk=1;save();openStu(seat);renderResults();};
   $('#del').onclick=()=>{delete e.stu[seat];delete thumbs[tk];document.querySelectorAll(`#log [data-seat="${seat}"]`).forEach(n=>n.remove());save();updateNav();renderResults();closeDlg();};}
 
+// ===== 考題資料（知識點） =====
+// 每行一題：題號|答案|冊|單元|知識點|重點|A:選這項的錯因|…|V:影片網址；# 開頭是整份設定
+function parseSheet(t){const out={q:[],cap:null,name:''},err=[];
+  t.replace(/^\uFEFF/,'').split(/\r?\n/).forEach((raw,ln)=>{const l=raw.trim();if(!l)return;
+    if(/^[#＃]/.test(l)){const m=l.match(/^[#＃]\s*(題本|等級)\s*[:：]?\s*(.*)$/);if(m&&m[1]==='題本')out.name=m[2];
+      if(m&&m[1]==='等級'){const v=(m[2].match(/\d+/g)||[]).map(Number);if(v.length===6)out.cap=v;else err.push('「# 等級」要剛好 6 個數字');}return;}
+    const p=l.split(/[|｜\t]/).map(s=>s.trim()),n=+p[0],a=(p[1]||'').toUpperCase();
+    if(!Number.isInteger(n)||n<1||n>60||!/^[ABCD]$/.test(a)){err.push(`第 ${ln+1} 行看不懂：「${l.slice(0,14)}…」`);return;}
+    if(out.q[n-1]){err.push(`第 ${n} 題重複出現`);return;}
+    const q={a,b:p[2]||'',u:p[3]||'',k:p[4]||'',t:p[5]||'',w:{},v:''};
+    p.slice(6).forEach(s=>{const m=s.match(/^([ABCDV])\s*[:：]\s*(.+)$/i);if(!m)return;const k=m[1].toUpperCase();if(k==='V'){if(/^https:\/\//.test(m[2]))q.v=m[2];else err.push(`第 ${n} 題的影片網址要用 https:// 開頭`);}else q.w[k]=m[2];});
+    out.q[n-1]=q;});
+  if(!out.q.length&&!err.length)err.push('沒有看到任何題目');
+  for(let i=0;i<out.q.length;i++)if(!out.q[i])err.push(`少了第 ${i+1} 題`);
+  return {...out,err};}
+const copyQ=e=>e.q?JSON.parse(JSON.stringify(e.q)):null;
+function renderTag(){const e=E(),n=(e.q||[]).slice(0,e.n).filter(x=>x&&x.k).length;$('#tagSt').textContent=n?`已設定 ${n} / ${e.n} 題的知識點。要更新就再匯入一次。`:'還沒設定知識點。';}
+function importSheet(t){const e=E(),r=parseSheet(t),m=$('#tagMsg');
+  if(r.err.length){m.style.color='var(--red)';m.textContent='沒有匯入，請先修正：'+r.err.slice(0,4).join('；')+(r.err.length>4?`…共 ${r.err.length} 處`:'');return;}
+  const old=e.key.slice(0,e.n),had=old.filter(Boolean).length,diff=had?r.q.filter((q,i)=>old[i]&&old[i]!==q.a).length:0;
+  e.n=r.q.length;e.key=Array(60).fill('').map((_,i)=>r.q[i]?r.q[i].a:'');e.q=r.q.map(({a,...x})=>x);
+  if(r.cap){e.mode='cap';e.cap=r.cap;e.capMode='own';}
+  if(r.name&&/^(新考試|第一次考試|未命名考試)$/.test(e.name))e.name=r.name;
+  save();renderExSel();renderKey();$('#tagText').value='';m.style.color='var(--ok)';
+  m.textContent=`已匯入 ${e.n} 題：答案、知識點${r.cap?'、自訂等級':''}都設定好了。`+(diff?`注意：有 ${diff} 題的答案和原本設定的不同，成績已用新答案重新計算。`:'');}
+$('#tagGo').addEventListener('click',()=>importSheet($('#tagText').value));
+$('#tagFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importSheet(await f.text());});
+
+// ===== 雲端 =====
+const PAGE='https://chemistryintw.github.io/score/me.html';
+const TK='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+const newTok=()=>{const o=[];while(o.length<22){const b=crypto.getRandomValues(new Uint8Array(32));for(const v of b)if(v<TK.length*4&&o.length<22)o.push(TK[v%TK.length]);}return o.join('');};
+const seatsOf=c=>{const s=new Set(Object.keys(names(c)).map(Number));S.exams.forEach(e=>{if(e.classId===c.id)Object.keys(e.stu).forEach(x=>s.add(+x));});return [...s].sort((a,b)=>a-b);};
+function tokOf(c){c.tok=c.tok||{};seatsOf(c).forEach(s=>{if(!c.tok[s])c.tok[s]=newTok();});return c.tok;}
+let fbDb=null,fbAuth=null,fbUser=null;
+function cloudInit(){if(fbDb)return true;if(typeof firebaseConfig==='undefined'||!firebaseConfig.projectId||!window.firebase||!firebase.firestore||!firebase.auth)return false;
+  firebase.initializeApp(firebaseConfig);fbDb=firebase.firestore();fbAuth=firebase.auth();fbAuth.languageCode='zh-TW';fbAuth.onAuthStateChanged(u=>{fbUser=u;renderCloud();});return true;}
+const d2=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;};
+function renderCloud(){const e=E();$('#upSub').textContent=e.pub?`上次上傳 ${d2(e.pub)}。補掃或改過答案後，再按一次就會更新`:fbUser||!fbDb?'學生的 QR code 會同步更新':'第一次會請你登入 Google';
+  $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').textContent=fbUser?`登出 ${fbUser.email}`:'';}
+const upSay=(t,bad)=>{$('#upMsg').textContent=t;$('#upMsg').style.color=bad?'var(--red)':'var(--ok)';};
+// 一個班所有已上傳的考試：平均、每題答對率、前三名、進步獎。補考不列入
+function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort((a,b)=>a.created-b.created).map(e=>{const R=rowsOf(e),Q=reg(R);
+    const o={e,R,avg:Math.round(Q.reduce((t,r)=>t+r.g.score,0)/Q.length*10)/10,rate:Array.from({length:e.n},(_,q)=>Math.round(Q.filter(r=>r.a[q]===e.key[q]).length/Q.length*100)),top:{},prog:{}};
+    R.forEach(r=>{if(r.mk||!r.g.ok)return;const k=1+Q.filter(x=>!x.mk&&x.g.ok>r.g.ok).length;if(k<4)o.top[r.s]=k;});return o;});
+  L.forEach((o,i)=>{const up=[];o.R.forEach(r=>{if(r.mk)return;for(let j=i-1;j>=0;j--){const p=L[j].R.find(x=>x.s===r.s&&!x.mk);if(p){const d=Math.round(((r.g.score-o.avg)-(p.g.score-L[j].avg))*10)/10;if(d>=5)up.push([r.s,d]);return;}}});
+    up.forEach(([s,d])=>{if(up.filter(x=>x[1]>d).length<3)o.prog[s]=d;});});
+  return L;}
+function stuDoc(c,seat,L){return {cls:c.name,seat,up:Date.now(),ex:L.map(o=>{const e=o.e,r=o.R.find(x=>x.s===seat);if(!r)return null;const m=marks(e,r.a),cap=isCap(e)?capOf(e):null,li=cap?LV.indexOf(r.g.level):0;
+    return {id:e.id,n:e.name,d:e.created,N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
+      q:(e.q||[]).slice(0,e.n).map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:q.w[m[i]]||''}))};}).filter(Boolean)};}
+function tDoc(o){const e=o.e;return {n:e.name,d:e.created,N:e.n,key:e.key.slice(0,e.n).join(''),avg:o.avg,r:o.rate,q:(e.q||[]).slice(0,e.n),s:o.R.map(r=>({s:r.s,a:marks(e,r.a).join(''),ok:r.g.ok,sc:r.g.score,lv:isCap(e)?r.g.level:'',mk:r.mk,top:o.top[r.s]||0,prog:o.prog[r.s]||0}))};}
+const slow=(p,ms=25000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'slow'}),ms))]);
+async function syncClass(c,force){const ref=fbDb.collection('c').doc(c.id),snap=await slow(ref.get({source:'server'})),old=snap.exists?snap.data():{ex:[],tok:{}};
+  const L=pubInfo(c.id),ids=L.map(o=>o.e.id),lost=(old.ex||[]).filter(x=>!ids.includes(x.id));
+  const miss=lost.filter(x=>x.id!==force);
+  if(miss.length&&force!==true)throw {code:'lost',list:miss};
+  c.tok={...(old.tok||{}),...(c.tok||{})};const tok=tokOf(c);save();
+  const ops=[];seatsOf(c).forEach(s=>ops.push(b=>b.set(fbDb.collection('r').doc(tok[s]),stuDoc(c,s,L))));
+  L.forEach(o=>ops.push(b=>b.set(ref.collection('x').doc(o.e.id),tDoc(o))));lost.forEach(x=>ops.push(b=>b.delete(ref.collection('x').doc(x.id))));
+  const dead=[...(c.dead||[])];dead.forEach(t=>ops.push(b=>b.delete(fbDb.collection('r').doc(t))));
+  ops.push(b=>b.set(ref,{name:c.name,tok,ex:L.map(o=>({id:o.e.id,n:o.e.name,d:o.e.created})),up:Date.now()}));
+  for(let i=0;i<ops.length;i+=400){const b=fbDb.batch();ops.slice(i,i+400).forEach(f=>f(b));await slow(b.commit());}
+  c.dead=(c.dead||[]).filter(t=>!dead.includes(t));save();return seatsOf(c).length;}
+function cloudErr(e){const c=String(e&&e.code||'');
+  if(c.includes('permission-denied'))return `${fbUser?fbUser.email:'這個帳號'} 沒有上傳權限。請確認 Firestore 規則裡填的是這個信箱，而且規則已經發布。`;
+  if(c.includes('unauthorized-domain'))return '這個網址還沒被允許登入。請到 Firebase 的 Authentication →「設定」→「已授權網域」加入 chemistryintw.github.io。';
+  if(c.includes('popup-blocked'))return '瀏覽器擋住了登入視窗，請允許彈出式視窗後再按一次。';
+  if(c.includes('popup-closed')||c.includes('cancelled-popup'))return '登入沒有完成，請再按一次。';
+  if(c==='slow'||c.includes('unavailable')||c.includes('network'))return '連線逾時，還不能確定有沒有上傳成功。請確認網路後再按一次，重複上傳不會有問題。';
+  return '沒有上傳成功：'+(e&&e.message||c||'不明原因');}
+async function cloudLogin(){if(!navigator.onLine)throw {code:'network'};if(!cloudInit())throw {message:'雲端還沒設定好，或網頁還在載入。請確認 config.js 已填好並上傳，再重新整理。'};if(!fbUser){const r=await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());fbUser=r.user;}}
+let upBusy=false;
+async function upload(force){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.id===e.classId);
+  if(!c)return upSay('請先到「考試」頁選這場考試的班級。',1);
+  if(!Object.keys(e.stu).length)return upSay('這場考試還沒有掃描任何答案卡。',1);
+  if(e.key.slice(0,e.n).some(k=>!k))return upSay('標準答案還沒設定完整，設定好再上傳。',1);
+  if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
+  upBusy=true;$('#upGo').disabled=true;const was=e.pub;
+  try{upSay('上傳中…');await cloudLogin();e.pub=Date.now();const n=await syncClass(c,force);
+    upSay(`已更新 ${n} 位學生的頁面。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。'));}
+  catch(x){if(was)e.pub=was;else delete e.pub;
+    if(x.code==='lost'){upSay('先停下來，還沒有上傳。',1);openDlg(`<h3>雲端有這支手機沒有的考試</h3><p class="note">雲端上「${esc(c.name)}」還有：${x.list.map(y=>esc(y.n)).join('、')}。繼續上傳的話，這些成績會從學生頁面消失。<br>如果你換過手機或匯入過舊備份，請先取消，改匯入最新的備份檔。</p><div class="row"><button class="btn red" id="yes">仍然上傳，移除那些考試</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();upload(true);};}
+    else upSay(cloudErr(x),1);}
+  upBusy=false;$('#upGo').disabled=false;save();renderCloud();}
+$('#upGo').addEventListener('click',()=>upload());
+$('#upWho').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
+$('#upOff').addEventListener('click',()=>{const e=E(),c=C(e.classId);openDlg(`<h3>從學生頁面撤下「${esc(e.name)}」？</h3><p class="note">學生會看不到這場考試。讀卡機裡的成績不受影響，之後可以再上傳。</p><div class="row"><button class="btn red" id="yes">撤下</button><button class="btn" data-close>取消</button></div>`);
+  $('#yes').onclick=async()=>{closeDlg();const was=e.pub;try{upSay('處理中…');await cloudLogin();delete e.pub;await syncClass(c,e.id);upSay('已從學生頁面撤下。');}catch(x){e.pub=was;upSay(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x),1);}save();renderCloud();};});
+
+// ===== 學生 QR code =====
+function qrPages(c,seats){const tok=tokOf(c),nm=names(c),out=[],W=95,H=55;save();
+  for(let p=0;p<seats.length;p+=10){const {c:cv,x}=page(210,297,220);
+    seats.slice(p,p+10).forEach((s,i)=>{const X=10+(i%2)*W,Y=11+Math.floor(i/2)*H,q=qrcode(0,'M');q.addData(PAGE+'#'+tok[s]);q.make();const n=q.getModuleCount(),k=37/n;
+      x.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(X+5+j*k,Y+9+r*k,k+0.02,k+0.02);
+      const T=X+47;txt(x,nm[s]||'（未填姓名）',T,Y+13,5.4,{b:1});txt(x,`${c.name}　${s} 號`,T,Y+20,3.4,{c:'#333'});
+      txt(x,'掃描看成績和',T,Y+29,3.4);txt(x,'要複習的觀念',T,Y+34,3.4);txt(x,'這張只給你和家長看，',T,Y+41.5,2.9,{c:'#555'});txt(x,'請不要拍照傳給別人。',T,Y+45.5,2.9,{c:'#555'});
+      x.strokeStyle='#999';x.lineWidth=0.25;x.setLineDash([1.5,1.5]);x.strokeRect(X,Y,W,H);x.setLineDash([]);});
+    out.push(cv);}
+  return out;}
+function qrDlg(c){const all=seatsOf(c);
+  openDlg(`<h3>「${esc(c.name)}」的學生 QR code</h3><p class="note">每位學生一張，剪開發下去。同一張可以一直用，之後每次上傳成績都會自動更新。目前有 ${all.length} 人。</p>
+  <div style="display:grid;gap:12px"><label class="field">只印這些座號（空白就是全班）<input id="qrS" placeholder="例如：15, 16"></label>
+  <div class="row"><button class="btn pri" id="qrGo"${all.length?'':' disabled'}>產生 PDF</button><button class="btn" data-close>關閉</button></div><p class="note" id="qrM" style="margin:0">${all.length?'':'請先在名單貼上「座號 姓名」。'}</p>
+  <label class="field">QR code 外流時，作廢重發（填座號）<input id="qrR" type="number" min="1" max="99" inputmode="numeric"></label><div class="row"><button class="btn red" id="qrX">作廢並換新的</button></div></div>`);
+  const say=t=>$('#qrM')&&($('#qrM').textContent=t);
+  $('#qrGo').onclick=async()=>{const w=($('#qrS').value.match(/\d+/g)||[]).map(Number),bad=w.filter(s=>!all.includes(s));if(bad.length)return say(`名單上沒有 ${bad.join('、')} 號。`);
+    say('產生中…');await document.fonts?.ready;await pagesPdf(qrPages(c,w.length?all.filter(s=>w.includes(s)):all),false,c.name+'_學生QRcode.pdf',$('#qrM'));};
+  $('#qrX').onclick=async()=>{const s=+$('#qrR').value;if(!all.includes(s))return say('請填名單上有的座號。');const b=$('#qrX');
+    if(b.dataset.s!==String(s)){b.dataset.s=s;b.textContent=`確定作廢 ${s} 號？再按一次`;return;}
+    b.disabled=true;const old=tokOf(c)[s];
+    try{say('處理中…');await cloudLogin();(c.dead=c.dead||[]).push(old);c.tok[s]=newTok();save();await syncClass(c);say(`${s} 號的舊 QR code 已經失效，請重印 ${s} 號給他。`);$('#qrS')&&($('#qrS').value=s);}
+    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c.tok[s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
+    if($('#qrX')){b.disabled=false;b.dataset.s='';b.textContent='作廢並換新的';}};}
+
 renderCard();renderExSel();route();
+if(document.readyState==='complete'){cloudInit();renderCloud();}else addEventListener('load',()=>{cloudInit();renderCloud();});
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d;}).catch(()=>{});
 else dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}};
 }
