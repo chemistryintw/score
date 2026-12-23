@@ -46,8 +46,8 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setTheme(v,keep){root.dataset.theme=v;if(keep)try{localStorage.setItem('me-theme',v)}catch(e){}document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===v))}
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th,true));setTheme(root.dataset.theme);
 const fd=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`},N=s=>String(s).length<8?`<span class="nb">「${E(s)}」</span>`:`「${E(s)}」`,msg=(h,p)=>{m.className='';m.innerHTML=`<div class="msg"><h1>${h}</h1><p>${p}</p></div>`};
-// 作答習慣：最近 3 次考試裡，同一種原因至少 3 題才會寫出來
-const HAB={觀念記反:'容易把兩個相反的觀念記顛倒。',相似觀念混淆:'遇到相近的觀念時，還分不太清楚。',憑直覺判斷:'常憑第一印象選答案，少了想理由這一步。',只想到一半:'方向是對的，常漏掉最後一個條件。',計算或單位錯:'常錯在計算或單位，不一定是觀念不懂。',沒看清題目:'常因為題目看得太快而選錯。',看錯圖表:'需要看圖表的題目，比較容易出錯。'};
+// 錯題線索：只陳述選了哪一種錯誤選項、幾題，不推論孩子當時怎麼想。至少 3 題、占四成以上，而且明顯最多才寫
+const HAB={觀念記反:['把兩個相反的觀念記顛倒','把兩個說法左右並排寫一次'],相似觀念混淆:['把相近的觀念弄混','說說看兩個觀念差在哪裡'],憑直覺判斷:['看起來很合理、其實不對','選答案前，先說出一個理由'],只想到一半:['只符合一部分條件','選好後，再看一次題目的條件'],計算或單位錯:['計算或單位出錯','算完後，再檢查一次單位'],沒看清題目:['和題目問的不一樣','先圈出題目問的是什麼'],看錯圖表:['看錯圖表的位置或方向','先看清楚圖上的標示']};
 const ic={ok:'<path pathLength="1" class="dr" d="M7 17.5l6.5 6.5L27 10"/>',up:'<path pathLength="1" class="dr" d="M17 28V7M8 16l9-9 9 9"/>',eye:'<path pathLength="1" class="dr" d="M3 17c4-6.500 9-9.500 14-9.500S27 10.500 31 17c-4 6.500-9 9.500-14 9.500S7 23.500 3 17z"/><circle class="pt" cx="17" cy="17" r="4.500"/>'};
 const icon=(k,c)=>`<svg class="see" viewBox="0 0 34 34" width="30" height="30" fill="none" style="stroke:var(${c})" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
 // 單元：從最近一次往前加，滿 12 題就停
@@ -71,7 +71,7 @@ function show(D){const all=[...(D.ex||[])].sort((a,b)=>a.d-b.d),ex=all.filter(e=
  const wt=wait.length?`<p class="end">${wait.map(e=>N(e.n)).join('、')}的成績正在整理，公布後會出現在這裡。</p>`:'';
  if(!ex.length){m.innerHTML=abs||wt?`<div class="st"><h1>還沒有成績</h1><p>有成績之後，這裡會顯示孩子的學習狀況。</p></div>${abs}${wt}`:`<div class="msg"><h1>還沒有考試成績</h1><p>老師上傳成績後，這裡就會更新。</p></div>`;play();return}
  const x=ex[ex.length-1],us=units(ex),low=us.filter(u=>u.r<.8).sort((a,b)=>a.r-b.r||b.n-a.n).slice(0,2),good=us.filter(u=>u.r>=.8).sort((a,b)=>b.r-a.r||b.n-a.n).slice(0,2),S=state(ex,low);
- const T={};ex.slice(-3).forEach(e=>Object.entries(e.tp||{}).forEach(([k,c])=>T[k]=(T[k]||0)+c));const hb=Object.entries(T).sort((a,b)=>b[1]-a[1])[0],hab=hb&&hb[1]>2?HAB[hb[0]]:'';
+ const T={};ex.slice(-3).forEach(e=>Object.entries(e.tp||{}).forEach(([k,c])=>T[k]=(T[k]||0)+c));const TT=Object.entries(T).sort((a,b)=>b[1]-a[1]),tn=TT.reduce((t,z)=>t+z[1],0),hb=TT[0],hv=hb&&hb[1]>2&&hb[1]/tn>=.4&&(!TT[1]||hb[1]>TT[1][1])&&HAB[hb[0]],hab=hv?`${ex.length>1?'最近幾次':'這次'}答錯的題目裡，有 ${hb[1]} 題選到「${hv[0]}」的答案。可以提醒孩子：${hv[1]}。`:'';
  const wk=(x.wk||[]).find(q=>low[0]&&q.u===low[0].u)||(x.wk||[])[0],L=ex.slice(-5),gap=x.sc-x.avg,last=all[all.length-1]===x;
  m.innerHTML=`<section class="st${I()}"><h1>${S.h}</h1><p>${S.s}</p></section>${abs}
  ${x.top?`<div class="aw${I()}">${medal(x.top)}<p><b>這次考試全班第 ${x.top} 名</b><br>回家記得好好誇獎他。</p></div>`:''}${x.prog?`<div class="aw${I()}">${icon('up','--print')}<p><b>得到進步獎</b><br>這次的進步幅度是全班前三名。</p></div>`:''}
@@ -79,10 +79,10 @@ function show(D){const all=[...(D.ex||[])].sort((a,b)=>a.d-b.d),ex=all.filter(e=
  <div class="ru" role="img" aria-label="孩子 ${x.sc} 分，班平均 ${x.avg} 分"><div class="f" data-w="${x.sc}"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8.500H100${Array.from({length:21},(_,j)=>`M${j*5} 8.500v${j%10===0?11:j%2===0?7:4}`).join('')}" fill="none" style="stroke:var(--sub)" stroke-width="1.200" vector-effect="non-scaling-stroke"/></svg><span class="k" data-l="${x.sc}">孩子</span><span class="a" style="left:clamp(38px,${x.avg}%,calc(100% - 44px))">班平均 ${x.avg}</span></div>
  ${S.c?`<p class="cmp${S.lo?' lo':''}">${S.c}</p>`:''}</section>
  ${L.length>1?`<section class="${I().slice(1)}"><h2>最近 ${L.length} 次考試</h2>${trend(L)}</section>`:''}
- <section class="${I().slice(1)}"><h2>學習狀況</h2>${good.length?`<div class="li">${icon('ok','--print')}<div><b>學得穩</b><p>${good.map(u=>E(u.u)).join('、')}</p></div></div>`:''}${low.length?`<div class="li">${icon('up','--amber')}<div><b>正在加強</b><p>${low.map(u=>E(u.u)).join('、')}</p></div></div>`:''}${hab?`<div class="li">${icon('eye','--sub')}<div><b>作答習慣</b><p>${hab}</p></div></div>`:''}${good.length||low.length||hab?'':'<p style="color:var(--sub)">目前的題數還不多，再考幾次就看得出來。</p>'}</section>
+ <section class="${I().slice(1)}"><h2>學習狀況</h2>${good.length?`<div class="li">${icon('ok','--print')}<div><b>學得穩</b><p>${good.map(u=>E(u.u)).join('、')}</p></div></div>`:''}${low.length?`<div class="li">${icon('up','--amber')}<div><b>正在加強</b><p>${low.map(u=>E(u.u)).join('、')}</p></div></div>`:''}${hab?`<div class="li">${icon('eye','--sub')}<div><b>從錯題看到的線索</b><p>${hab}</p></div></div>`:''}${good.length||low.length||hab?'':'<p style="color:var(--sub)">目前的題數還不多，再考幾次就看得出來。</p>'}</section>
  <section class="do${I()}"><b>在家可以這樣做</b><p>${wk?`請孩子用 3 分鐘，把${N(wk.k)}講給您聽。講得出來，就是真的懂了；講不出來也沒關係，請他帶來問老師。`:'問問孩子這次是怎麼準備的，聽他說說哪個方法最有用。'}</p></section>
  <details${op?' open':''}><summary>看全部考試</summary>${[...all].reverse().map(e=>`<div class="r"><div>${E(e.n)}<small>${fd(e.d)}</small></div><div class="v">${e.abs?'<span class="mk">缺考</span>':e.rel===0?'<span style="color:var(--sub);font-weight:400">整理中</span>':`${e.sc} 分${e.lv?`　${E(e.lv)}`:''}<small style="font-weight:400">${e.mk?'補考，':''}班平均 ${e.avg}</small>`}</div></div>`).join('')}</details>${wt}
- <p class="end">每次考卷難度不同，所以進步或退步是和班平均相比，不是直接比兩次的分數。${low.length||good.length?'題數不到 3 題的單元，先不列入判斷。':''}</p>`;play()}
+ <p class="end">每次考卷難度不同，所以進步或退步是和班平均相比，不是直接比兩次的分數。${low.length||good.length?'題數不到 3 題的單元，先不列入判斷。':''}${hab?'錯題線索是從選到的答案整理出來的，實際原因還是要問問孩子。':''}</p>`;play()}
 // 動畫：分數往上數、量尺滑到位置、捲到時畫出走勢和圖示
 function play(){const quick=!first||calm(),f=m.querySelector('.ru .f'),k=m.querySelector('.ru .k'),c=document.getElementById('cn'),put=()=>{if(f){f.style.width=f.dataset.w+'%';k.style.left=k.dataset.l+'%'}};m.classList.toggle('go',!quick);
  if(quick){[f,k].forEach(e=>e&&(e.style.transition='none'));put();m.querySelectorAll('.see').forEach(e=>e.classList.add('on'))}
