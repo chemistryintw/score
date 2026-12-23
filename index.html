@@ -1071,20 +1071,23 @@ function renderRel(){const v=relOf(E());document.querySelectorAll('.relbox').for
 async function setRel(v){const e=E(),c=S.classes.find(x=>x.id===e.classId);if(upBusy||v===relOf(e))return;const o=[e.rel,e.relT];
   if(!e.pub){e.rel=v;e.relT=Date.now();save();renderRel();return;}
   upBusy=true;try{upSay('更新中…');await cloudLogin();e.rel=v;e.relT=Date.now();save();renderRel();await syncClass(c);upSay(`已改成「${RN[relOf(e)]}」，學生的頁面同步更新了。`);}
-  catch(x){[e.rel,e.relT]=o;save();upSay(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。或直接在老師版網頁改。':cloudErr(x),1);}
+  catch(x){[e.rel,e.relT]=o;save();upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。或直接在老師版網頁改。':cloudErr(x),1);}
   upBusy=false;renderRel();}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rel]');if(!b)return;const v=+b.dataset.rel,e=E();
   if(v===2&&e.pub&&relOf(e)<2){openDlg(`<h3>公布「${esc(e.name)}」的答案？</h3><p class="note">「${esc(C(e.classId).name)}」的學生會馬上看到正確答案。如果別班或補考的同學還沒考這份題本，請先等一下。</p><div class="row"><button class="btn pri" id="yes">公布答案</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();setRel(2);};}
   else setRel(v);});
-async function syncClass(c,force){const ref=fbDb.collection('c').doc(c.id),snap=await slow(ref.get({source:'server'})),old=snap.exists?snap.data():{ex:[],tok:{}};
+// okq：老師已經確認過「沒有知識點也要上傳」；cur：這次按上傳的考試
+async function syncClass(c,force,okq,cur){const ref=fbDb.collection('c').doc(c.id),snap=await slow(ref.get({source:'server'})),old=snap.exists?snap.data():{ex:[],tok:{}};
   mergeRel(old.ex);const L=pubInfo(c.id),ids=L.map(o=>o.e.id),lost=(old.ex||[]).filter(x=>!ids.includes(x.id));
   const miss=lost.filter(x=>x.id!==force);
   if(miss.length&&force!==true)throw {code:'lost',list:miss};
+  if(!okq){const nq=[];for(const o of L){if((o.e.q||[]).length)continue;const d=(old.ex||[]).some(x=>x.id===o.e.id)?await slow(ref.collection('x').doc(o.e.id).get({source:'server'})):null,had=!!(d&&d.exists&&(d.data().q||[]).some(q=>q&&q.k));if(had||o.e.id===cur)nq.push({id:o.e.id,n:o.e.name,had});}
+    if(nq.length)throw {code:'noq',list:nq};}
   c.tok={...(old.tok||{}),...(c.tok||{})};const tok=tokOf(c);save();
   const ops=[];seatsOf(c).forEach(s=>ops.push(b=>b.set(fbDb.collection('r').doc(tok[s]),stuDoc(c,s,L))));
   L.forEach(o=>ops.push(b=>b.set(ref.collection('x').doc(o.e.id),tDoc(o))));lost.forEach(x=>ops.push(b=>b.delete(ref.collection('x').doc(x.id))));
   const dead=[...(c.dead||[])];dead.forEach(t=>ops.push(b=>b.delete(fbDb.collection('r').doc(t))));
-  ops.push(b=>b.set(ref,{name:c.name,tok,ex:L.map(o=>({id:o.e.id,n:o.e.name,d:exDate(o.e),rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
+  ops.push(b=>b.set(ref,{name:c.name,tok,nm:names(c),ex:L.map(o=>({id:o.e.id,n:o.e.name,d:exDate(o.e),rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
   for(let i=0;i<ops.length;i+=400){const b=fbDb.batch();ops.slice(i,i+400).forEach(f=>f(b));await slow(b.commit());}
   c.dead=(c.dead||[]).filter(t=>!dead.includes(t));save();return seatsOf(c).length;}
 function cloudErr(e){const c=String(e&&e.code||'');
@@ -1096,22 +1099,27 @@ function cloudErr(e){const c=String(e&&e.code||'');
   return '沒有上傳成功：'+(e&&e.message||c||'不明原因');}
 async function cloudLogin(){if(!navigator.onLine)throw {code:'network'};if(!cloudInit())throw {message:'雲端還沒設定好，或網頁還在載入。請確認 config.js 已填好並上傳，再重新整理。'};if(!fbUser){const r=await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider().setCustomParameters({prompt:'select_account'}));fbUser=r.user;}}
 let upBusy=false;
-async function upload(force){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.id===e.classId);
+function noqDlg(l,go){const had=l.some(x=>x.had),f=l.find(x=>x.had)||l[0];
+  openDlg(`<h3>${had?'這樣上傳，知識點會不見':'這場還沒套用題本'}</h3><p class="note">${l.map(x=>`「${esc(x.n)}」`).join('、')}在這支手機上還沒有考題資料。${had?'學生頁面現在看得到知識點和錯因，直接上傳會把它們蓋掉，只剩下題號。':'直接上傳的話，學生只看得到對錯，看不到知識點和錯因。'}</p><div class="row"><button class="btn pri" id="yes">去套用題本</button><button class="btn${had?' red':''}" id="noqGo">${had?'仍然上傳，蓋掉知識點':'先只上傳成績'}</button><button class="btn" data-close>取消</button></div>`);
+  $('#yes').onclick=()=>{closeDlg();if(E().id!==f.id){$('#curEx').value=f.id;$('#curEx').dispatchEvent(new Event('change'));}location.hash='key';$('#tagBank').click();};
+  $('#noqGo').onclick=()=>{closeDlg();go();};}
+async function upload(force,okq){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.id===e.classId);
   if(!c)return upSay('請先到「考試」頁選這場考試的班級。',1);
   if(!Object.keys(e.stu).length)return upSay('這場考試還沒有掃描任何答案卡。',1);
   if(e.key.slice(0,e.n).some(k=>!k))return upSay('標準答案還沒設定完整，設定好再上傳。',1);
   if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
   upBusy=true;$('#upGo').disabled=$('#upGo2').disabled=true;const was=e.pub;
-  try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force);
+  try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force,okq,e.id);
     upSay(`已更新 ${n} 位學生的頁面，目前公布「${RN[relOf(e)]}」。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。'));}
   catch(x){if(was)e.pub=was;else delete e.pub;
     if(x.code==='lost'){upSay('先停下來，還沒有上傳。',1);openDlg(`<h3>雲端有這支手機沒有的考試</h3><p class="note">雲端上「${esc(c.name)}」還有：${x.list.map(y=>esc(y.n)).join('、')}。繼續上傳的話，這些成績會從學生頁面消失。<br>如果你換過手機或匯入過舊備份，請先取消，改匯入最新的備份檔。</p><div class="row"><button class="btn red" id="yes">仍然上傳，移除那些考試</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();upload(true);};}
+    else if(x.code==='noq'){upSay('先停下來，還沒有上傳。',1);noqDlg(x.list,()=>upload(force,true));}
     else upSay(cloudErr(x),1);}
   upBusy=false;$('#upGo').disabled=$('#upGo2').disabled=false;save();renderCloud();}
 $('#upGo').addEventListener('click',()=>upload());
 $('#upWho').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 $('#upOff').addEventListener('click',()=>{const e=E(),c=C(e.classId);openDlg(`<h3>從學生頁面撤下「${esc(e.name)}」？</h3><p class="note">學生會看不到這場考試。讀卡機裡的成績不受影響，之後可以再上傳。</p><div class="row"><button class="btn red" id="yes">撤下</button><button class="btn" data-close>取消</button></div>`);
-  $('#yes').onclick=async()=>{closeDlg();const was=e.pub;try{upSay('處理中…');await cloudLogin();delete e.pub;await syncClass(c,e.id);upSay('已從學生頁面撤下。');}catch(x){e.pub=was;upSay(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x),1);}save();renderCloud();};});
+  $('#yes').onclick=async()=>{closeDlg();const was=e.pub;try{upSay('處理中…');await cloudLogin();delete e.pub;await syncClass(c,e.id);upSay('已從學生頁面撤下。');}catch(x){e.pub=was;upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x),1);}save();renderCloud();};});
 
 // ===== 學生 QR code =====
 function qrPages(c,seats){const tok=tokOf(c),nm=names(c),out=[],W=95,H=55;save();
@@ -1135,7 +1143,7 @@ function qrDlg(c){const all=seatsOf(c);
     if(b.dataset.s!==String(s)){b.dataset.s=s;b.textContent=`確定作廢 ${s} 號？再按一次`;return;}
     b.disabled=true;const old=tokOf(c)[s];
     try{say('處理中…');await cloudLogin();(c.dead=c.dead||[]).push(old);c.tok[s]=newTok();save();await syncClass(c);say(`${s} 號的舊 QR code 已經失效，請重印 ${s} 號給他。`);$('#qrS')&&($('#qrS').value=s);}
-    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c.tok[s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
+    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c.tok[s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
     if($('#qrX')){b.disabled=false;b.dataset.s='';b.textContent='作廢並換新的';}};}
 
 // ===== 雲端題庫：電腦上傳題本，手機直接選 =====
