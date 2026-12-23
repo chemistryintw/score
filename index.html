@@ -132,6 +132,7 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <label class="field" style="flex:2 1 200px">考試名稱<input id="kExam" placeholder="例如：第二次段考"></label>
 <label class="field" style="flex:1 1 140px">班級<select id="kCls"></select></label>
 </div>
+<label class="field" style="margin-top:10px">考試日期<input id="kDate" type="date"></label><p class="note" id="kDateN" style="margin:4px 0 0" aria-live="polite"></p>
 <label class="field" style="margin-top:10px">計分方式<select id="kMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考等級制（A++～C，題數不限）</option></select></label>
 <div id="capBox" class="panel" style="margin-top:10px;background:var(--soft)" hidden>
 <label class="field">等級標準<select id="capKind"><option value="auto">自動換算（115 年會考）</option><option value="own">自訂（這本題本專用）</option></select></label>
@@ -668,7 +669,7 @@ $('#dlCard2').addEventListener('click',()=>dlCardPdf('2up'));
 // 班級
 const names=cls=>{const m={};(cls.roster||'').split('\n').forEach(l=>{const t=l.trim().match(/^(\d+)[\s,、.:：\t]+(.+)$/);if(t)m[+t[1]]=t[2].trim();});return m;};
 function classSummary(c){
-  const ex=S.exams.filter(e=>e.classId===c.id).sort((a,b)=>a.created-b.created),nm=names(c);
+  const ex=S.exams.filter(e=>e.classId===c.id).sort(byDate),nm=names(c);
   const seats=new Set(Object.keys(nm).map(Number));ex.forEach(e=>Object.keys(e.stu).forEach(s=>seats.add(+s)));
   const rows=[...seats].sort((a,b)=>a-b).map(s=>{const gs=ex.map(e=>e.stu[s]?grade(e.stu[s].a,e):null);const sc=ex.map((e,i)=>gs[i]?(isCap(e)?gs[i].ok+'題 '+gs[i].level:gs[i].score):null);const v=ex.map((e,i)=>gs[i]&&!isCap(e)?gs[i].score:null).filter(x=>x!=null);return {s,nm:nm[s]||'',sc,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};});
   const colAvg=ex.map((e,i)=>{const v=ex[i]&&isCap(e)?reg(rowsOf(e)).map(r=>r.g.ok):reg(rowsOf(e)).map(r=>r.g.score);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10+(isCap(e)?' 題':''):null;});
@@ -718,7 +719,10 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 
 // 考試設定與標準答案
 function per(e){return Math.round(10000/e.n)/100;}
-function renderKey(){const e=E();
+const ymd=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;};
+function renderDate(ch){const e=E();$('#kDate').value=ymd(exDate(e));$('#kDateN').textContent=(e.date?'你自己設定的日期。清空就會改回自動。':Object.keys(e.stu).length?'自動用第一次掃描的日期，可以自己改。':'還沒掃描，先顯示建立的日期；掃描後會自動換成掃描當天。')+(ch&&e.pub?'要再上傳一次，學生和老師版才會更新。':'');}
+$('#kDate').addEventListener('change',ev=>{const e=E(),m=ev.target.value.match(/^(\d{4})-(\d\d)-(\d\d)$/);if(m&&ev.target.value!==ymd(exAuto(e)))e.date=new Date(+m[1],m[2]-1,+m[3],12).getTime();else delete e.date;save();renderDate(true);});
+function renderKey(){const e=E();renderDate();
   $('#kMode').value=e.mode||'pct';$('#capBox').hidden=!isCap(e);
   if(isCap(e)){const c=capOf(e);const own=isOwn(e),w=capBad(c,e.n)||(new Set(c).size<6?'有些等級的門檻相同，所以不會出現每一級。':'');$('#capKind').value=own?'own':'auto';$('#capTextWrap').hidden=!own;$('#capText').value=own?c.join(','):'';$('#capWarn').textContent=w;$('#capWarn').hidden=!w;$('#capIn').innerHTML=LV.slice(0,6).map((l,i)=>`<label class="field">${l} ≥<input type="number" min="0" max="${e.n}" inputmode="numeric" data-i="${i}" value="${c[i]}"${own?'':' disabled'}></label>`).join('');$('#cMinB').textContent=Math.max(0,c[5]-1);}
   $('#kPer').textContent=isCap(e)?'看答對題數':'';
@@ -1040,21 +1044,24 @@ function renderCloud(){const e=E();$('#upSub').textContent=e.pub?`上次上傳 $
   $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').textContent=fbUser?`登出 ${fbUser.email}`:'';renderRel();relPull();}
 const upSay=(t,bad)=>['#upMsg','#upMsg2'].forEach(k=>{$(k).textContent=t;$(k).style.color=bad?'var(--red)':'var(--ok)';});
 // 一個班所有已上傳的考試：平均、每題答對率、前三名、進步獎。補考不列入
-function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort((a,b)=>a.created-b.created).map(e=>{const R=rowsOf(e),Q=reg(R);
+function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort(byDate).map(e=>{const R=rowsOf(e),Q=reg(R);
     const o={e,R,avg:Math.round(Q.reduce((t,r)=>t+r.g.score,0)/Q.length*10)/10,rate:Array.from({length:e.n},(_,q)=>Math.round(Q.filter(r=>r.a[q]===e.key[q]).length/Q.length*100)),top:{},prog:{}};
     R.forEach(r=>{if(r.mk||!r.g.ok)return;const k=1+Q.filter(x=>!x.mk&&x.g.ok>r.g.ok).length;if(k<4)o.top[r.s]=k;});return o;});
   L.forEach((o,i)=>{const up=[];o.R.forEach(r=>{if(r.mk)return;for(let j=i-1;j>=0;j--){const p=L[j].R.find(x=>x.s===r.s&&!x.mk);if(p){const d=Math.round(((r.g.score-o.avg)-(p.g.score-L[j].avg))*10)/10;if(d>=5)up.push([r.s,d]);return;}}});
     up.forEach(([s,d])=>{if(up.filter(x=>x[1]>d).length<3)o.prog[s]=d;});});
   return L;}
+// 考試日期：老師自己填的優先，其次是第一次掃描（不算補考）的時間，都沒有才用建立時間
+const exAuto=e=>{const v=Object.values(e.stu),ts=l=>l.map(s=>s.t).filter(Boolean),a=ts(v.filter(s=>!s.mk));const l=a.length?a:ts(v);return l.length?Math.min(...l):e.created;};
+const exDate=e=>e.date||exAuto(e),byDate=(a,b)=>exDate(a)-exDate(b)||a.created-b.created;
 const relOf=e=>e.rel===0||e.rel===1?e.rel:2;
 // 公布程度：0 全部鎖住、1 只看成績、2 成績和答案。鎖住的內容直接不寫進學生的資料，不只是畫面上藏起來
 function redact(e,v){if(v===2)return {...e,rel:2};if(v===0)return {id:e.id,n:e.n,d:e.d,rel:0};
   const U=new Map(),bad=[];(e.q||[]).forEach((q,i)=>{const ok=e.a[i]==='.';if(!ok&&q&&q.k)bad.push(i);if(!q||!q.u)return;const k=q.b+'|'+q.u,u=U.get(k)||{b:q.b,u:q.u,o:0,n:0};u.n++;if(ok)u.o++;U.set(k,u);});
   const {key,a,r,q,...o}=e;return {...o,rel:1,us:[...U.values()],pr:bad.sort((x,y)=>r[y]-r[x]||x-y).slice(0,3).map(i=>({b:q[i].b,u:q[i].u,k:q[i].k}))};}
 function stuDoc(c,seat,L){return {cls:c.name,seat,up:Date.now(),ex:L.map(o=>{const e=o.e,r=o.R.find(x=>x.s===seat);if(!r)return null;const m=marks(e,r.a),cap=isCap(e)?capOf(e):null,li=cap?LV.indexOf(r.g.level):0;
-    return redact({id:e.id,n:e.name,d:e.created,N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
+    return redact({id:e.id,n:e.name,d:exDate(e),N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
       q:(e.q||[]).slice(0,e.n).map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:q.w[m[i]]||''}))},relOf(e));}).filter(Boolean)};}
-function tDoc(o){const e=o.e,cap=isCap(e)?capOf(e):null;return {n:e.name,d:e.created,N:e.n,key:e.key.slice(0,e.n).join(''),avg:o.avg,r:o.rate,q:(e.q||[]).slice(0,e.n),s:o.R.map(r=>({s:r.s,a:marks(e,r.a).join(''),ok:r.g.ok,sc:r.g.score,lv:isCap(e)?r.g.level:'',mk:r.mk,top:o.top[r.s]||0,prog:o.prog[r.s]||0,nx:(li=>cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null)(LV.indexOf(r.g.level))}))};}
+function tDoc(o){const e=o.e,cap=isCap(e)?capOf(e):null;return {n:e.name,d:exDate(e),N:e.n,key:e.key.slice(0,e.n).join(''),avg:o.avg,r:o.rate,q:(e.q||[]).slice(0,e.n),s:o.R.map(r=>({s:r.s,a:marks(e,r.a).join(''),ok:r.g.ok,sc:r.g.score,lv:isCap(e)?r.g.level:'',mk:r.mk,top:o.top[r.s]||0,prog:o.prog[r.s]||0,nx:(li=>cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null)(LV.indexOf(r.g.level))}))};}
 const slow=(p,ms=25000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'slow'}),ms))]);
 // 讀卡機和老師版都能改公布程度，以最後一次改的為準
 function mergeRel(l){(l||[]).forEach(x=>{const e=S.exams.find(z=>z.id===x.id);if(e&&(x.relT||0)>(e.relT||0)){e.rel=x.rel;e.relT=x.relT;}});}
@@ -1077,7 +1084,7 @@ async function syncClass(c,force){const ref=fbDb.collection('c').doc(c.id),snap=
   const ops=[];seatsOf(c).forEach(s=>ops.push(b=>b.set(fbDb.collection('r').doc(tok[s]),stuDoc(c,s,L))));
   L.forEach(o=>ops.push(b=>b.set(ref.collection('x').doc(o.e.id),tDoc(o))));lost.forEach(x=>ops.push(b=>b.delete(ref.collection('x').doc(x.id))));
   const dead=[...(c.dead||[])];dead.forEach(t=>ops.push(b=>b.delete(fbDb.collection('r').doc(t))));
-  ops.push(b=>b.set(ref,{name:c.name,tok,ex:L.map(o=>({id:o.e.id,n:o.e.name,d:o.e.created,rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
+  ops.push(b=>b.set(ref,{name:c.name,tok,ex:L.map(o=>({id:o.e.id,n:o.e.name,d:exDate(o.e),rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
   for(let i=0;i<ops.length;i+=400){const b=fbDb.batch();ops.slice(i,i+400).forEach(f=>f(b));await slow(b.commit());}
   c.dead=(c.dead||[]).filter(t=>!dead.includes(t));save();return seatsOf(c).length;}
 function cloudErr(e){const c=String(e&&e.code||'');
