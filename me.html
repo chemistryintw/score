@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 4px;
 .hw{overflow-x:auto;margin:0 -8px;padding:0 8px}.t table.ht{width:auto;min-width:100%;border-collapse:separate;border-spacing:2px}.t .ht th{border:0;padding:0 2px;font-size:13px;text-align:center;font-weight:700;color:var(--ink);vertical-align:bottom}.t .ht th:first-child{position:sticky;left:-8px;background:var(--bg);z-index:1;min-width:26px;vertical-align:middle}.ht th span{writing-mode:vertical-rl;font-weight:400;font-size:12.5px;line-height:1.1;padding-bottom:4px;color:var(--sub);letter-spacing:.02em}.t .ht td{padding:0;border:0}
 .hc{position:relative;width:100%;min-width:24px;height:34px;border:0;padding:0;background:var(--tint);border-radius:3px;font-size:11px;font-variant-numeric:tabular-nums;overflow:hidden}.hc i{position:absolute;inset:0;background:var(--red)}.hc span{position:relative}.hc.hi{color:var(--on);font-weight:700}.hc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;z-index:1}.d[hidden]{display:none}#hd{z-index:2;border-top:2px solid var(--print);margin-top:10px;min-height:0;max-height:46vh;overflow:auto}#hd p{margin-top:4px}.d .m{color:var(--sub);font-size:14px}
 .t .rx td:last-child,.t .rx th:last-child{text-align:right;white-space:nowrap}.t .rx td{padding:9px 4px}textarea{font:inherit;font-size:13px;background:var(--paper);color:var(--ink);border:1.5px solid var(--print)}
-</style>
+.sg.w3{display:grid;grid-template-columns:repeat(3,1fr)}.sg.w3 button{min-height:46px;padding:4px}</style>
 <script>(()=>{let v=null;try{v=localStorage.getItem('me-theme')}catch(e){}document.documentElement.dataset.theme=v||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" defer></script>
@@ -77,7 +77,7 @@ const KN=(x,i)=>x.q[i]&&x.q[i].k?E(x.q[i].k):`第 ${i+1} 題`,tag=(x,i)=>x.q[i]&
 const vid=q=>q&&/^https:\/\//.test(q.v||'')?`<p><a class="v" href="${E(q.v)}" target="_blank" rel="noopener noreferrer">看解析影片</a></p>`:'';
 function lvl(o,n){if(n<3)return['w','待觀察'];const r=o/n;return r>=.8?['g','穩固']:r>=.6?['a','再練習']:['b','優先加強']}
 // 同一單元跨考試累積，只看最近 12 題，舊的弱點補起來後狀態才會更新
-function units(ex){const M=new Map();ex.forEach(x=>x.q.forEach((q,i)=>{if(!q||!q.u)return;const k=q.b+'|'+q.u;if(!M.has(k))M.set(k,{b:q.b,u:q.u,l:[]});M.get(k).l.push(x.a[i]=='.'?1:0)}));
+function units(ex){const M=new Map();ex.forEach(x=>x.rel===1?x.us.forEach(z=>{const k=z.b+'|'+z.u;if(!M.has(k))M.set(k,{b:z.b,u:z.u,l:[]});for(let i=0;i<z.n;i++)M.get(k).l.push(i<z.o?1:0)}):x.q.forEach((q,i)=>{if(!q||!q.u)return;const k=q.b+'|'+q.u;if(!M.has(k))M.set(k,{b:q.b,u:q.u,l:[]});M.get(k).l.push(x.a[i]=='.'?1:0)}));
  return[...M.values()].map(u=>{u.l=u.l.slice(-12);u.o=u.l.filter(Boolean).length;u.n=u.l.length;u.s=lvl(u.o,u.n);return u}).sort((a,b)=>a.b.localeCompare(b.b,'zh-Hant',{numeric:true}))}
 function why(x,i){const c=x.a[i];return c=='-'?'這題沒有作答。':c=='*'?'這題畫了兩個以上的答案。':`你選 ${c}${x.q[i]&&x.q[i].w?'：'+E(x.q[i].w.replace(/^【.+?】\s*/,''))+'。':'。'}`}
 const medal=k=>`<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden="true"><path d="M9 0h9l5 17-8 5zM31 0h-9l-5 17 8 5z" fill="#0f766a"/><circle cx="20" cy="31" r="15" fill="${['#e9b824','#b9c2c9','#cf8d55'][k-1]}" stroke="#23272b" stroke-width="1.5"/><text x="20" y="37" text-anchor="middle" font-size="17" font-weight="700" fill="#23272b">${k}</text></svg>`;
@@ -87,24 +87,27 @@ function trend(ex){if(ex.length<2)return'<p class="note" style="margin-top:8px">
  const z=L[L.length-1],same=Math.abs(y(z.sc)-y(z.avg))<14;
  return`<div class="lg" style="margin-top:12px"><span><i class="l"></i>我的分數</span><span><i class="l v"></i>班平均</span></div><svg class="tr" viewBox="0 0 ${W} ${H}" role="img" aria-label="歷次分數走勢，數字在下面的表格"><path d="M24 ${y(0)}H${W-46}M24 ${y(50)}H${W-46}M24 ${y(100)}H${W-46}" style="stroke:var(--line)" fill="none"/><text x="0" y="${y(0)+4}">0</text><text x="0" y="${y(50)+4}">50</text><text x="0" y="${y(100)+4}">100</text><path d="${p('avg')}" fill="none" style="stroke:var(--sub)" stroke-width="2" stroke-dasharray="5 4"/><path d="${p('sc')}" fill="none" style="stroke:var(--print)" stroke-width="3"/>${L.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e.sc)}" r="5" style="fill:var(--print);stroke:var(--bg)" stroke-width="2"><title>${E(e.n)}：${e.sc} 分，班平均 ${e.avg} 分</title></circle><text x="${x(i)}" y="${H-6}" text-anchor="middle">${fd(e.d)}</text>`).join('')}<text x="${W-38}" y="${y(z.sc)+4}" font-weight="700">${z.sc}</text>${same?'':`<text x="${W-38}" y="${y(z.avg)+4}">${z.avg}</text>`}</svg>`}
 let DOC=null,VIEW=null;
-function student(doc){DOC=doc;const ex=doc.ex||[],who=`${E(doc.cls)} ${doc.seat} 號`;
+function student(doc){DOC=doc;const all=doc.ex||[],ex=all.filter(e=>e.rel!==0),wait=all.filter(e=>e.rel===0).pop(),who=`${E(doc.cls)} ${doc.seat} 號`;
+
+ if(!ex.length&&wait)return msg('成績準備中',`${who}，「${E(wait.n)}」的成績，老師公布後就會出現在這裡。`);
  if(!ex.length)return msg('還沒有考試成績',`${who}，老師上傳成績後，這裡就會更新。`);
- let k=ex.findIndex(e=>e.id==VIEW);if(k<0)k=ex.length-1;const x=ex[k],last=k==ex.length-1,ok=x.ok,p=ok/x.N,bad=[...x.a].map((c,i)=>i).filter(i=>x.a[i]!='.');
+ let k=ex.findIndex(e=>e.id==VIEW);if(k<0)k=ex.length-1;const x=ex[k],last=k==ex.length-1,ok=x.ok,p=ok/x.N,lock=x.rel===1,bad=lock?Array(x.N-ok).fill(0):[...x.a].map((c,i)=>i).filter(i=>lock||x.a[i]!='.');
  const us=units(ex),weak=us.filter(u=>u.n>2&&u.o/u.n<.8).sort((a,b)=>a.o/a.n-b.o/b.n||b.n-a.n)[0],W=weak?`「${E(weak.u)}」`:'';
  const h=!bad.length?'全部答對，保持下去。':!W?(p>=.75?'整體很穩，把錯的題目弄懂就更完整。':'把下面的觀念一個一個弄懂。'):p>=.9?`整體很穩，把${W}補齊就更完整。`:p>=.75?`基礎扎實，接著加強${W}。`:p>=.6?(weak.o/weak.n>=.6?`已經有基礎，接著加強${W}。`:`已經有基礎，${W}要優先加強。`):`先從${W}開始，一個單元一個單元補。`;
- const pri=[...bad].sort((a,b)=>x.r[b]-x.r[a]||a-b).slice(0,3),half=Math.ceil(x.N/2);
- m.className='';m.innerHTML=`${last?'':`<div class="old"><span>正在看之前的考試</span><button class="bt" id="bk">回到最近一次</button></div>`}<p class="who">${who}</p>
+ const pri=lock?[]:[...bad].sort((a,b)=>x.r[b]-x.r[a]||a-b).slice(0,3),half=Math.ceil(x.N/2);
+ m.className='';m.innerHTML=`${last?'':`<div class="old"><span>正在看之前的考試</span><button class="bt" id="bk">回到最近一次</button></div>`}${wait&&wait.d>ex[ex.length-1].d?`<div class="old"><span>「${E(wait.n)}」成績準備中</span></div>`:''}<p class="who">${who}</p>
  ${x.top?`<div class="top">${medal(x.top)}<p><b>這次考試全班第 ${x.top} 名</b><br>恭喜，你的努力看得見。</p></div>`:''}${x.prog?`<div class="top up">${rise}<p><b>進步獎</b><br>和班平均相比，比上次進步 ${x.prog} 分。</p></div>`:''}
  <h1>${last?h.replace(/，/g,'，<wbr>'):E(x.n)}</h1>
  <div class="score"><div class="n">${x.sc}<small>分</small></div><div class="r">${x.lv?`<b>${E(x.lv)}</b>　`:''}答對 ${ok} / ${x.N} 題<br>班平均 ${x.avg} 分</div></div>
  <p class="goal">${last?'最近一次：':''}${E(x.n)}（${fd(x.d)}）${x.mk?'<span class="mk">補考</span>':''}${x.nx?`<br>再多對 ${x.nx.k} 題就到 ${E(x.nx.l)}。`:''}</p>
+ ${lock&&x.pr.length?`<h2>先補這 ${x.pr.length} 個觀念</h2><ol class="pri">${x.pr.map(q=>`<li><b>${E(q.k)}</b><p class="m">${E(q.b)}「${E(q.u)}」</p></li>`).join('')}</ol>`:''}
  ${pri.length?`<h2>先補這 ${pri.length} 個觀念</h2><p class="note">從你答錯、但班上最多人答對的題目開始。</p><ol class="pri">${pri.map(i=>`<li><b>${KN(x,i)}</b><p class="m">第 ${i+1} 題${tag(x,i)}，全班 ${x.r[i]}% 答對</p><p class="y">${why(x,i)}</p><p class="t">${x.q[i]&&x.q[i].t?E(x.q[i].t):'正確答案是 '+x.key[i]+'。'}</p>${vid(x.q[i])}</li>`).join('')}</ol>`:''}
  ${us.length?`<h2>各單元狀況</h2><p class="note">${ex.length>1?'把每次考試加起來看，每個單元算最近 12 題。':''}一格是一題，填滿是答對，紅色斜線是答錯。不到 3 題的單元先列為待觀察。</p>${us.map(u=>`<div class="u"><div><span class="m">${E(u.b)}</span> ${E(u.u)}<div class="pips" role="img" aria-label="${u.n} 題答對 ${u.o} 題">${u.l.map(v=>`<i class="pip ${v?'o':'x'}"></i>`).join('')}</div></div><div class="st ${u.s[0]}">${u.s[1]}<div class="m">${u.o} / ${u.n}</div></div></div>`).join('')}`:''}
- <h2>我的答案卡</h2><p class="note">點一題，看觀念和錯在哪裡。</p><div class="lg"><span><i class="bb f"></i>你的答案</span><span><i class="bb k">B</i>答錯時的正確答案</span></div>
- <div><div class="card" style="grid-template-rows:repeat(${half},auto)">${[...x.key].map((q,i)=>{const c=x.a[i]=='.'?q:x.a[i];return`<button class="row" data-i="${i}" aria-pressed="false" aria-label="第 ${i+1} 題 ${x.a[i]=='.'?'答對':'答錯'}"><span class="no">${i+1}</span>${[...'ABCD'].map(o=>`<i class="bb ${o==c?'f':x.a[i]!='.'&&o==q?'k':''}">${o}</i>`).join('')}</button>`}).join('')}</div><div class="d" id="d" aria-live="polite"></div></div>
+ ${lock?`<div class="old" style="margin-top:32px"><span>每題的對錯、答案和重點，老師公布後就會出現。</span></div>`:`<h2>我的答案卡</h2><p class="note">點一題，看觀念和錯在哪裡。</p><div class="lg"><span><i class="bb f"></i>你的答案</span><span><i class="bb k">B</i>答錯時的正確答案</span></div>
+ <div><div class="card" style="grid-template-rows:repeat(${half},auto)">${[...x.key].map((q,i)=>{const c=x.a[i]=='.'?q:x.a[i];return`<button class="row" data-i="${i}" aria-pressed="false" aria-label="第 ${i+1} 題 ${x.a[i]=='.'?'答對':'答錯'}"><span class="no">${i+1}</span>${[...'ABCD'].map(o=>`<i class="bb ${o==c?'f':x.a[i]!='.'&&o==q?'k':''}">${o}</i>`).join('')}</button>`}).join('')}</div><div class="d" id="d" aria-live="polite"></div></div>`}
  <h2>歷次考試</h2>${ex.length>1?'<p class="note">點考試名稱，可以看那一次的內容。</p>':''}${trend(ex)}<table><tr><th>考試</th><th>分數</th><th>班平均</th><th>等級</th></tr>${[...ex].reverse().map(e=>`<tr><td><button class="hb" data-x="${E(e.id)}">${E(e.n)}</button>${e.mk?'<span class="mk">補考</span>':''}</td><td>${e.sc}</td><td>${e.avg}</td><td>${E(e.lv)||'–'}</td></tr>`).join('')}</table>`;
  const d=document.getElementById('d'),pick=i=>{m.querySelectorAll('.row').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));const q=x.q[i];d.innerHTML=`<b>第 ${i+1} 題${q&&q.k?'　'+E(q.k):''}</b>${x.a[i]=='.'?`<p>答對了，答案是 ${x.key[i]}。</p>`:`<p class="y">${why(x,i)}正確答案是 ${x.key[i]}。</p>`}${q&&q.t?`<p>${E(q.t)}</p>`:''}${vid(q)}`};
- m.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.i));pick(bad[0]??0);
+ if(!lock){m.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.i));pick(bad[0]??0)}
  m.querySelectorAll('.hb').forEach(b=>b.onclick=()=>{VIEW=b.dataset.x;student(DOC);scrollTo(0,0)});const bk=document.getElementById('bk');if(bk)bk.onclick=()=>{VIEW=null;student(DOC);scrollTo(0,0)}}
 
 // ===== 老師版 =====
@@ -117,10 +120,12 @@ const trap=t=>{const g=/^【(.+?)】\s*(.*)$/.exec(t||'');return g?{y:g[1],t:g[2
 const wt=(q,o)=>o=='-'?'沒有作答':o=='*'?'畫了兩個以上':q&&q.w&&q.w[o]?E(trap(q.w[o]).t):'';
 function tshell(){const T=[['sum','總覽'],['rev','檢討'],['weak','弱點'],['trap','陷阱'],['stu','學生']];
  return`<div class="bar2"><label>班級<select id="tc">${CL.map((c,i)=>`<option value="${i}"${i==ci?' selected':''}>${E(c.name)}</option>`).join('')}</select></label><label>考試<select id="tx">${XS.map((x,i)=>`<option value="${i}"${i==xi?' selected':''}>${E(x.n)}（${fd(x.d)}）</option>`).join('')}</select></label></div>${XS.length?`<div class="tabs" role="tablist">${T.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===TAB}">${n}</button>`).join('')}</div>`:''}`}
-function twire(){tc.onchange=()=>loadClass(+tc.value);tx.onchange=()=>{xi=+tx.value;HP=null;teacher()};lo.hidden=false;lo.onclick=()=>firebase.auth().signOut();
+function twire(){tc.onchange=()=>loadClass(+tc.value);tx.onchange=()=>{xi=+tx.value;HP=null;RM='';RQ=false;teacher()};lo.hidden=false;lo.onclick=()=>firebase.auth().signOut();
  m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;teacher();scrollTo(0,0)});
  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const{k,v}=b.dataset,y=scrollY;if(k==='SO'){SO=v;try{localStorage.setItem('me-sort',v)}catch(e){}}if(k==='FL')FL=v;if(k==='LV')LV=v;if(k==='HS'){HS=v;HP=null}if(k==='HO')HO=v;
   if(k==='SCP'){if(v==='cls'&&!ALL){b.textContent='讀取中';try{await loadAll()}catch(e){b.textContent='讀取失敗';return}}SCP=v}teacher();scrollTo(0,y)});
+ m.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{const v=+b.dataset.rel,y=scrollY;if(RB||v===relNow())return;if(v===2){RQ=true;RM='';teacher();scrollTo(0,y)}else{setRel(v);scrollTo(0,y)}});
+ const ry=document.getElementById('ry');if(ry){ry.onclick=()=>setRel(2);document.getElementById('rn').onclick=()=>{RQ=false;teacher()}}
  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{TAB=b.dataset.go;teacher();scrollTo(0,0)});
  m.querySelectorAll('.hc').forEach(b=>b.onclick=()=>{HP=[+b.dataset.s,+b.dataset.u];heatPick()});if(HP)heatPick();
  const cp=document.getElementById('cp'),dl=document.getElementById('dl');
@@ -156,7 +161,7 @@ function teacher(){const c=CL[ci],x=XS[xi];m.className='t';if(!x){m.innerHTML=ts
  const no='<div class="msg"><h1>還沒有知識點</h1><p>在讀卡機的「考試」頁匯入考題資料檔，再上傳一次成績，這裡就會有分析。</p></div>';let b='';
  if(TAB==='sum'){const K=care(),W=has?group([x],'u').filter(g=>g.qs>2).sort((p,q)=>p.r-q.r).slice(0,3):[];
   b=(re.length?`<h1 class="hh">這次先重講</h1><ul class="hl">${re.slice(0,2).map(i=>`<li><span>${x.q[i]&&x.q[i].k?`「${KN(x,i)}」`:`第 ${i+1} 題`}</span><small>${x.q[i]&&x.q[i].k?`第 ${i+1} 題，`:''}${x.r[i]}% 答對</small></li>`).join('')}</ul>`:'<h1>每一題都有一半以上的人答對。</h1>')+
-  `<div class="tl"><div><b>${x.avg}</b>班平均</div><div><b>${x.s.length-mk}</b>到考人數${mk?`，另有補考 ${mk} 人`:''}</div><div><b>${Math.max(...sc)}</b>最高分</div><div><b>${Math.min(...sc)}</b>最低分</div><div><b>${re.length}</b>題超過一半答錯</div></div>${mk?'<p class="note">統計都不含補考。</p>':''}
+  `<div class="tl"><div><b>${x.avg}</b>班平均</div><div><b>${x.s.length-mk}</b>到考人數${mk?`，另有補考 ${mk} 人`:''}</div><div><b>${Math.max(...sc)}</b>最高分</div><div><b>${Math.min(...sc)}</b>最低分</div><div><b>${re.length}</b>題超過一半答錯</div></div>${mk?'<p class="note">統計都不含補考。</p>':''}${relHtml()}
   ${W.length?`<h2>最需要複習的單元</h2><p class="note">只比較滿 3 題的單元。</p>${W.map(g=>bar(g,'u')).join('')}<p><button class="lk" data-go="weak">看全部單元和觀念</button></p>`:''}
   <h2>需要關心的學生</h2><p class="note">依分數和作答自動挑出來，是提醒，不是判定。</p>${K.length?K.map(o=>`<div class="cr"><a class="sb" target="_blank" href="#${E(c.tok[o.s.s]||'')}">${o.s.s} 號</a><div><b>${o.s.sc} 分</b>${o.s.lv?`　${E(o.s.lv)}`:''}<ul>${o.w.map(w=>`<li>${w}</li>`).join('')}</ul></div></div>`).join(''):'<p>這次沒有特別需要注意的學生。</p>'}`}
  if(TAB==='rev'){let l=FL==='low'?re:x.r.map((r,i)=>i).filter(i=>ds(i).length).sort((p,q)=>x.r[p]-x.r[q]);if(SO==='no')l=[...l].sort((p,q)=>p-q);
@@ -176,7 +181,23 @@ const bar=(g,lv)=>`<div class="ur"><span>${gname(g,lv)}<span class="m">（${g.qs
 function retest(){if(XS.length<2)return'';const M=new Map();[...XS].reverse().forEach(x=>group([x],'k').forEach(g=>{const k=g.b+'|'+g.k;(M.get(k)||M.set(k,{k:g.k,l:[]}).get(k)).l.push(g.r)}));const R=[...M.values()].filter(v=>v.l.length>1).map(v=>({k:v.k,a:v.l[v.l.length-2],b:v.l[v.l.length-1]})).sort((p,q)=>(p.b-p.a)-(q.b-q.a));if(!R.length)return'';
  const f=r=>`<tr><td>${E(r.k)}</td><td>${Math.round(r.a*100)}%</td><td>${Math.round(r.b*100)}%</td><td><b class="${r.b>=r.a?'g':'b'}">${r.b>r.a?'進步':r.b<r.a?'退步':'持平'}${r.b!==r.a?' '+Math.abs(Math.round((r.b-r.a)*100)):''}</b></td></tr>`;
  return`<h2>重考後有沒有進步</h2><p class="note">本班考過兩次以上的觀念，比較最近兩次的全班答對率。進步最少的在前。</p><div class="sc"><table class="rx"><tr><th>觀念</th><th>上次</th><th>這次</th><th>變化</th></tr>${R.slice(0,15).map(f).join('')}</table></div>`}
-async function loadClass(i){ci=i;const c=CL[i],s=await firebase.firestore().collection('c').doc(c.id).collection('x').get();XS=s.docs.map(d=>d.data()).sort((a,b)=>b.d-a.d);xi=0;HP=null;teacher()}
+// 公布程度：0 全部鎖住、1 只看成績、2 成績和答案。鎖住的內容直接不寫進學生的資料，不只是畫面上藏起來
+function redact(e,v){if(v===2)return {...e,rel:2};if(v===0)return {id:e.id,n:e.n,d:e.d,rel:0};
+  const U=new Map(),bad=[];(e.q||[]).forEach((q,i)=>{const ok=e.a[i]==='.';if(!ok&&q&&q.k)bad.push(i);if(!q||!q.u)return;const k=q.b+'|'+q.u,u=U.get(k)||{b:q.b,u:q.u,o:0,n:0};u.n++;if(ok)u.o++;U.set(k,u);});
+  const {key,a,r,q,...o}=e;return {...o,rel:1,us:[...U.values()],pr:bad.sort((x,y)=>r[y]-r[x]||x-y).slice(0,3).map(i=>({b:q[i].b,u:q[i].u,k:q[i].k}))};}
+const RN=['全部鎖住','只看成績','成績和答案'],RD=['學生只看到「成績準備中」。','分數、弱點單元和觀念名稱看得到；每題對錯和答案先不給。','每題對錯、正確答案、錯因和重點都看得到。'];
+let RM='',RQ=false,RB=false;const relNow=()=>{const e=(CL[ci].ex||[]).find(e=>e.id===XS[xi].id);return e&&(e.rel===0||e.rel===1)?e.rel:2};
+const relHtml=()=>`<h2>學生可以看到</h2><div class="sg w3" role="group" aria-label="學生可以看到">${RN.map((n,i)=>`<button data-rel="${i}" aria-pressed="${i===relNow()}"${RB?' disabled':''}>${n}</button>`).join('')}</div><p class="note" style="margin-top:8px">${RD[relNow()]}</p>${RQ?`<div class="old" style="margin:0 0 10px;flex-wrap:wrap"><span>學生會馬上看到正確答案。別班和補考的同學都考完了嗎？</span><span><button class="bt p" id="ry">公布答案</button> <button class="bt" id="rn">取消</button></span></div>`:''}<p class="note" role="status">${RM}</p>`;
+// 從老師的完整資料重做每位學生這一場的內容，再依公布程度寫回去
+async function setRel(v){const db=firebase.firestore(),x=XS[xi],c=CL[ci],i0=ci,cr=db.collection('c').doc(c.id);RB=true;RQ=false;RM='更新中…';teacher();
+ try{const cs=await cr.get(),cd=cs.data(),S=x.s.filter(s=>cd.tok[s.s]),D=await Promise.all(S.map(s=>db.collection('r').doc(cd.tok[s.s]).get())),b=db.batch();
+  S.forEach((s,j)=>{if(!D[j].exists)return;const d=D[j].data(),o=(d.ex||[]).find(e=>e.id===x.id);if(!o)return;const nx=s.nx!==undefined?s.nx:o.nx||null;
+   const full={id:x.id,n:x.n,d:x.d,N:x.N,ok:s.ok,sc:s.sc,lv:s.lv||'',nx,avg:x.avg,top:s.top||0,prog:s.prog||0,mk:!!s.mk,key:x.key,a:s.a,r:x.r,q:x.q.map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:(q.w&&q.w[s.a[i]])||''}))};
+   b.set(D[j].ref,{...d,up:Date.now(),ex:d.ex.map(e=>e.id===x.id?redact(full,v):e)})});
+  const ex=(cd.ex||[]).map(e=>e.id===x.id?{...e,rel:v,relT:Date.now()}:e);b.set(cr,{...cd,ex});
+  await Promise.race([b.commit(),new Promise((_,n)=>setTimeout(()=>n({code:'slow'}),20000))]);if(CL[i0]===c)c.ex=ex;RM=`已改成「${RN[v]}」，學生的頁面同步更新了。`}
+ catch(e){RM=e.code==='slow'?'連線逾時，還不能確定有沒有改成功，請重新整理看看。':'沒有改成功，請再試一次。'}RB=false;if(ci===i0)teacher()}
+async function loadClass(i){ci=i;const c=CL[i],s=await firebase.firestore().collection('c').doc(c.id).collection('x').get();XS=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.d-a.d);xi=0;HP=null;RM='';RQ=false;teacher()}
 function tstart(){const au=firebase.auth();au.languageCode='zh-TW';au.onAuthStateChanged(async u=>{
   if(!u){lo.hidden=true;msg('老師版','只有老師的帳號可以看。','<p style="margin-top:20px"><button class="bt p" id="li">用 Google 登入</button></p><p class="y" id="le" style="color:var(--red);margin-top:10px"></p>');li.onclick=()=>au.signInWithPopup(new firebase.auth.GoogleAuthProvider().setCustomParameters({prompt:'select_account'})).catch(e=>{le.textContent=/unauthorized-domain/.test(e.code)?'這個網址還沒加入 Firebase 的「已授權網域」。':/closed|cancelled/.test(e.code)?'登入沒有完成，請再按一次。':'登入失敗：'+e.message});return}
   msg('讀取中','請稍等。');try{const s=await firebase.firestore().collection('c').get();CL=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.up-a.up);if(!CL.length)return msg('還沒有資料','在讀卡機的成績頁按「上傳成績給學生」後，再回來看。');await loadClass(0)}

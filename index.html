@@ -203,7 +203,7 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <div class="prog" id="prog" hidden><i></i></div>
 <p class="note">掃描結果會存進上方「目前」選的考試，換班前記得先切換。<br><b>連續掃描</b>：答案卡一張一張放到鏡頭下，看到綠色「已讀取」就換下一張。<b>拍一張</b>：補拍個別的卡。<b>選多張照片</b>：先用相機拍完整疊再一次上傳，事務機掃描的 JPG 也可以。<br>拍照時：光線充足、紙放平、四個角的黑色方塊都要入鏡。</p>
 <div class="log" id="log"></div>
-<div class="exp" style="margin-top:16px"><button class="btn pri" id="upGo2">掃完了，上傳成績給學生</button><p class="note" id="upMsg2" style="margin:0" aria-live="polite"></p></div>
+<div class="exp" style="margin-top:22px"><div class="relbox"></div><button class="btn pri" id="upGo2">掃完了，上傳成績給學生</button><p class="note" id="upMsg2" style="margin:0" aria-live="polite"></p></div>
 </div></section>
 
 <style>
@@ -243,6 +243,7 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 .rep .g i.n{text-align:left;font-weight:500;font-family:inherit;overflow:visible}.rep .g i.x{color:var(--red)}.rep .g i.b{color:var(--mute)}
 .rep tbody tr:nth-child(5n+6) td{border-bottom:1px solid var(--line)}
 .empty{padding:30px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.relbox{display:grid;gap:6px}.relseg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}.relseg button{min-height:46px;border:0;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;padding:4px}.relseg button+button{border-left:1.5px solid var(--ink)}.relseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .exp{display:grid;gap:8px}
 .exp .btn{text-align:left;display:grid;gap:0}
 .exp .btn small{font-weight:400;font-size:13px;color:var(--mute)}
@@ -251,7 +252,7 @@ table.res{width:100%;border-collapse:collapse;background:var(--card);border-radi
 </style>
 <section id="results"><div class="wrap">
 <h2 id="rTitle">成績</h2>
-<div class="exp" style="margin-bottom:12px"><button class="btn pri" id="upGo">上傳成績給學生<small id="upSub"></small></button><p class="note" id="upMsg" style="margin:0" aria-live="polite"></p><div class="row"><button class="btn sm" id="upOff" hidden>從學生頁面撤下這場</button><button class="btn sm" id="upWho" hidden></button></div></div>
+<div class="exp" style="margin-bottom:12px"><div class="relbox"></div><button class="btn pri" id="upGo">上傳成績給學生<small id="upSub"></small></button><p class="note" id="upMsg" style="margin:0" aria-live="polite"></p><div class="row"><button class="btn sm" id="upOff" hidden>從學生頁面撤下這場</button><button class="btn sm" id="upWho" hidden></button></div></div>
 <div id="dups"></div>
 <div class="tiles" id="tiles"></div>
 <p class="note" id="mkStat" hidden>補考的同學有成績，但不列入平均、分布和答對率。</p>
@@ -602,7 +603,7 @@ function renderExSel(){
   S.classes.forEach(c=>{const ex=S.exams.filter(e=>e.classId===c.id);if(ex.length)h+=`<optgroup label="${esc(c.name)}">${ex.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;});
   const orphan=S.exams.filter(e=>!S.classes.some(c=>c.id===e.classId));if(orphan.length)h+=`<optgroup label="未指定班級">${orphan.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;
   sel.innerHTML=h;sel.value=E().id;updateNav();}
-$('#curEx').addEventListener('change',e=>{$('#upMsg2').textContent='';$('#tagMsg').textContent='';S.cur=e.target.value;setMk(false);save();$('#log').innerHTML='';updateNav();route();});
+$('#curEx').addEventListener('change',e=>{setTimeout(renderCloud);$('#upMsg2').textContent='';$('#tagMsg').textContent='';S.cur=e.target.value;setMk(false);save();$('#log').innerHTML='';updateNav();route();});
 function updateNav(){const e=E(),f=e.key.slice(0,e.n).filter(Boolean).length;
   $('#nCls').textContent=S.classes.length+' 班';
   $('#nKey').textContent=f===e.n?e.n+' 題':f?`${f}/${e.n} 題`:'未設定';
@@ -1036,7 +1037,7 @@ function cloudInit(){if(fbDb)return true;if(typeof firebaseConfig==='undefined'|
   firebase.initializeApp(firebaseConfig);fbDb=firebase.firestore();fbAuth=firebase.auth();fbAuth.languageCode='zh-TW';fbAuth.onAuthStateChanged(u=>{fbUser=u;renderCloud();});return true;}
 const d2=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;};
 function renderCloud(){const e=E();$('#upSub').textContent=e.pub?`上次上傳 ${d2(e.pub)}。補掃或改過答案後，再按一次就會更新`:fbUser||!fbDb?'學生的 QR code 會同步更新':'第一次會請你登入 Google';
-  $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').textContent=fbUser?`登出 ${fbUser.email}`:'';}
+  $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').textContent=fbUser?`登出 ${fbUser.email}`:'';renderRel();relPull();}
 const upSay=(t,bad)=>['#upMsg','#upMsg2'].forEach(k=>{$(k).textContent=t;$(k).style.color=bad?'var(--red)':'var(--ok)';});
 // 一個班所有已上傳的考試：平均、每題答對率、前三名、進步獎。補考不列入
 function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort((a,b)=>a.created-b.created).map(e=>{const R=rowsOf(e),Q=reg(R);
@@ -1045,20 +1046,38 @@ function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort((a,
   L.forEach((o,i)=>{const up=[];o.R.forEach(r=>{if(r.mk)return;for(let j=i-1;j>=0;j--){const p=L[j].R.find(x=>x.s===r.s&&!x.mk);if(p){const d=Math.round(((r.g.score-o.avg)-(p.g.score-L[j].avg))*10)/10;if(d>=5)up.push([r.s,d]);return;}}});
     up.forEach(([s,d])=>{if(up.filter(x=>x[1]>d).length<3)o.prog[s]=d;});});
   return L;}
+const relOf=e=>e.rel===0||e.rel===1?e.rel:2;
+// 公布程度：0 全部鎖住、1 只看成績、2 成績和答案。鎖住的內容直接不寫進學生的資料，不只是畫面上藏起來
+function redact(e,v){if(v===2)return {...e,rel:2};if(v===0)return {id:e.id,n:e.n,d:e.d,rel:0};
+  const U=new Map(),bad=[];(e.q||[]).forEach((q,i)=>{const ok=e.a[i]==='.';if(!ok&&q&&q.k)bad.push(i);if(!q||!q.u)return;const k=q.b+'|'+q.u,u=U.get(k)||{b:q.b,u:q.u,o:0,n:0};u.n++;if(ok)u.o++;U.set(k,u);});
+  const {key,a,r,q,...o}=e;return {...o,rel:1,us:[...U.values()],pr:bad.sort((x,y)=>r[y]-r[x]||x-y).slice(0,3).map(i=>({b:q[i].b,u:q[i].u,k:q[i].k}))};}
 function stuDoc(c,seat,L){return {cls:c.name,seat,up:Date.now(),ex:L.map(o=>{const e=o.e,r=o.R.find(x=>x.s===seat);if(!r)return null;const m=marks(e,r.a),cap=isCap(e)?capOf(e):null,li=cap?LV.indexOf(r.g.level):0;
-    return {id:e.id,n:e.name,d:e.created,N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
-      q:(e.q||[]).slice(0,e.n).map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:q.w[m[i]]||''}))};}).filter(Boolean)};}
-function tDoc(o){const e=o.e;return {n:e.name,d:e.created,N:e.n,key:e.key.slice(0,e.n).join(''),avg:o.avg,r:o.rate,q:(e.q||[]).slice(0,e.n),s:o.R.map(r=>({s:r.s,a:marks(e,r.a).join(''),ok:r.g.ok,sc:r.g.score,lv:isCap(e)?r.g.level:'',mk:r.mk,top:o.top[r.s]||0,prog:o.prog[r.s]||0}))};}
+    return redact({id:e.id,n:e.name,d:e.created,N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
+      q:(e.q||[]).slice(0,e.n).map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:q.w[m[i]]||''}))},relOf(e));}).filter(Boolean)};}
+function tDoc(o){const e=o.e,cap=isCap(e)?capOf(e):null;return {n:e.name,d:e.created,N:e.n,key:e.key.slice(0,e.n).join(''),avg:o.avg,r:o.rate,q:(e.q||[]).slice(0,e.n),s:o.R.map(r=>({s:r.s,a:marks(e,r.a).join(''),ok:r.g.ok,sc:r.g.score,lv:isCap(e)?r.g.level:'',mk:r.mk,top:o.top[r.s]||0,prog:o.prog[r.s]||0,nx:(li=>cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null)(LV.indexOf(r.g.level))}))};}
 const slow=(p,ms=25000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'slow'}),ms))]);
+// 讀卡機和老師版都能改公布程度，以最後一次改的為準
+function mergeRel(l){(l||[]).forEach(x=>{const e=S.exams.find(z=>z.id===x.id);if(e&&(x.relT||0)>(e.relT||0)){e.rel=x.rel;e.relT=x.relT;}});}
+let relAt={};async function relPull(){const e=E(),k=e.classId;if(!fbUser||!e.pub||Date.now()-(relAt[k]||0)<20000)return;relAt[k]=Date.now();try{const s=await fbDb.collection('c').doc(k).get();if(s.exists){mergeRel(s.data().ex);save();renderRel();}}catch(x){}}
+const RN=['全部鎖住','只看成績','成績和答案'],RD=['學生只看到「成績準備中」。','分數、弱點單元和觀念名稱看得到；每題對錯和答案先不給。','每題對錯、正確答案、錯因和重點都看得到。'];
+function renderRel(){const v=relOf(E());document.querySelectorAll('.relbox').forEach(b=>{b.innerHTML=`<b style="font-size:15px">學生可以看到</b><div class="relseg" role="group" aria-label="學生可以看到">${RN.map((n,i)=>`<button data-rel="${i}" aria-pressed="${i===v}">${n}</button>`).join('')}</div><p class="note" style="margin:0">${RD[v]}</p>`;});}
+async function setRel(v){const e=E(),c=S.classes.find(x=>x.id===e.classId);if(upBusy||v===relOf(e))return;const o=[e.rel,e.relT];
+  if(!e.pub){e.rel=v;e.relT=Date.now();save();renderRel();return;}
+  upBusy=true;try{upSay('更新中…');await cloudLogin();e.rel=v;e.relT=Date.now();save();renderRel();await syncClass(c);upSay(`已改成「${RN[relOf(e)]}」，學生的頁面同步更新了。`);}
+  catch(x){[e.rel,e.relT]=o;save();upSay(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。或直接在老師版網頁改。':cloudErr(x),1);}
+  upBusy=false;renderRel();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rel]');if(!b)return;const v=+b.dataset.rel,e=E();
+  if(v===2&&e.pub&&relOf(e)<2){openDlg(`<h3>公布「${esc(e.name)}」的答案？</h3><p class="note">「${esc(C(e.classId).name)}」的學生會馬上看到正確答案。如果別班或補考的同學還沒考這份題本，請先等一下。</p><div class="row"><button class="btn pri" id="yes">公布答案</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();setRel(2);};}
+  else setRel(v);});
 async function syncClass(c,force){const ref=fbDb.collection('c').doc(c.id),snap=await slow(ref.get({source:'server'})),old=snap.exists?snap.data():{ex:[],tok:{}};
-  const L=pubInfo(c.id),ids=L.map(o=>o.e.id),lost=(old.ex||[]).filter(x=>!ids.includes(x.id));
+  mergeRel(old.ex);const L=pubInfo(c.id),ids=L.map(o=>o.e.id),lost=(old.ex||[]).filter(x=>!ids.includes(x.id));
   const miss=lost.filter(x=>x.id!==force);
   if(miss.length&&force!==true)throw {code:'lost',list:miss};
   c.tok={...(old.tok||{}),...(c.tok||{})};const tok=tokOf(c);save();
   const ops=[];seatsOf(c).forEach(s=>ops.push(b=>b.set(fbDb.collection('r').doc(tok[s]),stuDoc(c,s,L))));
   L.forEach(o=>ops.push(b=>b.set(ref.collection('x').doc(o.e.id),tDoc(o))));lost.forEach(x=>ops.push(b=>b.delete(ref.collection('x').doc(x.id))));
   const dead=[...(c.dead||[])];dead.forEach(t=>ops.push(b=>b.delete(fbDb.collection('r').doc(t))));
-  ops.push(b=>b.set(ref,{name:c.name,tok,ex:L.map(o=>({id:o.e.id,n:o.e.name,d:o.e.created})),up:Date.now()}));
+  ops.push(b=>b.set(ref,{name:c.name,tok,ex:L.map(o=>({id:o.e.id,n:o.e.name,d:o.e.created,rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
   for(let i=0;i<ops.length;i+=400){const b=fbDb.batch();ops.slice(i,i+400).forEach(f=>f(b));await slow(b.commit());}
   c.dead=(c.dead||[]).filter(t=>!dead.includes(t));save();return seatsOf(c).length;}
 function cloudErr(e){const c=String(e&&e.code||'');
@@ -1077,7 +1096,7 @@ async function upload(force){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.
   if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
   upBusy=true;$('#upGo').disabled=$('#upGo2').disabled=true;const was=e.pub;
   try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force);
-    upSay(`已更新 ${n} 位學生的頁面。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。'));}
+    upSay(`已更新 ${n} 位學生的頁面，目前公布「${RN[relOf(e)]}」。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。'));}
   catch(x){if(was)e.pub=was;else delete e.pub;
     if(x.code==='lost'){upSay('先停下來，還沒有上傳。',1);openDlg(`<h3>雲端有這支手機沒有的考試</h3><p class="note">雲端上「${esc(c.name)}」還有：${x.list.map(y=>esc(y.n)).join('、')}。繼續上傳的話，這些成績會從學生頁面消失。<br>如果你換過手機或匯入過舊備份，請先取消，改匯入最新的備份檔。</p><div class="row"><button class="btn red" id="yes">仍然上傳，移除那些考試</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();upload(true);};}
     else upSay(cloudErr(x),1);}
