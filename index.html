@@ -681,7 +681,7 @@ function renderClasses(){
     <label class="field">名單（${Object.keys(names(c)).length} 人）<textarea rows="4" data-k="roster" placeholder="1 王小明&#10;2 林小華">${esc(c.roster)}</textarea></label>
     <details><summary>歷次成績總表（${sm.ex.length} 場考試）</summary>${sm.ex.length&&sm.rows.length?`<div class="scroll"><table class="sum"><thead><tr><th class="n">座號</th><th>姓名</th>${sm.ex.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}<th class="n">平均</th></tr></thead><tbody>${sm.rows.map(r=>`<tr><td class="n">${r.s}</td><td>${esc(r.nm)}</td>${r.sc.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td class="n">${r.avg??'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>班平均</td>${sm.colAvg.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>`:'<p class="note">還沒有成績。</p>'}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-act="xls">下載這班 Excel</button></div></details>
-    <button class="btn sm pri" data-act="cards" style="justify-self:start">印這班的個人答案卡</button><button class="btn sm" data-act="qr" style="justify-self:start">學生 QR code（列印、作廢重發）</button></div>`;}).join('');
+    <button class="btn sm pri" data-act="cards" style="justify-self:start">印這班的個人答案卡</button><button class="btn sm" data-act="qr" style="justify-self:start">學生、家長 QR code（列印、作廢重發）</button></div>`;}).join('');
 }
 $('#clsList').addEventListener('input',e=>{const p=e.target.closest('[data-c]');if(!p||!e.target.dataset.k)return;const c=C(p.dataset.c);c[e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==='name')renderExSel();});
 $('#clsList').addEventListener('change',e=>{if(e.target.dataset.k==='roster')renderClasses();});
@@ -1031,11 +1031,12 @@ $('#tagGo').addEventListener('click',()=>importSheet($('#tagText').value));
 $('#tagFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importSheet(await f.text());});
 
 // ===== 雲端 =====
-const PAGE='https://chemistryintw.github.io/score/me.html';
+const PAGE='https://chemistryintw.github.io/score/me.html',PPAGE='https://chemistryintw.github.io/score/parent.html';
 const TK='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 const newTok=()=>{const o=[];while(o.length<22){const b=crypto.getRandomValues(new Uint8Array(32));for(const v of b)if(v<TK.length*4&&o.length<22)o.push(TK[v%TK.length]);}return o.join('');};
 const seatsOf=c=>{const s=new Set(Object.keys(names(c)).map(Number));S.exams.forEach(e=>{if(e.classId===c.id)Object.keys(e.stu).forEach(x=>s.add(+x));});return [...s].sort((a,b)=>a-b);};
-function tokOf(c){c.tok=c.tok||{};seatsOf(c).forEach(s=>{if(!c.tok[s])c.tok[s]=newTok();});return c.tok;}
+// tok：學生的代碼；ptok：家長的代碼
+function tokOf(c,f='tok'){const t=c[f]=c[f]||{};seatsOf(c).forEach(s=>{if(!t[s])t[s]=newTok();});return t;}
 let fbDb=null,fbAuth=null,fbUser=null;
 function cloudInit(){if(fbDb)return true;if(typeof firebaseConfig==='undefined'||!firebaseConfig.projectId||!window.firebase||!firebase.firestore||!firebase.auth)return false;
   firebase.initializeApp(firebaseConfig);fbDb=firebase.firestore();fbAuth=firebase.auth();fbAuth.languageCode='zh-TW';fbAuth.onAuthStateChanged(u=>{fbUser=u;renderCloud();});return true;}
@@ -1058,9 +1059,17 @@ const relOf=e=>e.rel===0||e.rel===1?e.rel:2;
 function redact(e,v){if(v===2)return {...e,rel:2};if(v===0)return {id:e.id,n:e.n,d:e.d,rel:0};
   const U=new Map(),bad=[];(e.q||[]).forEach((q,i)=>{const ok=e.a[i]==='.';if(!ok&&q&&q.k)bad.push(i);if(!q||!q.u)return;const k=q.b+'|'+q.u,u=U.get(k)||{b:q.b,u:q.u,o:0,n:0};u.n++;if(ok)u.o++;U.set(k,u);});
   const {key,a,r,q,...o}=e;return {...o,rel:1,us:[...U.values()],pr:bad.sort((x,y)=>r[y]-r[x]||x-y).slice(0,3).map(i=>({b:q[i].b,u:q[i].u,k:q[i].k}))};}
-function stuDoc(c,seat,L){return {cls:c.name,seat,up:Date.now(),ex:L.map(o=>{const e=o.e,r=o.R.find(x=>x.s===seat);if(!r)return null;const m=marks(e,r.a),cap=isCap(e)?capOf(e):null,li=cap?LV.indexOf(r.g.level):0;
-    return redact({id:e.id,n:e.name,d:exDate(e),N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
-      q:(e.q||[]).slice(0,e.n).map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:q.w[m[i]]||''}))},relOf(e));}).filter(Boolean)};}
+function stuFull(o,seat){const e=o.e,r=o.R.find(x=>x.s===seat);if(!r)return null;const m=marks(e,r.a),cap=isCap(e)?capOf(e):null,li=cap?LV.indexOf(r.g.level):0;
+    return {id:e.id,n:e.name,d:exDate(e),N:e.n,ok:r.g.ok,sc:r.g.score,lv:cap?r.g.level:'',nx:cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null,avg:o.avg,top:o.top[seat]||0,prog:o.prog[seat]||0,mk:r.mk,key:e.key.slice(0,e.n).join(''),a:m.join(''),r:o.rate,
+      q:(e.q||[]).slice(0,e.n).map((q,i)=>({b:q.b,u:q.u,k:q.k,t:q.t,v:q.v||'',w:q.w[m[i]]||''}))};}
+function stuDoc(c,seat,L){return {cls:c.name,seat,up:Date.now(),ex:L.map(o=>{const f=stuFull(o,seat);return f&&redact(f,relOf(o.e));}).filter(Boolean)};}
+// 家長那份：只有分數、各單元答對題數、錯誤原因的次數和幾個觀念名稱，沒有答案和每題對錯
+function pex(e,v){if(v===0)return {id:e.id,n:e.n,d:e.d,rel:0};const U=new Map(),tp={},w=[];(e.q||[]).forEach((q,i)=>{const ok=e.a[i]==='.';if(q&&q.u){const k=q.b+'|'+q.u,u=U.get(k)||{b:q.b,u:q.u,o:0,n:0};u.n++;if(ok)u.o++;U.set(k,u);}
+    if(ok)return;const g=/^【(.+?)】/.exec(q&&q.w||'');if(g)tp[g[1]]=(tp[g[1]]||0)+1;if(q&&q.k)w.push(i);});
+  return {id:e.id,n:e.n,d:e.d,N:e.N,ok:e.ok,sc:e.sc,lv:e.lv||'',avg:e.avg,top:e.top||0,prog:e.prog||0,mk:!!e.mk,us:[...U.values()],tp,wk:w.sort((x,y)=>e.r[y]-e.r[x]||x-y).slice(0,8).map(i=>({b:e.q[i].b,u:e.q[i].u,k:e.q[i].k}))};}
+// 第一次上傳時記下班上有哪些人，之後才進班的同學不會被算成缺考
+const absOf=e=>(e.roll||[]).filter(s=>!e.stu[s]);
+function parDoc(c,seat,L){return {kind:'p',cls:c.name,seat,up:Date.now(),ex:L.map(o=>{const f=stuFull(o,seat);return f?pex(f,relOf(o.e)):absOf(o.e).includes(seat)?{id:o.e.id,n:o.e.name,d:exDate(o.e),abs:1}:null;}).filter(Boolean)};}
 function tDoc(o){const e=o.e,cap=isCap(e)?capOf(e):null;return {n:e.name,d:exDate(e),N:e.n,key:e.key.slice(0,e.n).join(''),avg:o.avg,r:o.rate,q:(e.q||[]).slice(0,e.n),s:o.R.map(r=>({s:r.s,a:marks(e,r.a).join(''),ok:r.g.ok,sc:r.g.score,lv:isCap(e)?r.g.level:'',mk:r.mk,top:o.top[r.s]||0,prog:o.prog[r.s]||0,nx:(li=>cap&&li>0?{l:LV[cap.indexOf(cap[li-1])],k:cap[li-1]-r.g.ok}:null)(LV.indexOf(r.g.level))}))};}
 const slow=(p,ms=25000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'slow'}),ms))]);
 // 讀卡機和老師版都能改公布程度，以最後一次改的為準
@@ -1083,11 +1092,11 @@ async function syncClass(c,force,okq,cur){const ref=fbDb.collection('c').doc(c.i
   if(miss.length&&force!==true)throw {code:'lost',list:miss};
   if(!okq){const nq=[];for(const o of L){if((o.e.q||[]).length)continue;const d=(old.ex||[]).some(x=>x.id===o.e.id)?await slow(ref.collection('x').doc(o.e.id).get({source:'server'})):null,had=!!(d&&d.exists&&(d.data().q||[]).some(q=>q&&q.k));if(had||o.e.id===cur)nq.push({id:o.e.id,n:o.e.name,had});}
     if(nq.length)throw {code:'noq',list:nq};}
-  c.tok={...(old.tok||{}),...(c.tok||{})};const tok=tokOf(c);save();
-  const ops=[];seatsOf(c).forEach(s=>ops.push(b=>b.set(fbDb.collection('r').doc(tok[s]),stuDoc(c,s,L))));
+  c.tok={...(old.tok||{}),...(c.tok||{})};c.ptok={...(old.ptok||{}),...(c.ptok||{})};const tok=tokOf(c),ptok=tokOf(c,'ptok');L.forEach(o=>{if(!o.e.roll)o.e.roll=Object.keys(names(c)).map(Number);});save();
+  const ops=[];seatsOf(c).forEach(s=>ops.push(b=>b.set(fbDb.collection('r').doc(tok[s]),stuDoc(c,s,L)),b=>b.set(fbDb.collection('r').doc(ptok[s]),parDoc(c,s,L))));
   L.forEach(o=>ops.push(b=>b.set(ref.collection('x').doc(o.e.id),tDoc(o))));lost.forEach(x=>ops.push(b=>b.delete(ref.collection('x').doc(x.id))));
   const dead=[...(c.dead||[])];dead.forEach(t=>ops.push(b=>b.delete(fbDb.collection('r').doc(t))));
-  ops.push(b=>b.set(ref,{name:c.name,tok,nm:names(c),ex:L.map(o=>({id:o.e.id,n:o.e.name,d:exDate(o.e),rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
+  ops.push(b=>b.set(ref,{name:c.name,tok,ptok,nm:names(c),ex:L.map(o=>({id:o.e.id,n:o.e.name,d:exDate(o.e),rel:relOf(o.e),relT:o.e.relT||0})),up:Date.now()}));
   for(let i=0;i<ops.length;i+=400){const b=fbDb.batch();ops.slice(i,i+400).forEach(f=>f(b));await slow(b.commit());}
   c.dead=(c.dead||[]).filter(t=>!dead.includes(t));save();return seatsOf(c).length;}
 function cloudErr(e){const c=String(e&&e.code||'');
@@ -1110,7 +1119,7 @@ async function upload(force,okq){if(upBusy)return;const e=E(),c=S.classes.find(x
   if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
   upBusy=true;$('#upGo').disabled=$('#upGo2').disabled=true;const was=e.pub;
   try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force,okq,e.id);
-    upSay(`已更新 ${n} 位學生的頁面，目前公布「${RN[relOf(e)]}」。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。'));}
+    upSay(`已更新 ${n} 位學生和家長的頁面，目前公布「${RN[relOf(e)]}」。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。')+(absOf(e).length?`${absOf(e).join('、')} 號還沒有成績，家長頁會寫缺考，請確認是不是漏掃。`:''));}
   catch(x){if(was)e.pub=was;else delete e.pub;
     if(x.code==='lost'){upSay('先停下來，還沒有上傳。',1);openDlg(`<h3>雲端有這支手機沒有的考試</h3><p class="note">雲端上「${esc(c.name)}」還有：${x.list.map(y=>esc(y.n)).join('、')}。繼續上傳的話，這些成績會從學生頁面消失。<br>如果你換過手機或匯入過舊備份，請先取消，改匯入最新的備份檔。</p><div class="row"><button class="btn red" id="yes">仍然上傳，移除那些考試</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();upload(true);};}
     else if(x.code==='noq'){upSay('先停下來，還沒有上傳。',1);noqDlg(x.list,()=>upload(force,true));}
@@ -1122,28 +1131,30 @@ $('#upOff').addEventListener('click',()=>{const e=E(),c=C(e.classId);openDlg(`<h
   $('#yes').onclick=async()=>{closeDlg();const was=e.pub;try{upSay('處理中…');await cloudLogin();delete e.pub;await syncClass(c,e.id);upSay('已從學生頁面撤下。');}catch(x){e.pub=was;upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x),1);}save();renderCloud();};});
 
 // ===== 學生 QR code =====
-function qrPages(c,seats){const tok=tokOf(c),nm=names(c),out=[],W=95,H=55;save();
+function qrPages(c,seats,par){const tok=tokOf(c,par?'ptok':'tok'),nm=names(c),out=[],W=95,H=55;save();
   for(let p=0;p<seats.length;p+=10){const {c:cv,x}=page(210,297,220);
-    seats.slice(p,p+10).forEach((s,i)=>{const X=10+(i%2)*W,Y=11+Math.floor(i/2)*H,q=qrcode(0,'M');q.addData(PAGE+'#'+tok[s]);q.make();const n=q.getModuleCount(),k=37/n;
+    seats.slice(p,p+10).forEach((s,i)=>{const X=10+(i%2)*W,Y=11+Math.floor(i/2)*H,q=qrcode(0,'M');q.addData((par?PPAGE:PAGE)+'#'+tok[s]);q.make();const n=q.getModuleCount(),k=37/n;
       x.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(X+5+j*k,Y+9+r*k,k+0.02,k+0.02);
       const T=X+47;txt(x,nm[s]||'（未填姓名）',T,Y+13,5.4,{b:1});txt(x,`${c.name}　${s} 號`,T,Y+20,3.4,{c:'#333'});
-      txt(x,'掃描看成績和',T,Y+29,3.4);txt(x,'要複習的觀念',T,Y+34,3.4);txt(x,'這張只給你和家長看，',T,Y+41.5,2.9,{c:'#555'});txt(x,'請不要拍照傳給別人。',T,Y+45.5,2.9,{c:'#555'});
+      if(par){x.fillStyle='#000';x.fillRect(X+46.5,Y+24.2,18,6);txt(x,'家長專用',T+0.8,Y+27.3,3.7,{b:1,c:'#fff'});txt(x,'掃描看孩子的學習狀況',T,Y+36,3.4);txt(x,'這張只給家長看，',T,Y+42.5,2.9,{c:'#555'});txt(x,'請不要拍照傳給別人。',T,Y+46.5,2.9,{c:'#555'});}else{
+      txt(x,'掃描看成績和',T,Y+29,3.4);txt(x,'要複習的觀念',T,Y+34,3.4);txt(x,'這張只給你和家長看，',T,Y+41.5,2.9,{c:'#555'});txt(x,'請不要拍照傳給別人。',T,Y+45.5,2.9,{c:'#555'});}
       x.strokeStyle='#999';x.lineWidth=0.25;x.setLineDash([1.5,1.5]);x.strokeRect(X,Y,W,H);x.setLineDash([]);});
     out.push(cv);}
   return out;}
 function qrDlg(c){const all=seatsOf(c);
-  openDlg(`<h3>「${esc(c.name)}」的學生 QR code</h3><p class="note">每位學生一張，剪開發下去。同一張可以一直用，之後每次上傳成績都會自動更新。目前有 ${all.length} 人。</p>
-  <div style="display:grid;gap:12px"><label class="field">只印這些座號（空白就是全班）<input id="qrS" placeholder="例如：15, 16"></label>
+  openDlg(`<h3>「${esc(c.name)}」的 QR code</h3><p class="note">學生和家長的代碼不同，請分開印、分開發。同一張可以一直用，之後每次上傳成績都會自動更新。目前有 ${all.length} 人。</p>
+  <div style="display:grid;gap:12px"><label class="field">給誰的<select id="qrW"><option value="tok">學生</option><option value="ptok">家長</option></select></label><label class="field">只印這些座號（空白就是全班）<input id="qrS" placeholder="例如：15, 16"></label>
   <div class="row"><button class="btn pri" id="qrGo"${all.length?'':' disabled'}>產生 PDF</button><button class="btn" data-close>關閉</button></div><p class="note" id="qrM" style="margin:0">${all.length?'':'請先在名單貼上「座號 姓名」。'}</p>
   <label class="field">QR code 外流時，作廢重發（填座號）<input id="qrR" type="number" min="1" max="99" inputmode="numeric"></label><div class="row"><button class="btn red" id="qrX">作廢並換新的</button></div></div>`);
+  const F=()=>$('#qrW').value,wn=f=>f==='ptok'?'家長':'學生';$('#qrW').onchange=()=>{const b=$('#qrX');b.dataset.s='';b.textContent='作廢並換新的';};
   const say=t=>$('#qrM')&&($('#qrM').textContent=t);
   $('#qrGo').onclick=async()=>{const w=($('#qrS').value.match(/\d+/g)||[]).map(Number),bad=w.filter(s=>!all.includes(s));if(bad.length)return say(`名單上沒有 ${bad.join('、')} 號。`);
-    say('產生中…');await document.fonts?.ready;await pagesPdf(qrPages(c,w.length?all.filter(s=>w.includes(s)):all),false,c.name+'_學生QRcode.pdf',$('#qrM'));};
+    say('產生中…');await document.fonts?.ready;await pagesPdf(qrPages(c,w.length?all.filter(s=>w.includes(s)):all,F()==='ptok'),false,c.name+(F()==='ptok'?'_家長QRcode.pdf':'_學生QRcode.pdf'),$('#qrM'));};
   $('#qrX').onclick=async()=>{const s=+$('#qrR').value;if(!all.includes(s))return say('請填名單上有的座號。');const b=$('#qrX');
-    if(b.dataset.s!==String(s)){b.dataset.s=s;b.textContent=`確定作廢 ${s} 號？再按一次`;return;}
-    b.disabled=true;const old=tokOf(c)[s];
-    try{say('處理中…');await cloudLogin();(c.dead=c.dead||[]).push(old);c.tok[s]=newTok();save();await syncClass(c);say(`${s} 號的舊 QR code 已經失效，請重印 ${s} 號給他。`);$('#qrS')&&($('#qrS').value=s);}
-    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c.tok[s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
+    if(b.dataset.s!==String(s)){b.dataset.s=s;b.textContent=`確定作廢 ${s} 號的${wn(F())} QR code？再按一次`;return;}
+    b.disabled=true;const f=F(),old=tokOf(c,f)[s];
+    try{say('處理中…');await cloudLogin();(c.dead=c.dead||[]).push(old);c[f][s]=newTok();save();await syncClass(c);say(`${s} 號${wn(f)}的舊 QR code 已經失效，請重印新的。`);$('#qrS')&&($('#qrS').value=s);}
+    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c[f][s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
     if($('#qrX')){b.disabled=false;b.dataset.s='';b.textContent='作廢並換新的';}};}
 
 // ===== 雲端題庫：電腦上傳題本，手機直接選 =====

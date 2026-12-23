@@ -158,6 +158,6 @@ function start(){if(off){off();off=null}DOC=null;VIEW=null;MK=null;const k=decod
  if(k==='teacher')return location.replace('teacher.html');
  if(!/^[A-Za-z0-9]{20,40}$/.test(k))return msg('請掃描你的 QR code','每位學生都有一張專屬的 QR code，掃描後就會看到自己的成績。');
  msg('讀取中','請稍等。');
- off=firebase.firestore().collection('r').doc(k).onSnapshot(s=>{if(!s.exists){if(s.metadata.fromCache)return msg('目前無法連線','請確認網路，連上後會自動顯示。');return msg('這個 QR code 目前沒有資料','可能是老師還沒上傳成績，或這張已經換新了。請向老師確認。')}student(s.data())},()=>msg('目前無法讀取','請重新整理。如果還是不行，請告訴老師。'))}
+ off=firebase.firestore().collection('r').doc(k).onSnapshot(s=>{if(!s.exists){if(s.metadata.fromCache)return msg('目前無法連線','請確認網路，連上後會自動顯示。');return msg('這個 QR code 目前沒有資料','可能是老師還沒上傳成績，或這張已經換新了。請向老師確認。')}const v=s.data();if(v.kind==='p')return location.replace('parent.html#'+k);student(v)},()=>msg('目前無法讀取','請重新整理。如果還是不行，請告訴老師。'))}
 addEventListener('hashchange',()=>location.reload());addEventListener('load',start);
 </script></body></html>
