@@ -149,7 +149,7 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <div class="row" style="margin-top:12px"><label class="field" style="flex:1 1 200px">從其他考試複製標準答案<select id="kCopyFrom"></select></label><button class="btn" id="kCopy" style="align-self:end">複製</button></div>
 </div>
 <div class="panel" style="margin-top:14px"><b>考題資料（答案＋知識點）</b><p class="note" id="tagSt" style="margin:6px 0 10px"></p>
-<div class="row"><label class="btn pri"><input type="file" accept=".txt,text/plain" id="tagFile" hidden>選考題資料檔</label></div>
+<div class="row"><label class="btn pri"><input type="file" accept=".txt,text/plain" id="tagFile" hidden>選考題資料檔</label><button class="btn" id="tagBank">從雲端題庫選</button></div>
 <details style="margin-top:10px"><summary style="cursor:pointer;min-height:36px">或直接貼上文字</summary><textarea id="tagText" rows="5" style="width:100%;font-size:15px" aria-label="考題資料文字" placeholder="1|B|第4冊|力與壓力|浮力|重點說明|A:選 A 的錯因"></textarea><button class="btn sm" id="tagGo" style="margin-top:8px">匯入貼上的文字</button></details>
 <p class="note" id="tagMsg" style="margin:8px 0 0" aria-live="polite"></p></div>
 <div class="keygrid" id="keyGrid"></div>
@@ -190,6 +190,7 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 </style>
 <section id="scan"><div class="wrap">
 <h2>掃描</h2>
+<div class="exp" style="margin-bottom:14px"><button class="btn pri" id="stGo">開始一場考試<small>選班級和題本，答案和知識點自動設定好</small></button></div>
 <p class="note" id="scanHint"></p>
 <p class="note" id="lackHint" hidden></p>
 <label class="note" style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)"><input type="checkbox" id="mkOn" style="width:22px;height:22px">這批是補考的答案卡</label>
@@ -202,6 +203,7 @@ section{display:none;padding-bottom:60px}section.on{display:block}
 <div class="prog" id="prog" hidden><i></i></div>
 <p class="note">掃描結果會存進上方「目前」選的考試，換班前記得先切換。<br><b>連續掃描</b>：答案卡一張一張放到鏡頭下，看到綠色「已讀取」就換下一張。<b>拍一張</b>：補拍個別的卡。<b>選多張照片</b>：先用相機拍完整疊再一次上傳，事務機掃描的 JPG 也可以。<br>拍照時：光線充足、紙放平、四個角的黑色方塊都要入鏡。</p>
 <div class="log" id="log"></div>
+<div class="exp" style="margin-top:16px"><button class="btn pri" id="upGo2">掃完了，上傳成績給學生</button><p class="note" id="upMsg2" style="margin:0" aria-live="polite"></p></div>
 </div></section>
 
 <style>
@@ -600,7 +602,7 @@ function renderExSel(){
   S.classes.forEach(c=>{const ex=S.exams.filter(e=>e.classId===c.id);if(ex.length)h+=`<optgroup label="${esc(c.name)}">${ex.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;});
   const orphan=S.exams.filter(e=>!S.classes.some(c=>c.id===e.classId));if(orphan.length)h+=`<optgroup label="未指定班級">${orphan.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;
   sel.innerHTML=h;sel.value=E().id;updateNav();}
-$('#curEx').addEventListener('change',e=>{$('#tagMsg').textContent='';S.cur=e.target.value;setMk(false);save();$('#log').innerHTML='';updateNav();route();});
+$('#curEx').addEventListener('change',e=>{$('#upMsg2').textContent='';$('#tagMsg').textContent='';S.cur=e.target.value;setMk(false);save();$('#log').innerHTML='';updateNav();route();});
 function updateNav(){const e=E(),f=e.key.slice(0,e.n).filter(Boolean).length;
   $('#nCls').textContent=S.classes.length+' 班';
   $('#nKey').textContent=f===e.n?e.n+' 題':f?`${f}/${e.n} 題`:'未設定';
@@ -1035,7 +1037,7 @@ function cloudInit(){if(fbDb)return true;if(typeof firebaseConfig==='undefined'|
 const d2=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;};
 function renderCloud(){const e=E();$('#upSub').textContent=e.pub?`上次上傳 ${d2(e.pub)}。補掃或改過答案後，再按一次就會更新`:fbUser||!fbDb?'學生的 QR code 會同步更新':'第一次會請你登入 Google';
   $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').textContent=fbUser?`登出 ${fbUser.email}`:'';}
-const upSay=(t,bad)=>{$('#upMsg').textContent=t;$('#upMsg').style.color=bad?'var(--red)':'var(--ok)';};
+const upSay=(t,bad)=>['#upMsg','#upMsg2'].forEach(k=>{$(k).textContent=t;$(k).style.color=bad?'var(--red)':'var(--ok)';});
 // 一個班所有已上傳的考試：平均、每題答對率、前三名、進步獎。補考不列入
 function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort((a,b)=>a.created-b.created).map(e=>{const R=rowsOf(e),Q=reg(R);
     const o={e,R,avg:Math.round(Q.reduce((t,r)=>t+r.g.score,0)/Q.length*10)/10,rate:Array.from({length:e.n},(_,q)=>Math.round(Q.filter(r=>r.a[q]===e.key[q]).length/Q.length*100)),top:{},prog:{}};
@@ -1073,13 +1075,13 @@ async function upload(force){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.
   if(!Object.keys(e.stu).length)return upSay('這場考試還沒有掃描任何答案卡。',1);
   if(e.key.slice(0,e.n).some(k=>!k))return upSay('標準答案還沒設定完整，設定好再上傳。',1);
   if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
-  upBusy=true;$('#upGo').disabled=true;const was=e.pub;
-  try{upSay('上傳中…');await cloudLogin();e.pub=Date.now();const n=await syncClass(c,force);
+  upBusy=true;$('#upGo').disabled=$('#upGo2').disabled=true;const was=e.pub;
+  try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force);
     upSay(`已更新 ${n} 位學生的頁面。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。'));}
   catch(x){if(was)e.pub=was;else delete e.pub;
     if(x.code==='lost'){upSay('先停下來，還沒有上傳。',1);openDlg(`<h3>雲端有這支手機沒有的考試</h3><p class="note">雲端上「${esc(c.name)}」還有：${x.list.map(y=>esc(y.n)).join('、')}。繼續上傳的話，這些成績會從學生頁面消失。<br>如果你換過手機或匯入過舊備份，請先取消，改匯入最新的備份檔。</p><div class="row"><button class="btn red" id="yes">仍然上傳，移除那些考試</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();upload(true);};}
     else upSay(cloudErr(x),1);}
-  upBusy=false;$('#upGo').disabled=false;save();renderCloud();}
+  upBusy=false;$('#upGo').disabled=$('#upGo2').disabled=false;save();renderCloud();}
 $('#upGo').addEventListener('click',()=>upload());
 $('#upWho').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 $('#upOff').addEventListener('click',()=>{const e=E(),c=C(e.classId);openDlg(`<h3>從學生頁面撤下「${esc(e.name)}」？</h3><p class="note">學生會看不到這場考試。讀卡機裡的成績不受影響，之後可以再上傳。</p><div class="row"><button class="btn red" id="yes">撤下</button><button class="btn" data-close>取消</button></div>`);
@@ -1109,6 +1111,34 @@ function qrDlg(c){const all=seatsOf(c);
     try{say('處理中…');await cloudLogin();(c.dead=c.dead||[]).push(old);c.tok[s]=newTok();save();await syncClass(c);say(`${s} 號的舊 QR code 已經失效，請重印 ${s} 號給他。`);$('#qrS')&&($('#qrS').value=s);}
     catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c.tok[s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
     if($('#qrX')){b.disabled=false;b.dataset.s='';b.textContent='作廢並換新的';}};}
+
+// ===== 雲端題庫：電腦上傳題本，手機直接選 =====
+let BK=[];try{BK=JSON.parse(localStorage.getItem('omr-bank'))||[];}catch(e){}
+const bankCol=()=>fbDb.collection('c').doc('_bank').collection('x');
+async function bankLoad(){await cloudLogin();const s=await slow(bankCol().get({source:'server'}));BK=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.up-a.up);try{localStorage.setItem('omr-bank',JSON.stringify(BK));}catch(e){}}
+const bankOpts=()=>BK.length?BK.map((b,i)=>`<option value="${i}">${esc(b.name)}（${b.n} 題）</option>`).join(''):'<option value="">還沒有題本</option>';
+// 有上次存的清單就先顯示，已登入時在背後更新；沒有清單才要求登入
+async function bankFill(force){const say=t=>{const m=$('#bkM');if(m)m.textContent=t;},put=()=>{const s=$('#bkS');if(!s)return;const k=BK[+s.value]&&s.value!==''?s.dataset.k:'';s.innerHTML=bankOpts();const i=BK.findIndex(b=>b.id===k);if(i>=0)s.value=i;s.dataset.k=BK[+s.value]?BK[+s.value].id:'';$('#bkGo').disabled=!BK.length;};put();
+  if(!force&&BK.length&&!fbUser)return;
+  try{say('讀取題庫中…');await bankLoad();put();say(BK.length?'':'題庫是空的。請在電腦打開 chemistryintw.github.io/score/bank.html 上傳題本。');}
+  catch(x){say(BK.length?'目前連不上雲端，先用上次存的題庫，一樣可以掃描。':cloudErr(x).replace('沒有上傳成功：',''));}}
+function bankPick(title,extra,go,fn){openDlg(`<h3>${title}</h3><div style="display:grid;gap:12px">${extra}<label class="field">題本<select id="bkS"></select></label><p class="note" id="bkM" style="margin:0" aria-live="polite"></p><div class="row"><button class="btn pri" id="bkGo">${go}</button><button class="btn" id="bkR">更新題庫</button><button class="btn" data-close>取消</button></div></div>`);
+  $('#bkS').onchange=e=>{e.target.dataset.k=BK[+e.target.value].id;};$('#bkR').onclick=()=>bankFill(true);
+  $('#bkGo').onclick=()=>{const b=BK[+$('#bkS').value];if(!b)return;const r=parseSheet(b.text);if(r.err.length){$('#bkM').textContent='這份題本有錯，請在電腦的題庫修正：'+r.err[0];return;}fn(b);};bankFill();}
+function useSheet(b){const e=E();importSheet(b.text);e.sheet=b.id;e.sheetUp=b.up;save();}
+function beginExam(cid,b,again){let ex=S.exams.find(e=>e.classId===cid&&!Object.keys(e.stu).length&&!e.dups.length&&!e.key.some(Boolean));if(!ex){ex=blankExam(cid,b.name);S.exams.push(ex);}
+  ex.created=Date.now();ex.name=again?`${b.name}（${d2(Date.now()).split(' ')[0]}）`:b.name;S.cur=ex.id;useSheet(b);toScan();}
+function toScan(){setMk(false);save();closeDlg();$('#log').innerHTML='';location.hash='scan';renderExSel();renderCloud();}
+$('#stGo').addEventListener('click',()=>bankPick('開始一場考試',`<label class="field">班級<select id="stC">${S.classes.map(c=>`<option value="${c.id}"${c.id===E().classId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`,'開始掃描',b=>{const cid=$('#stC').value,old=S.exams.filter(e=>e.classId===cid&&e.sheet===b.id&&Object.keys(e.stu).length).pop();
+  if(!old)return beginExam(cid,b);
+  openDlg(`<h3>這班考過這份題本了</h3><p class="note">「${esc(old.name)}」已經有 ${Object.keys(old.stu).length} 人的成績。補考或補掃，請選「繼續那一場」。</p><div class="row"><button class="btn pri" id="goOld">繼續那一場</button><button class="btn" id="goNew">另開一場新的</button><button class="btn" data-close>取消</button></div>`);
+  $('#goOld').onclick=()=>{S.cur=old.id;toScan();};$('#goNew').onclick=()=>beginExam(cid,b,true);}));
+$('#tagBank').addEventListener('click',()=>bankPick('從雲端題庫選',`<p class="note" style="margin:0">會套用到目前的考試「${esc(exLabel(E()))}」，標準答案也會換成題本的。</p>`,'套用',b=>{closeDlg();useSheet(b);renderCloud();}));
+$('#upGo2').addEventListener('click',()=>upload());
+// 上傳前檢查題本有沒有更新：知識點、陷阱、影片自動換新；標準答案不同就停下來
+async function sheetFresh(e){if(!e.sheet)return;let d;try{d=await slow(bankCol().doc(e.sheet).get({source:'server'}),8000);}catch(x){return;}if(!d.exists||d.data().up<=(e.sheetUp||0))return;
+  const r=parseSheet(d.data().text);if(r.err.length)return;if(r.q.length!==e.n||r.q.some((q,i)=>q.a!==e.key[i]))throw {message:'這份題本的標準答案和這場考試不同。請到「考試」頁按「從雲端題庫選」重新套用，再上傳。'};
+  e.q=r.q.map(({a,...x})=>x);e.sheetUp=d.data().up;save();}
 
 renderCard();renderExSel();route();
 if(document.readyState==='complete'){cloudInit();renderCloud();}else addEventListener('load',()=>{cloudInit();renderCloud();});

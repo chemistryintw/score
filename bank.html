@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>雲端題庫</title><link rel="icon" type="image/png" href="teacher-icon.png">
+<style>
+:root{--ink:#23272b;--sub:#59626a;--print:#0f766a;--tint:#e3f1ee;--line:#b9d6d0;--red:#c2281f;--redt:#fdeeec;--bg:#fff;--amber:#8a5a00;--paper:#fff;--on:#fff;--gold:#fdf6dd}
+:root[data-theme=dark]{--ink:#e6e8ea;--sub:#a7afb6;--print:#74d1c3;--tint:#23403b;--line:#3c5551;--red:#f3877c;--redt:#43211e;--bg:#1b1d1f;--amber:#e6b85c;--paper:#26292c;--on:#0f2320;--gold:#3a3115}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light}[data-theme=dark] body{color-scheme:dark}
+main{max-width:480px;margin:auto;padding:0 20px 56px}
+select{font:inherit;padding:6px 10px;min-height:40px;border-radius:4px;border:0;background:var(--paper);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #5b93ef;outline-offset:2px}
+h1{font-size:27px;line-height:1.4;margin:6px 0 20px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}h2{font-size:19px;margin:44px 0 4px}p{margin:0}
+.who{padding-top:22px;color:var(--sub);font-size:15px}.note{color:var(--sub);font-size:14px;margin-bottom:12px}
+.score{border:2px solid var(--print);display:grid;grid-template-columns:auto 1fr}
+.score .n{background:var(--tint);padding:12px 14px;font-size:46px;font-weight:700;line-height:1.1;display:flex;align-items:baseline;font-variant-numeric:tabular-nums}.n small{font-size:16px;font-weight:400;margin-left:4px}
+.score .r{white-space:nowrap;padding:12px 12px;font-size:15px;align-self:center}.r b{font-size:20px}
+.goal{margin-top:10px;font-size:15px}
+.pri{list-style:none;margin:0;padding:0}.pri li{padding:14px 0;border-top:1px solid var(--line)}.pri li:last-child{border-bottom:1px solid var(--line)}
+.pri b{font-size:18px}.pri .m{color:var(--sub);font-size:14px}.pri .y{color:var(--red);margin-top:4px}.pri .t{margin-top:2px}
+.u{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.u .m{color:var(--sub);font-size:13px}.u .st{font-size:14px;text-align:right;min-width:84px;font-weight:700}.pips{display:flex;gap:5px;margin-top:3px}
+.pip{width:22px;height:12px;border-radius:7px;border:1.5px solid var(--ink)}.pip.o{background:var(--ink)}.pip.x{border-color:var(--red);background:linear-gradient(to top right,transparent 43%,var(--red) 44%,var(--red) 56%,transparent 57%)}
+.g{color:var(--print)}.a{color:var(--amber)}.b{color:var(--red)}.w{color:var(--sub);font-weight:400!important}
+.card{border:2px solid var(--print);padding:8px 6px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(15,auto);grid-auto-flow:column}
+.row{display:flex;align-items:center;gap:4px;border:0;background:none;padding:0 4px;min-height:40px;width:100%;justify-content:center;border-radius:4px}
+.row[aria-pressed=true]{background:var(--tint)}.row .no{width:24px;font-size:14px;color:var(--print);text-align:right;margin-right:3px;font-variant-numeric:tabular-nums}
+.bb{font-style:normal;width:25px;height:17px;border:1.2px solid var(--print);border-radius:9px;font-size:10px;line-height:14.5px;text-align:center;color:var(--print)}
+.bb.f{background:var(--ink);border-color:var(--ink);color:var(--ink)}.bb.k{border:2.5px solid var(--red);color:var(--red);font-weight:700;line-height:12px}
+.lg{display:flex;gap:18px;font-size:14px;color:var(--sub);margin:0 0 10px;align-items:center}.lg span{display:flex;gap:6px;align-items:center}
+.d{position:sticky;bottom:0;background:var(--paper);border:2px solid var(--print);border-top:0;padding:12px 16px;min-height:120px}.d .y{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 4px;border-top:1px solid var(--line);text-align:left}td:nth-child(n+2),th:nth-child(n+2){text-align:right;white-space:nowrap}th{font-size:14px;color:var(--sub);font-weight:400;border:0}
+.top{display:flex;gap:14px;align-items:center;background:var(--gold);border:2px solid #e9b824;padding:10px 14px;margin:10px 0 14px}.top b{font-size:18px}.top svg{flex:none}
+.v{color:var(--print);font-weight:700}main.t{max-width:900px}.tl{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--print);margin-bottom:8px}.tl div{flex:1 1 100px;padding:10px 14px;font-size:14px;color:var(--sub)}.tl b{display:block;font-size:26px;color:var(--ink);line-height:1.3}
+.rt{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px 1fr;gap:0 14px}.rt .p{font-size:26px;font-weight:700;color:var(--red);line-height:1.3}.rt b{font-size:18px}.rt .m,.ur .m{color:var(--sub);font-size:14px}
+.ur{display:grid;grid-template-columns:minmax(0,190px) 1fr 48px;gap:12px;align-items:center;padding:7px 0;font-size:15px}.ur .bar{height:12px;background:var(--tint);border-radius:0 4px 4px 0}.ur .bar i{display:block;height:100%;background:var(--print);border-radius:0 4px 4px 0}.ur span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sc{overflow-x:auto}.t td:first-child,.t th:first-child{white-space:nowrap}.sb{white-space:nowrap;border:0;background:none;padding:0;min-height:40px;color:var(--print);font-weight:700;text-decoration:underline;text-underline-offset:3px}.t td{vertical-align:middle;padding:4px}.t td:last-child,.t th:last-child{text-align:left;white-space:normal;padding-left:18px}
+@media(max-width:560px){.ur{grid-template-columns:minmax(0,130px) 1fr 44px}.tl div{flex-basis:33%}}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:16px 0 4px}.bar2 label{font-size:14px;color:var(--sub);display:grid;gap:2px;flex:1 1 150px}.bar2 select{border:1.5px solid var(--print);width:100%}
+.bt{min-height:44px;padding:8px 18px;border:2px solid var(--print);background:var(--paper);border-radius:4px;font-weight:700}.bt.p{background:var(--print);color:var(--on)}
+.old{background:var(--tint);padding:10px 14px;margin-top:16px;display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:15px}
+.hb{border:0;background:none;padding:6px 0;text-align:left;color:var(--print);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.up{background:var(--tint);border-color:var(--print)}.msg{padding:48px 0}.pips{flex-wrap:wrap}.mk{border:1.5px solid var(--sub);color:var(--sub);font-size:13px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.tr{width:100%;height:auto;display:block;margin:6px 0 10px}.tr text{font-size:14px;fill:var(--ink)}.lg i.l{width:22px;height:0;border-top:3px solid var(--print);display:block}.lg i.l.v{border-top:2px dashed var(--sub)}
+.nb{display:inline-block;max-width:100%}p{text-wrap:pretty}.tp{max-width:480px;margin:auto;padding:14px 20px 0;display:flex;justify-content:flex-end;gap:10px}.tp:has(+main.t){max-width:900px}
+.sg{display:inline-flex;border:1.5px solid var(--print);border-radius:4px;overflow:hidden}.sg button{border:0;background:none;min-height:40px;padding:4px 14px;font-size:15px}.sg button+button{border-left:1.5px solid var(--print)}.sg button[aria-pressed=true]{background:var(--print);color:var(--on);font-weight:700}
+.tp .bt{min-height:40px;padding:4px 14px;font-size:15px;border-width:1.5px;font-weight:400}h1.hh{margin-bottom:6px}.hl{list-style:none;margin:0 0 22px;padding:0;font-size:22px;font-weight:700;line-height:1.5}.hl li{padding:8px 0;border-top:1px solid var(--line)}.hl li:last-child{border-bottom:1px solid var(--line)}.hl small{display:block;font-size:14px;font-weight:400;color:var(--sub);white-space:nowrap}
+.sh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:44px 0 6px}.sh h2{margin:0}
+.tabs{display:flex;position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--print);margin:14px 0 22px}.tabs button{flex:1;border:0;background:none;min-height:46px;padding:0 2px;color:var(--sub)}.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -5px var(--print)}
+.fr{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}.t .sh{margin-top:6px}.lk{border:0;background:none;padding:8px 0;color:var(--print);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.cr{display:grid;grid-template-columns:56px 1fr;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}.cr .sb{display:inline-flex;align-items:flex-start;font-size:17px}.cr ul{margin:2px 0 0;padding-left:18px;font-size:15px}
+.ur .m{display:inline-block;white-space:nowrap}.rt .p.ok{color:var(--sub)}.ty{display:inline-block;border:1.5px solid var(--red);color:var(--red);font-size:13px;padding:0 7px;border-radius:3px;white-space:nowrap}.ur .bar i.rd{background:var(--red)}
+.hw{overflow-x:auto;margin:0 -8px;padding:0 8px}.t table.ht{width:auto;min-width:100%;border-collapse:separate;border-spacing:2px}.t .ht th{border:0;padding:0 2px;font-size:13px;text-align:center;font-weight:700;color:var(--ink);vertical-align:bottom}.t .ht th:first-child{position:sticky;left:-8px;background:var(--bg);z-index:1;min-width:26px;vertical-align:middle}.ht th span{writing-mode:vertical-rl;font-weight:400;font-size:12.5px;line-height:1.1;padding-bottom:4px;color:var(--sub);letter-spacing:.02em}.t .ht td{padding:0;border:0}
+.hc{position:relative;width:100%;min-width:24px;height:34px;border:0;padding:0;background:var(--tint);border-radius:3px;font-size:11px;font-variant-numeric:tabular-nums;overflow:hidden}.hc i{position:absolute;inset:0;background:var(--red)}.hc span{position:relative}.hc.hi{color:var(--on);font-weight:700}.hc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;z-index:1}.d[hidden]{display:none}#hd{z-index:2;border-top:2px solid var(--print);margin-top:10px;min-height:0;max-height:46vh;overflow:auto}#hd p{margin-top:4px}.d .m{color:var(--sub);font-size:14px}
+.t .rx td:last-child,.t .rx th:last-child{text-align:right;white-space:nowrap}.t .rx td{padding:9px 4px}textarea{font:inherit;font-size:13px;background:var(--paper);color:var(--ink);border:1.5px solid var(--print)}
+
+.tp,main{max-width:1000px}.drop{border:2.5px dashed var(--print);background:var(--tint);padding:34px 20px;text-align:center;border-radius:4px;margin:8px 0 14px}.drop.on{background:var(--print);color:var(--on)}.drop b{font-size:20px;display:block}.drop label{display:inline-block;margin-top:12px;cursor:pointer}
+.ed{border:2px solid var(--print);padding:16px;margin:14px 0}.ed textarea{width:100%;min-height:220px;font:14px/1.6 ui-monospace,Consolas,"Noto Sans TC",monospace;padding:10px;border-radius:4px;white-space:pre;overflow:auto}.ok{color:var(--print);font-weight:700}.er{color:var(--red);font-weight:700}
+.pv{max-height:420px;overflow:auto;border:1px solid var(--line);margin-top:10px}.pv table{font-size:14px}.pv th{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line)}.pv td,.pv th,.li td,.li th{text-align:left!important;white-space:normal!important;padding:8px 10px}.li td:nth-child(n+2){white-space:nowrap!important}.fr{align-items:center}.li .bt{min-height:38px;padding:4px 12px;font-size:15px;border-width:1.5px;font-weight:400;margin:2px 6px 2px 0}.rdb{border-color:var(--red);color:var(--red)}
+</style><script>(()=>{let v=null;try{v=localStorage.getItem('me-theme')}catch(e){}document.documentElement.dataset.theme=v||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" defer></script>
+</head><body>
+<div class="tp" id="tp"><button class="bt" id="lo" hidden>登出</button><div class="sg" role="group" aria-label="顯示模式"><button data-th="light">亮色</button><button data-th="dark">暗色</button></div></div>
+<main id="m"><div class="msg"><h1>讀取中</h1><p>請稍等。</p></div></main>
+<script>
+const m=document.getElementById('m'),$=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const root=document.documentElement;function setTheme(v,k){root.dataset.theme=v;if(k)try{localStorage.setItem('me-theme',v)}catch(e){}document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===v))}
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th,true));setTheme(root.dataset.theme);
+function parseSheet(t){const out={q:[],cap:null,name:''},err=[];
+  t.replace(/^\uFEFF/,'').split(/\r?\n/).forEach((raw,ln)=>{const l=raw.trim();if(!l)return;
+    if(/^[#＃]/.test(l)){const m=l.match(/^[#＃]\s*(題本|等級)\s*[:：]?\s*(.*)$/);if(m&&m[1]==='題本')out.name=m[2];
+      if(m&&m[1]==='等級'){const v=(m[2].match(/\d+/g)||[]).map(Number);if(v.length===6)out.cap=v;else err.push('「# 等級」要剛好 6 個數字');}return;}
+    const p=l.split(/[|｜\t]/).map(s=>s.trim()),n=+p[0],a=(p[1]||'').toUpperCase();
+    if(!Number.isInteger(n)||n<1||n>60||!/^[ABCD]$/.test(a)){err.push(`第 ${ln+1} 行看不懂：「${l.slice(0,14)}…」`);return;}
+    if(out.q[n-1]){err.push(`第 ${n} 題重複出現`);return;}
+    const q={a,b:p[2]||'',u:p[3]||'',k:p[4]||'',t:p[5]||'',w:{},v:''};
+    p.slice(6).forEach(s=>{const m=s.match(/^([ABCDV])\s*[:：]\s*(.+)$/i);if(!m)return;const k=m[1].toUpperCase();if(k==='V'){if(/^https:\/\//.test(m[2]))q.v=m[2];else err.push(`第 ${n} 題的影片網址要用 https:// 開頭`);}else q.w[k]=m[2];});
+    out.q[n-1]=q;});
+  if(!out.q.length&&!err.length)err.push('沒有看到任何題目');
+  for(let i=0;i<out.q.length;i++)if(!out.q[i])err.push(`少了第 ${i+1} 題`);
+  return {...out,err};}
+
+const col=()=>firebase.firestore().collection('c').doc('_bank').collection('x');
+const idOf=n=>n.trim().replace(/[\/.#$\[\]*~`]/g,'_').slice(0,120);
+const fd=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const LV=['A++','A+','A','B++','B+','B'];
+const capErr=(c,n)=>c&&(c.some((v,i)=>i&&v>c[i-1])||c[0]>n)?['「# 等級」要由高到低，而且不能超過總題數']:[];
+const check=t=>{const r=parseSheet(t);r.err=[...r.err,...capErr(r.cap,r.q.length)];return r};
+const errT=c=>/permission-denied/.test(c.code)?'這個帳號沒有權限，請換成規則裡設定的老師帳號。':/unavailable|network/.test(c.code||'')?'連線有問題，還沒有存成功，請再試一次。':'沒有存成功：'+(c.message||c.code);
+let L=[],ED=[],seq=0;
+function render(){m.innerHTML=`<h1>雲端題庫</h1><p class="note">在這裡放好題本，手機讀卡機按「開始一場考試」就能直接選。</p>
+ <div class="drop" id="dz"><b>把考題資料檔拖到這裡</b>可以一次放很多個 .txt<br><label class="bt">選擇檔案<input type="file" id="fi" accept=".txt,text/plain" multiple hidden></label></div>
+ <p><button class="lk" id="nw">或直接貼上文字</button></p><div id="ed"></div>
+ <h2>已經在題庫裡（${L.length}）</h2>${L.length?`<div class="sc"><table class="li"><tr><th>題本</th><th>題數</th><th>更新時間</th><th></th></tr>${L.map((b,i)=>`<tr><td><b>${E(b.name)}</b></td><td>${b.n} 題</td><td>${fd(b.up)}</td><td><button class="bt" data-e="${i}">查看、修改</button><button class="bt" data-d="${i}">下載</button><button class="bt rdb" data-x="${i}">刪除</button></td></tr>`).join('')}</table></div>`:'<p>還沒有題本。</p>'}<p class="note" id="lm" role="status" style="margin-top:10px"></p>`;
+ const dz=$('#dz'),take=async fs=>{for(const f of fs)ED.push({k:++seq,name:f.name.replace(/\.txt$/i,''),text:await f.text()});edits()};
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');take([...e.dataTransfer.files])};
+ $('#fi').onchange=e=>{const f=[...e.target.files];e.target.value='';take(f)};$('#nw').onclick=()=>{ED.push({k:++seq,name:'',text:''});edits();$('#ed textarea').focus()};
+ m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const s=L[+b.dataset.e];if(!ED.some(e=>e.from===s.id))ED.unshift({k:++seq,name:s.name,text:s.text,from:s.id});edits();$('#ed').scrollIntoView({behavior:'smooth'})});
+ m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const s=L[+b.dataset.d],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s.text],{type:'text/plain'}));a.download=s.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
+ m.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const s=L[+b.dataset.x];if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='確定刪除？再按一次';return}try{await col().doc(s.id).delete();L=L.filter(x=>x!==s);render();$('#lm').textContent=`已刪除「${s.name}」。已經考過的成績不受影響。`}catch(e){$('#lm').textContent=errT(e)}});edits()}
+function edits(){const w=$('#ed');w.innerHTML=ED.map(e=>`<div class="ed" data-k="${e.k}"><label class="note">題本名稱<br><input class="nm" style="font:inherit;width:100%;padding:8px 10px;border:1.5px solid var(--print);border-radius:4px;background:var(--paper);color:var(--ink)" value="${E(e.name)}"></label><p class="st" role="status"></p><div class="pv"></div><details style="margin:10px 0"${e.text?'':' open'}><summary style="cursor:pointer;min-height:32px">原始文字</summary><textarea spellcheck="false" aria-label="考題資料文字">${E(e.text)}</textarea></details><div class="fr"><button class="bt p sv">存到題庫</button><button class="bt cl">關閉</button></div></div>`).join('')+(ED.length>1?'<p><button class="bt p" id="sa">全部存到題庫</button></p>':'');
+ ED.forEach(e=>{const b=w.querySelector(`[data-k="${e.k}"]`),nm=b.querySelector('.nm');if(!e.named){const r=parseSheet(e.text);if(r.name&&!e.from){e.name=r.name;nm.value=r.name}e.named=true}
+  const show=()=>{const r=check(e.text),s=b.querySelector('.st'),dup=L.find(x=>x.id===idOf(e.name)&&x.id!==e.from);b.querySelector('.sv').disabled=!!r.err.length||!e.name.trim();
+   s.className='st '+(r.err.length?'er':'ok');const tr=r.q.filter(q=>q&&Object.values(q.w).some(v=>/^【/.test(v))).length,nk=r.q.filter(q=>q&&!q.k).length;
+   s.textContent=!e.text.trim()?'請貼上考題資料。':r.err.length?'還不能存：'+r.err.slice(0,5).join('；'):`${r.q.length} 題，格式正確。${r.cap?'自訂等級 '+r.cap.map((v,i)=>LV[i]+' '+v).join('、')+'。':'等級用 115 年會考換算。'}${nk?`有 ${nk} 題沒有觀念。`:''}${tr?'':'沒有陷阱分類。'}${dup?'題庫已有同名題本，存檔會蓋掉它。':''}`;
+   b.querySelector('.pv').innerHTML=r.q.length?`<table><tr><th>題號</th><th>答案</th><th>冊</th><th>單元</th><th>觀念</th></tr>${[...r.q].map((q,i)=>q?`<tr><td>${i+1}</td><td><b>${q.a}</b></td><td>${E(q.b)}</td><td>${E(q.u)}</td><td>${E(q.k)}</td></tr>`:'').join('')}</table>`:''};show();
+  nm.oninput=()=>{e.name=nm.value;show()};b.querySelector('textarea').oninput=x=>{e.text=x.target.value;const r=parseSheet(e.text);if(r.name&&!e.name){e.name=r.name;nm.value=r.name}show()};
+  b.querySelector('.cl').onclick=()=>{ED=ED.filter(z=>z!==e);edits()};b.querySelector('.sv').onclick=async x=>{x.target.disabled=true;const er=await save(e);if(er){b.querySelector('.st').className='st er';b.querySelector('.st').textContent=er;x.target.disabled=false}else done([e])}});
+ const sa=$('#sa');if(sa)sa.onclick=async()=>{sa.disabled=true;const ok=[];let bad='';for(const e of [...ED]){if(check(e.text).err.length||!e.name.trim())continue;const er=await save(e);if(er)bad=er;else ok.push(e)}done(ok,bad)}}
+async function save(e){const id=idOf(e.name),r=check(e.text),d={name:e.name.trim(),text:e.text,n:r.q.length,up:Date.now()};try{await Promise.race([col().doc(id).set(d),new Promise((_,n)=>setTimeout(()=>n({code:'unavailable'}),20000))]);if(e.from&&e.from!==id)await col().doc(e.from).delete();L=[{id,...d},...L.filter(x=>x.id!==id&&x.id!==e.from)];return''}catch(x){return errT(x)}}
+function done(ok,bad){ED=ED.filter(e=>!ok.includes(e));render();$('#lm').textContent=(ok.length?`已存好 ${ok.length} 份：${ok.map(e=>e.name).join('、')}。手機按「開始一場考試」就看得到。`:'')+(bad||'')}
+function msg(h,p,x=''){m.innerHTML=`<div class="msg"><h1>${h}</h1><p>${p}</p>${x}</div>`}
+addEventListener('load',()=>{if(typeof firebaseConfig==='undefined'||!firebaseConfig.projectId||!window.firebase||!firebase.firestore)return msg('目前無法連線','請確認網路後重新整理。');firebase.initializeApp(firebaseConfig);const au=firebase.auth();au.languageCode='zh-TW';$('#lo').onclick=()=>au.signOut();
+ au.onAuthStateChanged(async u=>{$('#lo').hidden=!u;if(!u){msg('雲端題庫','只有老師的帳號可以用。','<p style="margin-top:20px"><button class="bt p" id="li">用 Google 登入</button></p><p class="er" id="le" style="margin-top:10px"></p>');$('#li').onclick=()=>au.signInWithPopup(new firebase.auth.GoogleAuthProvider().setCustomParameters({prompt:'select_account'})).catch(e=>{$('#le').textContent=/closed|cancelled/.test(e.code)?'登入沒有完成，請再按一次。':'登入失敗：'+e.message});return}
+  msg('讀取中','請稍等。');try{const s=await col().get();L=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.up-a.up);render()}catch(e){msg('沒有讀取權限',`${E(u.email)} 不是規則裡設定的老師帳號，或連線有問題。請按右上角的登出，換一個帳號。`)}})});
+</script></body></html>
