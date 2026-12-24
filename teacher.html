@@ -57,14 +57,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 4px;
 .pvb{border:2px solid var(--print);background:var(--tint);padding:10px 14px;margin:14px 0 4px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.pvb .fr{margin:0}
 .seat{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:12px 0}.seat button{min-height:52px;border:1.5px solid var(--print);border-radius:4px;background:var(--paper);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.seat button[aria-pressed=true]{background:var(--print);color:var(--on)}
 .one{border:2px solid var(--print);padding:14px 16px;margin-top:12px}.one b{font-size:21px}.one .fr{margin:10px 0 0}.one a.bt{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.one a.bt.p{color:var(--on)}
-.gp .gs{cursor:default}.gp .gs b{text-align:right;font-size:18px}.gp .gs .bar i.ne{background:var(--sub)}</style>
+.gp .gs{cursor:default}.gp .gs b{text-align:right;font-size:18px}.gp .gs .bar i.ne{background:var(--sub)}.tp{flex-wrap:wrap;align-items:center;gap:8px}.hm{margin:0 auto 0 -8px;display:inline-flex;align-items:center;min-height:44px;padding:0 10px 0 8px;font-size:17px;color:var(--ink);text-decoration:none}.hm::before{content:"";width:10px;height:10px;border:solid var(--print);border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin:0 8px 0 4px}.tp .bt{padding:4px 10px}.tp .sg button{padding-left:9px;padding-right:9px}
+/* 給外人看的模式：先不給回首頁，免得點過去看到姓名 */
+.tp:has(#pv[hidden]):has(#lo:not([hidden])) .hm{display:none}
+</style>
 <script>(()=>{let v=null;try{v=localStorage.getItem('me-theme')}catch(e){}document.documentElement.dataset.theme=v||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" defer></script>
 </head><body>
-<div class="tp" id="tp"><button class="bt" id="pv" hidden aria-pressed="false">隱藏學生</button><button class="bt" id="lo" hidden>登出</button><div class="sg" role="group" aria-label="顯示模式"><button data-th="light">亮色</button><button data-th="dark">暗色</button></div></div>
+<div class="tp" id="tp"><a class="hm" href="./">首頁</a><button class="bt" id="pv" hidden aria-pressed="false">隱藏學生</button><button class="bt" id="lo" hidden>登出</button><div class="sg" role="group" aria-label="顯示模式"><button data-th="light">亮色</button><button data-th="dark">暗色</button></div></div>
 <main id="m"><div class="msg"><h1>讀取中</h1><p>請稍等。</p></div></main>
 <script>
 const m=document.getElementById('m'),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
