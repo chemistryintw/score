@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-zw0Eh0Q6yTytEQxU7H2oCsFA8/YEh7rscu2067yphpY=' 'sha256-ODxPED2+jWIpEaD3X3I/mHfEF5RMCE+hdpE9b5Zy05c=' 'sha256-jaFOqGTpQ12ZI/v5Gitr2dCiEzCUDvptMhVeq/qpwl0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-7gHaqpiDMVO6DlAJtox0VbdYqy26ReSJOdblpq9md7w=' 'sha256-whCh6jrSbOUOmcjD+zeq+bQDYXgUhT18b8iwr3sqw04=' 'sha256-hXzdwNJSN/NPb7qD3v6ejqrCr/I8OgfORnL6F0J8CXs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>手機讀卡機</title>
 <meta name="claude:search" content="用手機拍照批改畫卡答案卡的讀卡工具，像學校的讀卡機。可下載 A5 的 60 題 A–D 單選答案卡，分班級管理名單與多場考試，連續掃描或上傳照片自動辨識座號與作答並算分。成績頁有分數分布柱狀圖、每題答對率與鑑別度，可匯出分頁的 Excel。">
@@ -370,7 +370,9 @@ var OMRCard = (function () {
     });
     lab(10, 39.4, '座號', 2.5);
     if (pre) for (var c2 = 0; c2 < 2; c2++) { var pp = seatPos(c2, +sd[c2]); o.push('<circle cx="' + pp[0] + '" cy="' + pp[1] + '" r="' + (L.seatR * 0.92) + '" fill="#000"/>'); }
-    o.push('<text x="10" y="50.3" font-size="2.3" fill="#333">請用 2B 鉛筆或深色筆把圓圈塗滿，每題只畫一個；鉛筆修改請擦乾淨。四角黑色方塊請勿遮住或折到。</text>');
+    o.push('<text x="10" y="48.2" font-size="2.7" font-weight="700" fill="#111">請用深色筆或 2B 鉛筆，把圓圈塗滿塗黑，每題只畫一個。</text>');
+    o.push('<text x="10" y="51.3" font-size="2.3" fill="#333">畫錯時：用筆的，拿立可帶蓋掉；用鉛筆的，擦乾淨。再塗新的圓圈就好。四角黑色方塊不要遮住或折到。</text>');
+    o.push('<text x="113.5" y="48.2" font-size="2.5" fill="#111">對</text><circle cx="118.6" cy="47.3" r="1.5" fill="#000"/><text x="122.5" y="48.2" font-size="2.5" fill="#111">不行</text><circle cx="130" cy="47.3" r="1.4" fill="none" stroke="#000" stroke-width="0.5"/><circle cx="134.4" cy="47.3" r="1.4" fill="none" stroke="#000" stroke-width="0.25"/><path d="M133.3 47.3l1 1.1 2.2-2.6" fill="none" stroke="#000" stroke-width="0.45"/>');
     o.push('<line x1="10" y1="52.5" x2="138" y2="52.5" stroke="#bbb" stroke-width="0.25"/>');
     for (var q = 0; q < L.N; q++) {
       var col = Math.floor(q / 20), row = q % 20, x0 = L.qCols[col], y = L.qY0 + row * L.qPitch;
@@ -514,6 +516,7 @@ var OMRReader = (function (Card) {
     var r = cand[0]; r.ok = true; return r;
   }
 
+  var SUS = 0.06;
   function pick(f, TH) {
     var o = f.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; });
     if (o[0][0] < TH) return -1;
@@ -544,6 +547,27 @@ var OMRReader = (function (Card) {
     var base = all[Math.floor(all.length * 0.4)];
     var TH = Math.max(0.2, Math.min(0.35, base + 0.14));
     fills.forEach(function (f) { var k = pick(f, TH); answers.push(k >= 0 ? L.OPTS[k] : k === -2 ? '*' : ''); });
+    var tr = [], sus = {};
+    for (q = 0; q < L.N; q++) {
+      var ps = [0, 1, 2, 3].map(function (k) { return Card.qPos(q, k); }), wl = [];
+      for (var i = 0; i < 3; i++) wl.push(S((ps[i][0] + ps[i + 1][0]) / 2, ps[i][1], 0.5));
+      wl.sort(function (a, b) { return b - a; });
+      var wq = Math.max(wl[1], loc.black + 30), rq = Math.max(20, wq - loc.black);
+      tr.push(ps.map(function (p) { var s = 0; for (var j = 0; j < 20; j++) { var an = j * Math.PI / 10, m = 0; [0.72, 0.86, 1.0].forEach(function (z) { m += (wq - S(p[0] + Math.cos(an) * L.qR * z, p[1] + Math.sin(an) * L.qR * z, 0.12)) / rq / 3; }); s += Math.max(0, Math.min(1, m)); } return s / 20; }));
+    }
+    var emp = []; tr.forEach(function (t) { emp.push.apply(emp, t.slice().sort(function (x, y) { return x - y; }).slice(0, 3)); });
+    emp.sort(function (a, b) { return a - b; });
+    var rt = emp[Math.floor(emp.length * 0.4)];
+    // 擦得很髒的卡：看其他題「沒選的圓圈」有多髒，痕跡要比那個明顯才提醒
+    var dirt = [];
+    answers.forEach(function (a, q) { if (!a || a === '*') return; var m = 0; [0, 1, 2, 3].forEach(function (k) { if (L.OPTS[k] !== a) m = Math.max(m, fills[q][k] - base, tr[q][k] - rt); }); dirt.push(m); });
+    dirt.sort(function (a, b) { return a - b; });
+    var lim = Math.max(SUS, dirt.length >= 5 ? dirt[Math.floor(dirt.length * 0.85)] * 1.3 : 0);
+    answers.forEach(function (a, q) {
+      if (a) return;
+      var sc = [0, 1, 2, 3].map(function (k) { return [Math.max(fills[q][k] - base, tr[q][k] - rt), k]; }).sort(function (x, y) { return y[0] - x[0]; });
+      if (sc[0][0] > lim && sc[0][0] > sc[1][0] + SUS * 0.6) sus[q] = L.OPTS[sc[0][1]];
+    });
     var digits = [], seatOk = true, seatFills = [];
     for (var c = 0; c < 2; c++) {
       var sp = []; for (var d = 0; d < 10; d++) sp.push(Card.seatPos(c, d));
@@ -551,7 +575,10 @@ var OMRReader = (function (Card) {
       seatFills.push(f2);
       var dd = pick(f2, TH); if (dd < 0) seatOk = false; digits.push(dd);
     }
-    return { ok: true, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, fills: fills, seatFills: seatFills,
+    // 姓名欄的筆跡，用來分辨是不是同一張卡（沒畫座號時要靠這個）
+    var nm = [];
+    for (var ny = 0; ny < 9; ny++) for (var nx = 0; nx < 90; nx++) nm.push(fillAt([19.5 + nx * 0.6, 17.9 + ny * 0.6], 0.3));
+    return { ok: true, nm: nm, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, sus: sus, fills: fills, seatFills: seatFills,
       seat: seatOk ? digits[0] * 10 + digits[1] : null, seatErr: seatOk ? '' : (digits.indexOf(-2) >= 0 ? '座號畫了兩個以上' : '座號沒有畫') };
   }
 
@@ -782,19 +809,53 @@ const isNew=(nms,s)=>Object.keys(nms).length>0&&!nms[s];
 let mkOn=false;
 function setMk(v){mkOn=v;$('#mkOn').checked=v;$('#mkNote').hidden=!v;}
 $('#mkOn').addEventListener('change',ev=>setMk(ev.target.checked));
-function store(r){const e=E(),seat=r.seat,prev=e.stu[seat],tn=thumb(r,e);
-  if(!prev){e.stu[seat]={a:r.answers,t:Date.now(),...(mkOn?{mk:1}:{})};thumbs[e.id+':'+seat]=tn;return {kind:'new',seat};}
-  if(prev.a.join()===r.answers.join()){if(!thumbs[e.id+':'+seat])thumbs[e.id+':'+seat]=tn;return {kind:'same',seat};}
-  if(e.dups.some(d=>d.seat===seat&&d.a.join()===r.answers.join()))return {kind:'same',seat};
-  const d={id:uid(),seat,a:r.answers,t:Date.now(),...(mkOn?{mk:1}:{})};e.dups.push(d);thumbs[e.id+':d'+d.id]=tn;return {kind:'dup',seat};}
-function addLog(r,fname){const e=E();
+// ===== 掃描加強：沒座號先放待確認、多張畫面合併判斷、不夠黑的列出來問老師 =====
+function crop(r,x0,y0,x1,y1,w){const h=Math.round(w*(y1-y0)/(x1-x0)),d=r.canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,r.w,r.h).data,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),o=x.createImageData(w,h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=OMRReader.mapPt(r.H,x0+(x1-x0)*i/w,y0+(y1-y0)*j/h),a=(Math.max(0,Math.min(r.h-1,Math.round(p[1])))*r.w+Math.max(0,Math.min(r.w-1,Math.round(p[0]))))*4,b=(j*w+i)*4;o.data[b]=d[a];o.data[b+1]=d[a+1];o.data[b+2]=d[a+2];o.data[b+3]=255}
+ x.putImageData(o,0,0);return c.toDataURL('image/jpeg',0.72)}
+const nameCrop=r=>crop(r,8,15,140,34,460),rowCrop=(r,q)=>{const L=OMRCard.L,x=L.qCols[Math.floor(q/20)],y=L.qY0+q%20*L.qPitch;return crop(r,x,y-3.4,x+35,y+3.4,240)};
+const faint=(r,e)=>{const q={},c={};for(let i=0;i<e.n;i++)if(r.answers[i]==='*'||(!r.answers[i]&&r.sus&&r.sus[i])){q[i]=r.answers[i]||r.sus[i];c[i]=rowCrop(r,i)}return Object.keys(q).length?{q,c}:{}};
+const rec=d=>({a:d.a,t:d.t,...(d.mk?{mk:1}:{}),...(d.q?{q:d.q,c:d.c||{}}:{})});
+const unsus=(s,q)=>{if(s.q){delete s.q[q];if(s.c)delete s.c[q];if(!Object.keys(s.q).length){delete s.q;delete s.c}}};
+// 還沒確認的：好像有畫但不夠黑、或好像畫了兩個
+const susOf=e=>Object.keys(e.stu).map(Number).sort((a,b)=>a-b).flatMap(s=>Object.keys(e.stu[s].q||{}).map(Number).filter(q=>q<e.n&&!O.includes(e.stu[s].a[q])).map(q=>({s,q,o:e.stu[s].q[q],im:(e.stu[s].c||{})[q]})));
+const clash=(a,b)=>{let n=0;for(let i=0;i<60;i++)if(O.includes(a[i])&&O.includes(b[i])&&a[i]!==b[i])n++;return n};
+function store(r){const e=E(),seat=r.seat,f=faint(r,e),im=seat==null?nameCrop(r):'',tn=thumb(r,e),n={a:r.answers,t:Date.now(),...(mkOn?{mk:1}:{}),...f};
+ if(seat==null){e.und=e.und||[];if(e.und.some(d=>!clash(d.a,r.answers)&&UN[d.id]&&inkSum(r.nm)>INK&&nmDiff(UN[d.id],r.nm)<NMT))return{kind:'same',seat};const d={id:uid(),im,...n};e.und.push(d);UN[d.id]=r.nm;thumbs[e.id+':u'+d.id]=tn;return{kind:'und',seat,d}}
+ const prev=e.stu[seat],tk=e.id+':'+seat;if(!prev){e.stu[seat]=n;thumbs[tk]=tn;return{kind:'new',seat}}
+ if(prev.a.join()===r.answers.join()){if(!thumbs[tk])thumbs[tk]=tn;return{kind:'same',seat}}
+ // 同一張卡再掃一次：答案沒有衝突，只是其中一次少讀了幾題，就補起來
+ let both=0,dif=0;for(let i=0;i<60;i++){const x=prev.a[i],y=r.answers[i];if(x&&x===y)both++;else if(x&&y)dif++}
+ if(!dif&&both>=e.n*.6&&!!prev.mk===!!mkOn){let k=0;for(let i=0;i<60;i++){if(!prev.a[i]&&r.answers[i]){prev.a[i]=r.answers[i];unsus(prev,i);if(n.q&&n.q[i]){prev.q=prev.q||{};prev.c=prev.c||{};prev.q[i]=n.q[i];prev.c[i]=n.c[i]}k++}}thumbs[tk]=tn;return{kind:k?'more':'same',seat,k}}
+ if(e.dups.some(d=>d.seat===seat&&d.a.join()===r.answers.join()))return{kind:'same',seat};
+ const d={id:uid(),seat,...n};e.dups.push(d);thumbs[e.id+':d'+d.id]=tn;return{kind:'dup',seat}}
+// 鏡頭：連續幾張畫面一起投票。反光的位置會隨手晃動，這張讀不到的下一張常常讀得到
+// 姓名欄筆跡：先扣掉附近的紙色（光線不均），再上下左右稍微移動比對。0 表示一樣，1 表示完全不同
+const NW=90,NH=9,ink=v=>v.map((x,i)=>{const c=i%NW,y=i-c,w=[];for(let k=Math.max(0,c-12);k<=Math.min(NW-1,c+12);k+=2)w.push(v[y+k]);w.sort((a,b)=>a-b);return Math.max(0,x-w[3]-.08)}),inkSum=v=>ink(v).reduce((a,b)=>a+b,0);
+function nmDiff(a,b){if(!a||!b)return 1;const p=ink(a),q=ink(b),n=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));if(inkSum(a)<INK&&inkSum(b)<INK)return 0;const m=n(p)*n(q);if(!m)return 1;let best=0;for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++){let d=0;for(let y=0;y<NH;y++)for(let x=0;x<NW;x++){const X=x+dx,Y=y+dy;if(X>=0&&X<NW&&Y>=0&&Y<NH)d+=p[y*NW+x]*q[Y*NW+X]}best=Math.max(best,d/m)}return 1-best}
+const INK=5;const NMT=.1,NML=.22,UN={};let LT={cur:null,last:null,gone:0};const trkReset=()=>{LT={cur:null,last:null,gone:0}};
+function trk(r,n,torch){if(!r.ok){if(++LT.gone>=4){LT.cur=null;if(LT.last)LT.last.gone=1}return{s:'none'}}LT.gone=0;
+ const same=c=>(c.seat==null||r.seat==null||c.seat===r.seat)&&clash(c.a,r.answers)<=2,L=LT.last;
+ if(L&&(L.seat==null?r.seat==null&&(!L.gone||inkSum(r.nm)>INK)&&clash(L.a,r.answers)<=2&&nmDiff(L.nm,r.nm)<(L.gone?NMT:NML):!L.gone&&same(L)&&(r.seat!=null||nmDiff(L.nm,r.nm)<NML)))return{s:'done',last:LT.last};
+ let c=LT.cur;if(!c||!same(c)||(r.seat==null||c.seat==null)&&nmDiff(c.nm,r.nm)>=NML)c=LT.cur={nm:r.nm,seat:null,a:Array(60).fill(''),v:Array.from({length:60},()=>({})),u:Array.from({length:60},()=>({})),sv:{},n:0,rep:0,sig:''};
+ c.n++;const add=(o,k)=>{o[k]=(o[k]||0)+1},top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||['',0];r.answers.forEach((x,i)=>{if(x)add(c.v[i],x);else if(r.sus&&r.sus[i])add(c.u[i],r.sus[i])});if(r.seat!=null)add(c.sv,r.seat);
+ const g=r.seat+':'+r.answers.join('');c.rep=g===c.sig?c.rep+1:1;c.sig=g;const sus={};
+ c.a=c.v.map((o,i)=>{const[x,k]=top(o);if(k>=2)return x;const[y]=top(c.u[i]);if(k&&x!=='*')sus[i]=x;else if(y)sus[i]=y;return''});const[sx,sk]=top(c.sv);c.seat=sk>=2?+sx:null;
+ let bl=0,su=0;for(let i=0;i<n;i++)if(!c.a[i]){bl++;if(sus[i])su++}
+ const need=Math.max(3,bl?6:0,su?8:0,bl&&torch?12:0,c.seat==null?8:0);if(c.n<need||(c.rep<3&&c.n<12))return{s:'hold',why:c.n<3?'':c.seat==null?'seat':bl&&torch?'glare':su?'faint':''};
+ const out={...r,answers:c.a.slice(),seat:c.seat,sus};LT.last={nm:r.nm,seat:c.seat,a:out.answers};LT.cur=null;return{s:'new',r:out}}
+const HOLD={seat:'還沒看到座號，再拿穩一下',glare:'好像有反光，手機斜一點',faint:'有幾題不夠黑，再拿穩一下','':'請拿穩'};
+
+function addLog(r,fname){const e=E();e.und=e.und||[];
   const el=document.createElement('button');el.type='button';el.className='item'+(r.ok?'':' err');
   if(!r.ok){el.innerHTML=`${r.img?`<img src="${r.img}" alt="">`:'<img alt="">'}<div><div class="t">沒有讀到</div><div class="s">${esc(r.reason)}</div><div class="s">${esc(fname)}</div></div><span></span>`;$('#log').prepend(el);return null;}
-  const res=store(r),seat=r.seat,g=grade(r.answers,e),nms=names(C(e.classId)),nm=nms[seat]||'',f=[flags(g,res.kind==='dup'?mkOn:e.stu[seat].mk),isNew(nms,seat)?'名單上沒有這個座號':''].filter(Boolean).join('、');
+  if(r.seat==null){const res=store(r),g=grade(r.answers,e);if(res.kind==='same')el.innerHTML='<img alt=""><div><div class="t">這張掃過了</div><div class="s">沒有座號，已經在待確認裡</div></div><span></span>';else{el.className='item err';el.dataset.go='dups';el.innerHTML=`<img src="${res.d.im}" alt="" style="object-fit:cover;object-position:left"><div><div class="t">沒有座號，先放著</div><div class="s">掃完到成績頁最上面，選是誰的就好</div></div><span class="sc">${big(g,e)}</span>`;}
+    $('#log').prepend(el);return {res,g,nm:'',f:''};}
+  const res=store(r),seat=r.seat,g=grade(res.kind==='dup'?r.answers:e.stu[seat].a,e),nms=names(C(e.classId)),nm=nms[seat]||'',f=[flags(g,res.kind==='dup'?mkOn:e.stu[seat].mk),isNew(nms,seat)?'名單上沒有這個座號':''].filter(Boolean).join('、');
   if(res.kind==='dup'){el.className='item err';el.dataset.go='dups';
     el.innerHTML=`<img src="${thumbs[e.id+':d'+e.dups[e.dups.length-1].id]}" alt=""><div><div class="t">${seat} 號座號重複</div><div class="s">已經有另一張不同答案的 ${seat} 號，兩張都先留著，請到成績頁處理</div></div><span class="sc">${big(g,e)}</span>`;}
   else{el.dataset.seat=seat;
-    el.innerHTML=`<img src="${thumbs[e.id+':'+seat]}" alt=""><div><div class="t">${seat} 號 ${esc(nm)}</div><div class="s">答對 ${g.ok}/${e.n}${res.kind==='same'?'・重複掃描（相同）':''}</div>${f?`<div class="s w">${f}</div>`:''}</div><span class="sc">${big(g,e)}</span>`;}
+    el.innerHTML=`<img src="${thumbs[e.id+':'+seat]}" alt=""><div><div class="t">${seat} 號 ${esc(nm)}</div><div class="s">答對 ${g.ok}/${e.n}${res.kind==='same'?'・重複掃描（相同）':res.kind==='more'?`・補上 ${res.k} 題`:''}</div>${f?`<div class="s w">${f}</div>`:''}</div><span class="sc">${big(g,e)}</span>`;}
   $('#log').prepend(el);return {res,g,nm,f};}
 
 let busy=false;
@@ -802,7 +863,6 @@ async function scanFiles(files){if(busy||!files.length)return;busy=true;
   const pg=$('#prog');pg.hidden=false;const bar=pg.firstElementChild;
   for(let i=0;i<files.length;i++){bar.style.width=(i/files.length*100)+'%';
     let r;try{r=await readFile(files[i]);}catch(e){r={ok:false,reason:'無法讀取這張照片'};}
-    if(r.ok&&r.seat==null)r={ok:false,reason:r.seatErr+'，請補畫座號後重拍',img:thumb(r,E())};
     addLog(r,files[i].name);await new Promise(z=>setTimeout(z,0));}
   bar.style.width='100%';setTimeout(()=>pg.hidden=true,600);busy=false;save();updateNav();}
 $('#sCam').addEventListener('change',e=>{scanFiles([...e.target.files]);e.target.value='';});
@@ -810,7 +870,7 @@ $('#sMany').addEventListener('change',e=>{scanFiles([...e.target.files]);e.targe
 $('#log').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;if(b.dataset.seat)openStu(+b.dataset.seat);else if(b.dataset.go)location.hash='results';});
 
 // 連續掃描
-let stream=null,liveOn=false,stable=0,lastSig='',capSig='',liveN=0,actx=null;
+let stream=null,liveOn=false,liveN=0,actx=null;
 const canLive=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext;
 if(!canLive){$('#liveGo').disabled=true;$('#liveSub').textContent='這裡無法開鏡頭；放到 https 網站（例如 GitHub Pages）就能用';}
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=1320;g.gain.value=0.15;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+0.09);}catch(e){}}
@@ -820,7 +880,7 @@ $('#liveGo').addEventListener('click',async()=>{
   catch(e){$('#liveGo').disabled=true;$('#liveSub').textContent='沒辦法開鏡頭（可能沒有允許相機權限，或這個頁面不允許）。可以改用「拍一張」。';return;}
   const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});
   torchOn=false;setTorchBtn();
-  liveN=0;$('#liveN').textContent=0;$('#liveLast').textContent='';$('#liveEx').textContent=exLabel(E());stable=0;lastSig='';capSig='';
+  liveN=0;$('#liveN').textContent=0;$('#liveLast').textContent='';$('#liveEx').textContent=exLabel(E());trkReset();
   $('#live').classList.add('on');liveOn=true;tick();});
 let torchOn=false;
 function torchCaps(){try{const t=stream&&stream.getVideoTracks()[0];return !!(t&&t.getCapabilities&&t.getCapabilities().torch);}catch(e){return false;}}
@@ -828,7 +888,7 @@ function setTorchBtn(){const b=$('#liveTorch');b.textContent='補光 '+(torchOn?
 $('#liveTorch').addEventListener('click',async()=>{
   const t=stream&&stream.getVideoTracks()[0];
   if(!t||!torchCaps()){$('#liveLast').textContent='這支手機的瀏覽器不讓網頁開閃光燈（iPhone 常見）。請改用檯燈、靠窗邊，或請旁人用另一支手機的手電筒照。';return;}
-  try{await t.applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;setTorchBtn();}
+  try{await t.applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;setTorchBtn();if(torchOn)$('#liveLast').textContent='補光會讓鉛筆反光，手機斜一點拿。光線夠就不用開。';}
   catch(e){$('#liveLast').textContent='開閃光燈失敗，請改用檯燈補光。';}});
 function stopLive(){liveOn=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#live').classList.remove('on');save();updateNav();}
 $('#liveStop').addEventListener('click',stopLive);
@@ -839,15 +899,14 @@ function drawQuad(r,color){const o=$('#ovl'),vw=o.clientWidth,vh=o.clientHeight;
 function tick(){if(!liveOn)return;const v=$('#vid');
   if(v.readyState>=2&&v.videoWidth){
     let r;try{r=readSrc(v,v.videoWidth,v.videoHeight,1100);}catch(e){r={ok:false,reason:'辨識失敗'};}
-    if(!r.ok){stable=0;lastSig='';drawQuad(null);pill(/^(找不到|無法判斷)/.test(r.reason)?'請把答案卡放進畫面，四個角都要入鏡':r.reason);}
-    else if(r.seat==null){stable=0;drawQuad(r,'#f5b301');pill(r.seatErr,'warn');}
-    else{const sig=r.seat+':'+r.answers.join('');stable=sig===lastSig?stable+1:1;lastSig=sig;
-      if(sig===capSig){drawQuad(r,'#18a058');pill(`✓ ${r.seat} 號已讀取，請換下一張`,'ok');}
-      else if(stable>=3){capSig=sig;const info=addLog(r,'連續掃描');liveN++;$('#liveN').textContent=liveN;
-        $('#liveLast').textContent=info.res.kind==='dup'?`⚠ ${r.seat} 號座號重複，兩張都先留著`:`${r.seat} 號 ${info.nm}・${disp(info.g,E())}${info.f?'・'+info.f:''}`;
-        drawQuad(r,'#18a058');pill(`✓ ${r.seat} 號已讀取，請換下一張`,'ok');beep();try{navigator.vibrate&&navigator.vibrate(info.res.kind==='dup'?[80,60,80]:80);}catch(e){}
-        const st=$('#live');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');save();}
-      else{drawQuad(r,'#ffffff');pill('辨識中，請拿穩…');}}}
+    const k=trk(r,E().n,torchOn),W='沒有座號，先放著，請換下一張';
+    if(k.s==='none'){drawQuad(null);pill('請把答案卡放進畫面，四個角都要入鏡');}
+    else if(k.s==='done'){drawQuad(r,'#18a058');k.last.seat==null?pill(W,'warn'):pill(`✓ ${k.last.seat} 號已讀取，請換下一張`,'ok');}
+    else if(k.s==='hold'){drawQuad(r,k.why?'#f5b301':'#ffffff');pill(HOLD[k.why]||'請拿穩',k.why?'warn':'');}
+    else{const seat=k.r.seat,info=addLog(k.r,'連續掃描'),kd=info.res.kind;liveN++;$('#liveN').textContent=liveN;
+        $('#liveLast').textContent=seat==null?`沒有座號，先放著（目前 ${E().und.length} 張），掃完到成績頁選是誰`:kd==='dup'?`⚠ ${seat} 號座號重複，兩張都先留著`:`${seat} 號 ${info.nm}・${disp(info.g,E())}${kd==='more'?`・補上 ${info.res.k} 題`:''}${info.f?'・'+info.f:''}`;
+        drawQuad(r,'#18a058');seat==null?pill(W,'warn'):pill(`✓ ${seat} 號已讀取，請換下一張`,'ok');beep();try{navigator.vibrate&&navigator.vibrate(kd==='dup'||kd==='und'?[80,60,80]:80);}catch(e){}
+        const st=$('#live');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');save();}}
   setTimeout(tick,120);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOn)stopLive();});
 
@@ -883,18 +942,32 @@ function renderResults(){const e=E(),nms=names(C(e.classId)),R=rowsOf(e),cap=isC
   $('#repPre').innerHTML=`<table><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th style="text-align:left">${nums()}</th></tr></thead><tbody><tr class="k"><td></td><td class="nm">標準答案</td><td></td><td style="text-align:left">${cellsH(e.key.slice(0,e.n).map(k=>k||'-')).replace(/class="x"/g,'')}</td></tr>${R.map(r=>`<tr><td>${r.s}</td><td class="nm">${esc(r.nm)}</td><td><b>${big(r.g,e)}</b></td><td style="text-align:left">${cellsH(marks(e,r.a))}</td></tr>`).join('')}</tbody></table>`;
   let ia=items(e,R);if($('#iaSort').checked)ia.sort((a,b)=>a.p-b.p);
   $('#ia').innerHTML=ia.map(i=>`<div class="iq${e.key[i.q]&&i.p<50?' low':''}"><b>${i.q+1}</b><span>${e.key[i.q]||'–'}</span><div class="bar"><i style="width:${i.p}%"></i></div><b style="text-align:right">${e.key[i.q]?i.p+'%':''}</b><div class="d">${O.map(o=>`${o} ${i.cnt[o]}`).join('・')}${i.cnt['']?'・空白 '+i.cnt['']:''}${i.cnt['*']?'・多畫 '+i.cnt['*']:''}${i.d!=null?`・<span class="${i.d<0.2?'w':''}">鑑別度 ${i.d.toFixed(2)}</span>`:''}</div></div>`).join('');}
+function pendHtml(e){const c=C(e.classId),nm=names(c),U=e.und||[],Q=susOf(e),L=seatsOf(c).filter(s=>!e.stu[s]),nx=Math.min(99,Math.max(0,...seatsOf(c))+1),by={};Q.forEach(x=>(by[x.s]=by[x.s]||[]).push(x));
+  return U.map(d=>`<div class="dup" data-u="${d.id}"><b>這張沒有座號，是誰的？</b>${d.im?`<img src="${d.im}" alt="答案卡上的姓名欄" style="aspect-ratio:auto;object-fit:contain;height:auto;max-height:none;width:100%;max-width:460px;border-radius:6px">`:''}<div class="cap">${disp(grade(d.a,e),e)}。點名字就好，只列出還沒有成績的人。</div><div class="row">${L.map(s=>`<button class="btn sm" data-who="${s}">${s} ${esc(nm[s]||'號')}</button>`).join('')}</div>
+    <details><summary>是新同學</summary><div class="row" style="margin-top:8px"><input class="un" placeholder="姓名" aria-label="姓名" style="flex:1 1 130px;min-height:44px;font-size:16px;padding:8px 10px"><input class="us" type="number" min="1" max="99" inputmode="numeric" value="${nx}" aria-label="座號" style="width:76px;min-height:44px;font-size:16px;padding:4px 8px"><button class="btn sm pri" data-ua="new">加進名單</button></div><p class="note er" style="color:var(--red)"></p></details>
+    ${thumbs[e.id+':u'+d.id]?`<details><summary>看整張答案卡</summary><img src="${thumbs[e.id+':u'+d.id]}" alt="整張答案卡" style="aspect-ratio:auto;object-fit:contain;height:auto;max-height:none;width:100%;max-width:460px"></details>`:''}<button class="btn sm red" data-ua="del" style="justify-self:start">不要這張</button></div>`).join('')
+  +Object.keys(by).map(s=>`<div class="dup"><b>${s} 號 ${esc(nm[s]||'')}有 ${by[s].length} 題看不準</b><div class="cap">可能是反光、沒塗滿，或是沒擦乾淨。看照片決定就好。</div>${by[s].map(x=>`<div data-sq="${x.s},${x.q}" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px">${x.im?`<img src="${x.im}" alt="第 ${x.q+1} 題的照片" style="aspect-ratio:auto;object-fit:contain;height:auto;max-height:none;width:100%;max-width:340px;border-radius:6px">`:`<b>第 ${x.q+1} 題</b>`}<div class="row">${x.o==='*'?O.map(o=>`<button class="btn sm" data-sa="${o}">${o}</button>`).join('')+'<button class="btn sm" data-sa="">不算</button>':`<button class="btn sm" data-sa="${x.o}">算他畫 ${x.o}</button><button class="btn sm" data-sa="">沒有畫</button>`}</div></div>`).join('')}</div>`).join('');}
+$('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-who],[data-ua],[data-sa]');if(!b)return;const e=E(),c=C(e.classId),fin=()=>{save();updateNav();renderResults();};
+  if(b.dataset.sa!=null){const [s,q]=b.closest('[data-sq]').dataset.sq.split(',').map(Number),st=e.stu[s];if(b.dataset.sa)st.a[q]=b.dataset.sa;unsus(st,q);fin();return;}
+  const x=b.closest('[data-u]'),d=e.und.find(z=>z.id===x.dataset.u);if(!d)return;const tk=e.id+':u'+d.id,p=x.querySelector('.er');
+  const end=s=>{if(s!=null){e.stu[s]=rec(d);if(thumbs[tk])thumbs[e.id+':'+s]=thumbs[tk];}e.und=e.und.filter(z=>z!==d);delete thumbs[tk];fin();};
+  if(b.dataset.who)return end(+b.dataset.who);
+  if(b.dataset.ua==='del'){if(b.dataset.y)return end();b.dataset.y=1;b.textContent='再按一次就刪掉';return;}
+  const n=x.querySelector('.un').value.trim().replace(/\s+/g,' '),s=parseInt(x.querySelector('.us').value),nm=names(c);
+  if(!n){p.textContent='請填姓名。';return;}if(!(s>=1&&s<=99)){p.textContent='請填 1 到 99 的座號。';return;}if(nm[s]){p.textContent=`${s} 號是${nm[s]}，請換一個座號。`;return;}if(e.stu[s]){p.textContent=`${s} 號已經有成績了，請先處理那一張。`;return;}
+  c.roster=(c.roster||'').replace(/\s+$/,'');c.roster+=(c.roster?'\n':'')+s+' '+n;end(s);});
 function renderDups(){const e=E();
-  if(!e.dups.length){$('#dups').innerHTML='';return;}
-  $('#dups').innerHTML=`<p class="note" style="color:var(--red);font-weight:700">有 ${e.dups.length} 張座號重複，請看照片上寫的名字決定。</p>`+e.dups.map(d=>{const p=e.stu[d.seat],g1=p?grade(p.a,e):null,g2=grade(d.a,e);
+  const top=pendHtml(e);if(!e.dups.length){$('#dups').innerHTML=top;return;}
+  $('#dups').innerHTML=top+`<p class="note" style="color:var(--red);font-weight:700">有 ${e.dups.length} 張座號重複，請看照片上寫的名字決定。</p>`+e.dups.map(d=>{const p=e.stu[d.seat],g1=p?grade(p.a,e):null,g2=grade(d.a,e);
     return `<div class="dup" data-d="${d.id}"><b>${d.seat} 號有兩張不同的答案卡</b><div class="pair"><div>${thumbs[e.id+':'+d.seat]?`<img src="${thumbs[e.id+':'+d.seat]}" alt="">`:''}<div class="cap">原本的：${g1?disp(g1,e):'（已刪除）'}</div></div><div>${thumbs[e.id+':d'+d.id]?`<img src="${thumbs[e.id+':d'+d.id]}" alt="">`:''}<div class="cap">新的：${disp(g2,e)}</div></div></div>
     <div class="row"><button class="btn sm" data-act="keep">保留原本的</button><button class="btn sm" data-act="swap">改用新的</button><span class="row" style="gap:6px"><input type="number" min="0" max="99" inputmode="numeric" placeholder="座號" style="width:76px;min-height:38px;font-size:16px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)"><button class="btn sm pri" data-act="move">新的改成這個座號</button></span></div></div>`;}).join('');}
 $('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const e=E(),box=b.closest('[data-d]'),d=e.dups.find(x=>x.id===box.dataset.d);if(!d)return;
   const done=()=>{e.dups=e.dups.filter(x=>x!==d);delete thumbs[e.id+':d'+d.id];save();updateNav();renderResults();};
   if(b.dataset.act==='keep')done();
-  else if(b.dataset.act==='swap'){e.stu[d.seat]={a:d.a,t:d.t,...(d.mk?{mk:1}:{})};thumbs[e.id+':'+d.seat]=thumbs[e.id+':d'+d.id];done();}
+  else if(b.dataset.act==='swap'){e.stu[d.seat]=rec(d);thumbs[e.id+':'+d.seat]=thumbs[e.id+':d'+d.id];done();}
   else{const n=parseInt(box.querySelector('input').value);if(isNaN(n)||n<0||n>99){box.querySelector('input').focus();return;}
     if(e.stu[n]&&n!==d.seat){d.seat=n;save();renderResults();return;}
-    e.stu[n]={a:d.a,t:d.t,...(d.mk?{mk:1}:{})};thumbs[e.id+':'+n]=thumbs[e.id+':d'+d.id];done();}});
+    e.stu[n]=rec(d);thumbs[e.id+':'+n]=thumbs[e.id+':d'+d.id];done();}});
 $('#iaSort').addEventListener('change',renderResults);
 $('#rTable').addEventListener('click',ev=>{const t=ev.target.closest('tr[data-seat]');if(t)openStu(+t.dataset.seat);});
 
@@ -985,7 +1058,7 @@ $('#dlCsv').addEventListener('click',()=>{const e=E();const csv='﻿'+examTable(
   saveFile(exLabel(e).replace(/[\\\/:*?"<>|]/g,' ')+'.csv',new Blob([csv],{type:'text/csv'}),$('#rMsg'));});
 $('#cpTsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(examTable(E()).map(r=>r.join('\t')).join('\n'));$('#rMsg').textContent='已複製，到 Excel 或 Google 試算表貼上即可。';}catch(e){$('#rMsg').textContent='這裡不允許複製。';}});
 $('#clr').addEventListener('click',()=>{const e=E();openDlg(`<h3>清除「${esc(exLabel(e))}」的成績？</h3><p class="note">會刪掉 ${Object.keys(e.stu).length} 位學生的掃描結果，標準答案和其他考試不受影響。不能復原。</p><div class="row"><button class="btn red" id="yes">清除</button><button class="btn" data-close>取消</button></div>`);
-  $('#yes').onclick=()=>{e.stu={};e.dups=[];$('#log').innerHTML='';save();updateNav();renderResults();closeDlg();};});
+  $('#yes').onclick=()=>{e.stu={};e.dups=[];e.und=[];$('#log').innerHTML='';save();updateNav();renderResults();closeDlg();};});
 
 // 學生詳細／手動修正
 function openDlg(h){$('#sheet').innerHTML=h;$('#dlg').classList.add('on');}
@@ -997,7 +1070,7 @@ function openStu(seat){const e=E(),st=e.stu[seat];if(!st)return;const g=grade(st
   openDlg(`<div class="row" style="justify-content:space-between"><h3>${seat} 號 ${esc(nm)}・${disp(g,e)}</h3><button class="btn" data-close>關閉</button></div>
   <p class="note">點一題可以手動改答案（A→B→C→D→空白）。綠框答對、紅框答錯，括號是正確答案。</p>${thumbs[tk]?`<img src="${thumbs[tk]}" alt="掃描的答案卡">`:''}
   ${nm||!S.classes.some(c=>c.id===e.classId)?'':`<div class="panel"><b>${seat} 號還沒有姓名</b><p class="note" style="margin:4px 0 8px">如果是新同學，填好姓名就會加進班級名單。如果是座號畫錯，請刪除這張，改好座號再掃一次。</p><div class="row"><input id="nmIn" placeholder="姓名" aria-label="姓名" style="flex:1 1 140px;min-height:44px;font-size:16px;padding:8px 10px"><button class="btn pri" id="nmGo">加入名單</button></div></div>`}<div class="ans" id="ans">${cells}</div><div class="row" style="margin-top:16px"><button class="btn" id="mkBtn">${st.mk?'取消補考標記':'標為補考'}</button><button class="btn red" id="del">刪除這張</button></div>`);
-  $('#ans').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const q=+b.dataset.q,cur=st.a[q],seq=['A','B','C','D',''];st.a[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];save();openStu(seat);renderResults();};
+  $('#ans').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const q=+b.dataset.q,cur=st.a[q],seq=['A','B','C','D',''];st.a[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];unsus(st,q);save();openStu(seat);renderResults();};
   if($('#nmGo'))$('#nmGo').onclick=()=>{const v=$('#nmIn').value.trim().replace(/\s+/g,' ');if(!v)return;const c=C(e.classId);c.roster=(c.roster||'').replace(/\s+$/,'');c.roster+=(c.roster?'\n':'')+seat+' '+v;save();updateNav();openStu(seat);renderResults();};
   $('#mkBtn').onclick=()=>{if(st.mk)delete st.mk;else st.mk=1;save();openStu(seat);renderResults();};
   $('#del').onclick=()=>{delete e.stu[seat];delete thumbs[tk];document.querySelectorAll(`#log [data-seat="${seat}"]`).forEach(n=>n.remove());save();updateNav();renderResults();closeDlg();};}
@@ -1116,6 +1189,8 @@ async function upload(force,okq){if(upBusy)return;const e=E(),c=S.classes.find(x
   if(!c)return upSay('請先到「考試」頁選這場考試的班級。',1);
   if(!Object.keys(e.stu).length)return upSay('這場考試還沒有掃描任何答案卡。',1);
   if(e.key.slice(0,e.n).some(k=>!k))return upSay('標準答案還沒設定完整，設定好再上傳。',1);
+  if((e.und||[]).length)return upSay(`還有 ${e.und.length} 張沒有座號，選好是誰再上傳。`,1);
+  if(susOf(e).length&&!e.susOk){e.susOk=1;setTimeout(()=>{delete e.susOk;},20000);return upSay(`還有 ${susOf(e).length} 題看不準，建議先在成績頁最上面確認。要直接上傳，就再按一次。`,1);}
   if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
   upBusy=true;$('#upGo').disabled=$('#upGo2').disabled=true;const was=e.pub;
   try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force,okq,e.id);
@@ -1171,7 +1246,7 @@ function bankPick(title,extra,go,fn){openDlg(`<h3>${title}</h3><div style="displ
   $('#bkS').onchange=e=>{e.target.dataset.k=BK[+e.target.value].id;};$('#bkR').onclick=()=>bankFill(true);
   $('#bkGo').onclick=()=>{const b=BK[+$('#bkS').value];if(!b)return;const r=parseSheet(b.text);if(r.err.length){$('#bkM').textContent='這份題本有錯，請在電腦的題庫修正：'+r.err[0];return;}fn(b);};bankFill();}
 function useSheet(b){const e=E();importSheet(b.text);e.sheet=b.id;e.sheetUp=b.up;save();}
-function beginExam(cid,b,again){let ex=S.exams.find(e=>e.classId===cid&&!Object.keys(e.stu).length&&!e.dups.length&&!e.key.some(Boolean));if(!ex){ex=blankExam(cid,b.name);S.exams.push(ex);}
+function beginExam(cid,b,again){let ex=S.exams.find(e=>e.classId===cid&&!Object.keys(e.stu).length&&!e.dups.length&&!(e.und||[]).length&&!e.key.some(Boolean));if(!ex){ex=blankExam(cid,b.name);S.exams.push(ex);}
   ex.created=Date.now();ex.name=again?`${b.name}（${d2(Date.now()).split(' ')[0]}）`:b.name;S.cur=ex.id;useSheet(b);toScan();}
 function toScan(){setMk(false);save();closeDlg();$('#log').innerHTML='';location.hash='scan';renderExSel();renderCloud();}
 $('#stGo').addEventListener('click',()=>bankPick('開始一場考試',`<label class="field">班級<select id="stC">${S.classes.map(c=>`<option value="${c.id}"${c.id===E().classId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`,'開始掃描',b=>{const cid=$('#stC').value,old=S.exams.filter(e=>e.classId===cid&&e.sheet===b.id&&Object.keys(e.stu).length).pop();
