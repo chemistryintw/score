@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-z/Ms0OCq6hFClVxh92s7OFjtxR59u4ZDx6oz4IATdMo=' 'sha256-EnnoVr+nTQuHb4w4oaekDPsFk/bgRBBHHjzElPCrZk0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src 'none'; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-f5mkp/D+QEApJDWLJT8hEBsOXYMfsGSUHFLtSu+bl70=' 'sha256-5GZd442hM9qppsb2HMyRc8fiVUu3WPtKn4A4/TnP7bI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src 'none'; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>讀卡機測試版</title>
 <meta name="claude:search" content="用手機拍照批改畫卡答案卡的讀卡工具，像學校的讀卡機。可下載 A5 的 60 題 A–D 單選答案卡，分班級管理名單與多場考試，連續掃描或上傳照片自動辨識座號與作答並算分。成績頁有分數分布柱狀圖、每題答對率與鑑別度，可匯出分頁的 Excel。">
@@ -519,7 +519,7 @@ function mkReader(Card) {
     return { cand: cand, small: small, flip: flip };
   }
 
-  var SUS = 0.06, GAP = 0.8;
+  var SUS = 0.08, GAP = 0.8;
   function pick(f, TH) {
     var o = f.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; });
     if (o[0][0] < TH) return -1;
@@ -531,6 +531,30 @@ function mkReader(Card) {
     var S = sampler(g, w, h, loc.H), rng = loc.white - loc.black;
     function fillAt(p, r) { return Math.max(0, Math.min(1, (loc.white - S(p[0], p[1], r)) / rng)); }
     // 每個圈圈只跟自己外圍一圈的白紙比，影子只蓋到半題也不會誤判
+    function ringFit(p, R, dx, dy) { var t = 0; for (var j = 0; j < 6; j++) { var u = j * Math.PI / 3 + 0.5, cu = Math.cos(u), su = Math.sin(u); t += S(p[0] + dx + cu * (R + 0.7), p[1] + dy + su * (R + 0.7), 0.12) - S(p[0] + dx + cu * R, p[1] + dy + su * R, 0.12); } return Math.min(t / 6, (loc.white - loc.black) * 0.2); }
+    function snap(ps, R) {
+      var f = function (dx, dy) { return ps.reduce(function (t, p) { return t + ringFit(p, R, dx, dy); }, 0) / ps.length - (dx * dx + dy * dy) * 0.3; };
+      var b = [0, 0, f(0, 0)], x, y, v;
+      for (y = -1; y <= 1; y++) for (x = -1; x <= 1; x++) { v = f(x * 0.6, y * 0.6); if (v > b[2]) b = [x * 0.6, y * 0.6, v]; }
+      var c = b.slice(); for (y = -1; y <= 1; y++) for (x = -1; x <= 1; x++) { v = f(c[0] + x * 0.3, c[1] + y * 0.3); if (v > b[2]) b = [c[0] + x * 0.3, c[1] + y * 0.3, v]; }
+      return b;
+    }
+    var off = [], qb;
+    for (qb = 0; qb < L.N / 5; qb++) { var bp = []; for (var bi = 0; bi < 5; bi++) for (var bk2 = bi % 2; bk2 < 4; bk2 += 2) bp.push(Card.qPos(qb * 5 + bi, bk2)); off.push(snap(bp, L.qR)); }
+    var sp = []; for (var sc = 0; sc < 2; sc++) for (var sd = sc; sd < 10; sd += 2) sp.push(Card.seatPos(sc, sd)); var so = snap(sp, L.seatR);
+    // 各區的偏移湊成一個平滑的彎曲，單獨一區抓偏也不會影響
+    [0, 1].forEach(function (d) {
+      var X = off.map(function (o, i) { var x = Math.floor(i / 4) - 1, y = (i % 4 - 1.5) / 1.5; return [1, x, y, x * y, y * y]; }), w = off.map(function () { return 1; }), z = off.map(function (o) { return o[d]; }), c;
+      for (var it = 0; it < 3; it++) {
+        var A = []; for (var i = 0; i < 5; i++) { A.push([]); for (var j = 0; j < 6; j++) { var t = i === j ? 0.3 : 0; X.forEach(function (r, n) { t += w[n] * r[i] * (j < 5 ? r[j] : z[n]); }); A[i].push(t); } }
+        for (i = 0; i < 5; i++) for (var r2 = 0; r2 < 5; r2++) if (r2 !== i) { var m = A[r2][i] / A[i][i]; for (j = i; j < 6; j++) A[r2][j] -= m * A[i][j]; }
+        c = A.map(function (r, i) { return r[5] / r[i]; });
+        w = X.map(function (r, n) { var e = Math.abs(z[n] - r.reduce(function (t, v, i) { return t + v * c[i]; }, 0)); return 1 / (1 + e * e * 25); });
+      }
+      off.forEach(function (o, n) { o[d] = X[n].reduce(function (t, v, i) { return t + v * c[i]; }, 0); });
+    });
+    function qp(q, k) { var p = Card.qPos(q, k), o = off[Math.floor(q / 5)]; return [p[0] + o[0], p[1] + o[1]]; }
+    function sPos(c, d) { var p = Card.seatPos(c, d); return [p[0] + so[0], p[1] + so[1]]; }
     var bk = Math.min(0.75, loc.black / Math.max(1, loc.white));
     function ownWhite(p, r) {
       var v = []; for (var j = 0; j < 16; j++) { var u = j * Math.PI / 8; v.push(S(p[0] + Math.cos(u) * r, p[1] + Math.sin(u) * r, 0.25)); }
@@ -541,7 +565,7 @@ function mkReader(Card) {
     function localFill(pts, r, gapR, R) { return pts.map(function (p) { return dark(S(p[0], p[1], r), ownWhite(p, R + GAP)); }); }
     var answers = [], fills = [], all = [];
     for (var q = 0; q < L.N; q++) {
-      var f = localFill([0, 1, 2, 3].map(function (k) { return Card.qPos(q, k); }), L.qR * 0.62, 0.6, L.qR);
+      var f = localFill([0, 1, 2, 3].map(function (k) { return qp(q, k); }), L.qR * 0.62, 0.6, L.qR);
       fills.push(f); all.push.apply(all, f);
     }
     // 依這張卡空白圓圈的底色自動調整門檻，淺色鉛筆也讀得到
@@ -551,7 +575,7 @@ function mkReader(Card) {
     fills.forEach(function (f) { var k = pick(f, TH); answers.push(k >= 0 ? L.OPTS[k] : k === -2 ? '*' : ''); });
     var tr = [], sus = {};
     for (q = 0; q < L.N; q++) {
-      tr.push([0, 1, 2, 3].map(function (k) { var p = Card.qPos(q, k), wq = ownWhite(p, L.qR + GAP), s = 0; for (var j = 0; j < 20; j++) { var an = j * Math.PI / 10, m = 0; [0.72, 0.86, 1.0].forEach(function (z) { m += dark(S(p[0] + Math.cos(an) * L.qR * z, p[1] + Math.sin(an) * L.qR * z, 0.12), wq) / 3; }); s += m; } return s / 20; }));
+      tr.push([0, 1, 2, 3].map(function (k) { var p = qp(q, k), wq = ownWhite(p, L.qR + GAP), s = 0; for (var j = 0; j < 20; j++) { var an = j * Math.PI / 10, m = 0; [0.72, 0.86, 1.0].forEach(function (z) { m += dark(S(p[0] + Math.cos(an) * L.qR * z, p[1] + Math.sin(an) * L.qR * z, 0.12), wq) / 3; }); s += m; } return s / 20; }));
     }
     var emp = []; tr.forEach(function (t) { emp.push.apply(emp, t.slice().sort(function (x, y) { return x - y; }).slice(0, 3)); });
     emp.sort(function (a, b) { return a - b; });
@@ -568,7 +592,7 @@ function mkReader(Card) {
     });
     var digits = [], seatOk = true, seatFills = [];
     for (var c = 0; c < 2; c++) {
-      var sp = []; for (var d = 0; d < 10; d++) sp.push(Card.seatPos(c, d));
+      var sp = []; for (var d = 0; d < 10; d++) sp.push(sPos(c, d));
       var f2 = localFill(sp, L.seatR * 0.62, 0.45, L.seatR);
       seatFills.push(f2);
       var dd = pick(f2, TH); if (dd < 0) seatOk = false; digits.push(dd);
@@ -576,7 +600,7 @@ function mkReader(Card) {
     // 姓名欄的筆跡，用來分辨是不是同一張卡（沒畫座號時要靠這個）
     var nm = [];
     for (var ny = 0; ny < 9; ny++) for (var nx = 0; nx < 90; nx++) nm.push(fillAt([19.5 + nx * 0.6, 17.9 + ny * 0.6 + (L.ver === 2 ? 4 : 0)], 0.3));
-    return { ok: true, card: Card, fit: loc.fit, nm: nm, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, sus: sus, fills: fills, seatFills: seatFills,
+    return { ok: true, card: Card, off: off, fit: loc.fit, nm: nm, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, sus: sus, fills: fills, seatFills: seatFills,
       seat: seatOk ? digits[0] * 10 + digits[1] : null, seatErr: seatOk ? '' : (digits.indexOf(-2) >= 0 ? '座號畫了兩個以上' : '座號沒有畫') };
   }
 
@@ -969,12 +993,13 @@ function readSrc(src,sw,sh,max){
 }
 async function readFile(file){const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();return readSrc(img,img.naturalWidth,img.naturalHeight,1400);}finally{URL.revokeObjectURL(url);}}
+const qAt=(r,q,k)=>{const p=r.card.qPos(q,k),o=r.off?r.off[Math.floor(q/5)]:[0,0];return [p[0]+o[0],p[1]+o[1]];};
 function thumb(r,e){const c=r.canvas,x=c.getContext('2d');
   if(r.H){const px=p=>OMRReader.mapPt(r.H,p[0],p[1]);const unit=Math.hypot(...[0,1].map(i=>px([1,0])[i]-px([0,0])[i]));
     x.lineWidth=Math.max(2,unit*0.5);
     r.answers.forEach((a,q)=>{if(q>=e.n)return;const k=O.indexOf(a);
-      if(k>=0){const p=px(r.card.qPos(q,k));x.strokeStyle=e.key[q]?(e.key[q]===a?'#18a058':'#e0243a'):'#2563eb';x.beginPath();x.arc(p[0],p[1],unit*3,0,7);x.stroke();}
-      else{const p=px(r.card.qPos(q,-1));x.fillStyle='#e08a00';x.beginPath();x.arc(p[0],p[1],unit*1.4,0,7);x.fill();}});}
+      if(k>=0){const p=px(qAt(r,q,k));x.strokeStyle=e.key[q]?(e.key[q]===a?'#18a058':'#e0243a'):'#2563eb';x.beginPath();x.arc(p[0],p[1],unit*3,0,7);x.stroke();}
+      else{const p=px(qAt(r,q,-1));x.fillStyle='#e08a00';x.beginPath();x.arc(p[0],p[1],unit*1.4,0,7);x.fill();}});}
   const t=document.createElement('canvas'),s=Math.min(1,700/Math.max(c.width,c.height));t.width=c.width*s;t.height=c.height*s;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
   return t.toDataURL('image/jpeg',0.7);}
 function grade(ans,e){let ok=0,blank=0,multi=0;for(let q=0;q<e.n;q++){if(ans[q]==='*')multi++;else if(!ans[q])blank++;else if(ans[q]===e.key[q])ok++;}
@@ -1029,8 +1054,8 @@ function compare(r,e){if(!r.ok||r.seat==null)return;const old=r.card.L.ver===1&&
   const oa=old&&old.ok?old.answers:null;(e.cmp=e.cmp||{})[r.seat]={v:r.card.L.ver,ofail:old&&(!old.ok||old.seat!==r.seat)?1:0,on:oa?df(oa,r.answers):null,bn:b?df(b.a,r.answers):null,bo:b&&oa?df(b.a,oa):null};}
 function renderCmp(){const e=E(),c=e.cmp||{},K=Object.keys(c).map(Number).sort((a,b)=>a-b),el=$('#cmp');if(!K.length){el.innerHTML='<p class="note" style="margin:0">掃過之後，這裡會列出新舊讀法哪幾題不一樣。</p>';return;}
   const w=x=>x==='*'?'多畫':x||'空白',nm=names(C(e.classId)),L=K.filter(s=>c[s].v===1),B=K.filter(s=>c[s].bn),sum=(l,f)=>l.reduce((t,s)=>t+(c[s][f]||[]).length,0),BO=B.filter(s=>c[s].bo);
-  el.innerHTML=`<p class="note" style="margin:0">舊卡 ${L.length} 張，新卡 ${K.length-L.length} 張。${L.length?`同一張照片，現用讀法有 ${L.filter(s=>c[s].ofail).length} 張整張讀不對，另外有 ${sum(L.filter(s=>!c[s].ofail),'on')} 題跟新讀法不一樣。`:''}</p>${B.length?`<p class="note" style="margin:0"><b>跟原本讀卡機的紀錄比（${B.length} 張）</b><br>新讀法不同：${sum(B,'bn')} 題${BO.length?`<br>現用讀法不同：${sum(BO,'bo')} 題`:''}</p>`:''}`
-  +K.filter(s=>c[s].ofail||(c[s].on||[]).length||(c[s].bn||[]).length).map(s=>{const x=c[s],qs=[...new Set([...(x.ofail?[]:x.on||[]),...(x.bn||[])].map(d=>d[0]))].sort((a,b)=>a-b),f=(l,q,i)=>{const d=(l||[]).find(z=>z[0]===q);return d?w(d[i]):null;};return `<div style="border-top:1px solid var(--line);padding:8px 0"><b>${s} 號 ${esc(nm[s]||'')}</b>${x.ofail?'<div class="note" style="margin:0">現用讀法整張讀不對</div>':''}${qs.map(q=>`<div class="note" style="margin:0">第 ${q+1} 題：${[f(x.on,q,2)??f(x.bn,q,2),!x.ofail&&x.on?f(x.on,q,1):null,f(x.bn,q,1)].map((v,i)=>v&&['新讀法 ','現用讀法 ','原本紀錄 '][i]+v).filter(Boolean).join('，')}</div>`).join('')}</div>`;}).join('');}
+  el.innerHTML=`<p class="note" style="margin:0">舊卡 ${L.length} 張，新卡 ${K.length-L.length} 張。${L.length?`同一張照片，現用讀法有 ${L.filter(s=>c[s].ofail).length} 張讀錯或讀不到，另外有 ${sum(L.filter(s=>!c[s].ofail),'on')} 題跟新讀法不一樣。`:''}</p>${B.length?`<p class="note" style="margin:0"><b>跟原本讀卡機的紀錄比（${B.length} 張）</b><br>新讀法不同：${sum(B,'bn')} 題${BO.length?`<br>現用讀法不同：${sum(BO,'bo')} 題`:''}</p>`:''}`
+  +K.filter(s=>c[s].ofail||(c[s].on||[]).length||(c[s].bn||[]).length).map(s=>{const x=c[s],qs=[...new Set([...(x.ofail?[]:x.on||[]),...(x.bn||[])].map(d=>d[0]))].sort((a,b)=>a-b),f=(l,q,i)=>{const d=(l||[]).find(z=>z[0]===q);return d?w(d[i]):null;};return `<div style="border-top:1px solid var(--line);padding:8px 0"><b>${s} 號 ${esc(nm[s]||'')}</b>${x.ofail?'<div class="note" style="margin:0">現用讀法讀錯或讀不到，新讀法有讀到</div>':''}${qs.map(q=>`<div class="note" style="margin:0">第 ${q+1} 題：${[f(x.on,q,2)??f(x.bn,q,2),!x.ofail&&x.on?f(x.on,q,1):null,f(x.bn,q,1)].map((v,i)=>v&&['新讀法 ','現用讀法 ','原本紀錄 '][i]+v).filter(Boolean).join('，')}</div>`).join('')}</div>`;}).join('');}
 function addLog(r,fname){const e=E();compare(r,e);e.und=e.und||[];
   const el=document.createElement('button');el.type='button';el.className='item'+(r.ok?'':' err');
   if(!r.ok){el.innerHTML=`${r.img?`<img src="${r.img}" alt="">`:'<img alt="">'}<div><div class="t">沒有讀到</div><div class="s">${esc(r.reason)}</div><div class="s">${esc(fname)}</div></div><span></span>`;$('#log').prepend(el);return null;}
