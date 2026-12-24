@@ -1,302 +1,103 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-NnNSfoHciv1jdPMJNhlEPZYBbJnox9hMNQDclgk4A5I=' 'sha256-bi5u0TWYTCJ4qtTNj0V/tiVKxSxV+FuTuTPEsuCrWxg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-NnNSfoHciv1jdPMJNhlEPZYBbJnox9hMNQDclgk4A5I=' 'sha256-r/TuB3SeFEKRfnpfi3VtVqk1E7e0E9ton+77tS6Y5XQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>手機讀卡機</title>
+<title>讀卡機</title>
 <meta name="claude:search" content="用手機拍照批改畫卡答案卡的讀卡工具，像學校的讀卡機。可下載 A5 的 60 題 A–D 單選答案卡，分班級管理名單與多場考試，連續掃描或上傳照片自動辨識座號與作答並算分。成績頁有分數分布柱狀圖、每題答對率與鑑別度，可匯出分頁的 Excel。">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <meta name="apple-mobile-web-app-title" content="手機讀卡機">
-<meta name="theme-color" content="#16181d">
+<meta name="theme-color" content="#0f766a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE 實用、俐落，像老師桌上的批改工具
-   IDEA 答案卡本身：白紙、黑色定位塊、鉛筆畫記、紅筆批改
-   PICTURE 每個分頁的主角就是工作本身：答案卡、答案格、掃描結果、成績表與分布圖
-   COLOUR 紙白 + 墨黑，紅筆 #d62839 當重點，鉛筆灰當輔助；夜間是黑板般的深灰
-   TYPE Noto Sans TC 900 標題 / 400 內文；LAYOUT 單欄、頂部分頁與考試選單，手機優先 */
-:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#141619);--card:light-dark(#fff,#1e2125);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#62676f,#9aa0a8);--line:light-dark(#dcdad3,#30343a);--red:light-dark(#d62839,#ff5a68);--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#b45309,#f0a54a);--soft:light-dark(#efede7,#262a2f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow-x:clip}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
-h2{font-size:22px;font-weight:900;margin:24px 0 6px;line-height:1.2}
-.note{color:var(--mute);font-size:14px;margin:4px 0 14px}
-.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);font-weight:700}
-.btn.pri{background:var(--ink);color:var(--bg)}.btn.red{border-color:var(--red);color:var(--red)}.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.field{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.field input,.field textarea,.field select{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.w{color:var(--warn)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--ink:#1f2529;--sub:#5d666d;--p:#0f766a;--t:#e6f2ef;--l:#c4dbd6;--r:#d3261f;--bg:#fff;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#eceeee;--sub:#a7afb3;--p:#74cfc0;--t:#223b37;--l:#35504b;--r:#f0564c;--bg:#1a1c1e;--on:#10201d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer}p,h1,h2{margin:0}
+:focus-visible{outline:3px solid #5b93ef;outline-offset:2px}
+main{max-width:440px;margin:auto;padding:0 22px 40px;min-height:calc(100dvh - 60px);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;min-height:56px;margin:4px -8px 0;color:var(--sub);font-size:15px;gap:4px}.top button{border:0;background:none;width:44px;height:44px;padding:0}.pg{flex:1;height:5px;background:var(--t);margin:0 8px;border-radius:3px}.pg i{display:block;height:100%;background:var(--p);border-radius:3px;transition:width .35s}
+h1{font-size:28px;line-height:1.35;margin:18px 0 6px;text-wrap:balance}.n{color:var(--sub);font-size:16px}.gr{flex:1;min-height:24px}
+.go{width:100%;min-height:58px;border:0;border-radius:8px;background:var(--p);color:var(--on);font-size:19px;font-weight:700;margin-top:12px}.go:disabled{opacity:.35}.go:active{transform:scale(.985)}.al{width:100%;min-height:50px;border:1.5px solid var(--p);border-radius:8px;background:none;color:var(--p);font-weight:700;margin-top:10px}.lk{border:0;background:none;color:var(--p);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0;align-self:flex-start}
+.st{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--l)}.st b{font-size:19px;display:block}.st .c{width:40px;height:40px;border:2px solid var(--l);border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--sub)}.st.on .c{background:var(--p);border-color:var(--p);color:var(--on)}.st.ok .c{border-color:var(--p);color:var(--p)}.st:not(.on):not(.ok) b{color:var(--sub);font-weight:500}
+label{display:block;font-weight:700;margin-top:24px}input[type=text],textarea{width:100%;min-height:56px;border:1.5px solid var(--p);border-radius:8px;background:none;color:inherit;padding:8px 14px;font:inherit;font-size:20px;margin-top:8px}
+.sp{display:flex;align-items:center;gap:20px;margin-top:10px}.sp button{width:56px;height:56px;border:1.5px solid var(--p);border-radius:8px;background:none;font-size:28px;line-height:1}.sp b{font-size:42px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+.ch{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.ch button{min-height:52px;padding:4px 20px;border:1.5px solid var(--l);border-radius:8px;background:none}.ch [aria-pressed=true]{border:2.5px solid var(--p);background:var(--t);font-weight:700}
+.kg{margin-top:14px;border-top:1px solid var(--l)}.kg div{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--l);padding:5px 0}.kg span{width:34px;font-weight:700;color:var(--p);text-align:right;margin-right:8px}.kg button{flex:1;height:44px;border:1.5px solid var(--l);border-radius:24px;background:none;padding:0}.kg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.cd{margin:22px auto 6px;width:210px;border:1.5px solid var(--l);background:#fff;padding:14px 12px;color:#0f766a}.cd svg{display:block;width:100%}
+.cam{margin:12px -22px 0;background:#101214;color:#fff;flex:1;min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px;text-align:center}.fr{width:190px;height:262px;border:3px solid #fff;border-radius:6px;background:#f7f8f8;padding:16px;transition:border-color .2s}.fr.y{border-color:#35cf8e;box-shadow:0 0 0 5px #35cf8e55}.rb{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:#e5322b}.rb:active{transform:scale(.93)}
+.big{display:flex;align-items:baseline;gap:14px;margin:8px 0 4px}.big b{font-size:72px;line-height:1.1;font-variant-numeric:tabular-nums}.br{height:10px;background:var(--t);border-radius:3px;overflow:hidden}.br i{display:block;height:100%;background:var(--r)}h2{font-size:20px;margin:32px 0 4px}.w{display:grid;grid-template-columns:70px 1fr 62px;gap:12px;align-items:center;padding:9px 0}.w span:last-child{text-align:right;font-size:15px;color:var(--sub)}
+details{border-top:1px solid var(--l)}details:last-of-type{border-bottom:1px solid var(--l)}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;min-height:54px;align-items:center}summary::-webkit-details-marker{display:none}summary b{font-size:20px;font-variant-numeric:tabular-nums}details p{padding:0 0 14px;color:var(--sub)}
+.ex{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--l);background:none;min-height:68px;padding:8px 0}.ex:last-of-type{border-bottom:1px solid var(--l)}.ex small{display:block;color:var(--sub);font-size:15px}
+.ct{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.ct button{border:1.5px solid var(--l);border-radius:8px;background:none;padding:12px;text-align:left}.ct [aria-pressed=true]{border:2.5px solid var(--p);background:var(--t);padding:11px}.ct svg{display:block;width:100%;margin-bottom:10px}.ct b{display:block;font-size:19px}.ct span{color:var(--sub);font-size:15px;line-height:1.45;display:block}.ct button:disabled svg{opacity:.45}
+
+.tg{display:inline-block;font-size:14px;padding:1px 9px;border-radius:4px;background:var(--t);color:var(--p);font-weight:700;margin-top:4px}.tg.w{background:none;border:1.5px solid var(--r);color:var(--r)}
+.nx{border:2px solid var(--p);border-radius:8px;padding:16px;margin-top:14px;background:var(--t)}.nx b{font-size:20px;display:block}.nx .go{margin-top:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}.g2 button{min-height:84px;border:1.5px solid var(--l);border-radius:8px;background:none;text-align:left;padding:12px 14px;font-weight:700}.g2 small{display:block;color:var(--sub);font-weight:400;font-size:14px}
+.bkx{width:100%;text-align:left;border:1.5px solid var(--l);border-radius:8px;background:none;padding:14px 16px;margin-top:10px;min-height:64px}.bkx[aria-pressed=true]{border:2.5px solid var(--p);background:var(--t);padding:13px 15px}.bkx b{display:block;font-size:19px}.bkx small{color:var(--sub);font-size:15px}
+.wn{border-left:0;border:1.5px solid var(--r);border-radius:8px;padding:12px 14px;margin-top:12px}.wn b{color:var(--r)}.wn .lk{color:var(--ink)}.sm{display:flex;justify-content:space-between;gap:10px;margin-top:10px}.sm button{border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:16px}
+.dn{width:88px;height:88px;border-radius:50%;background:var(--p);color:var(--on);display:grid;place-items:center;margin:60px auto 10px}.sw2{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:8px}.sw2 input{width:24px;height:24px;accent-color:var(--p)}
+:root{--card:var(--bg);--line:var(--l);--red:var(--r);--mute:var(--sub);--soft:var(--t);--ok:var(--p);--warn:var(--r)}
+[hidden]{display:none!important}main{min-height:100dvh;padding-bottom:max(30px,env(safe-area-inset-bottom));display:block}section{display:none;flex-direction:column;min-height:calc(100dvh - 40px)}section.on{display:flex}
+.top{margin:0 -10px}h1{margin-top:20px}.top+h1{margin-top:14px}h2{margin-top:32px}.note{color:var(--sub);font-size:16px;margin:8px 0 0}.note:empty{display:none}input[type=text],input:not([type]),input[type=number],input[type=date],select{width:100%;min-height:54px;border:1.5px solid var(--p);border-radius:8px;background:var(--bg);color:inherit;font-size:18px;padding:8px 14px;margin-top:8px}textarea{font-size:17px}select{appearance:auto}
+.big1{min-height:84px;font-size:23px;margin-top:18px}.rd{border-color:var(--r)!important;color:var(--r)!important}a.go,a.al,label.al{display:grid;place-items:center;text-decoration:none;cursor:pointer}label.al{margin-top:16px}
+.tip{border:1px solid var(--l)!important;border-radius:8px;padding:0 14px;margin-top:14px}.tip>summary{font-weight:700;min-height:54px}.tip>summary::after{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 12px;flex:none}.tip[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}.tip>:last-child{margin-bottom:14px}.tip label{margin-top:12px}.tip>label:first-of-type{margin-top:2px}
+.ex{gap:12px;cursor:pointer;font-weight:400;margin:0}.ex>span:last-child:not(:first-child){white-space:nowrap;color:var(--sub);text-align:right}.ex .w{color:var(--r);font-size:15px;display:block}.ex.l{min-height:50px;cursor:default}
+/* 對話視窗與沿用的小元件 */
+.btn{min-height:52px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--p);background:none;color:var(--p);font-weight:700;display:inline-grid;place-items:center;margin:0;cursor:pointer}.btn.pri{background:var(--p);color:var(--on)}.btn.red{border-color:var(--r);color:var(--r)}.btn.sm{min-height:46px;padding:6px 14px;font-size:16px}.btn:disabled{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.field{display:block;font-weight:700;margin-top:18px}.panel{border:1.5px solid var(--l);border-radius:8px;padding:14px;margin-top:14px}.cap{color:var(--sub);font-size:16px}
+.dlg{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:flex-end;justify-content:center}.dlg.on{display:flex}.sheet{background:var(--bg);width:min(480px,100%);max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:22px 22px max(26px,env(safe-area-inset-bottom))}.sheet h3{margin:0;font-size:23px;line-height:1.35}.sheet>.row:last-child,.sheet .row:has(>.btn.pri){margin-top:18px}.sheet>.row:not(:first-child)>.btn,.sheet div .row>.btn{flex:1 1 40%}.sheet img{display:block;width:100%;border-radius:6px;margin:14px 0}
+.ans{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px}.ans button{min-height:54px;border-radius:8px;border:1.5px solid var(--l);background:none;padding:2px;font-size:15px;line-height:1.3}.ans button.x{border:2px solid var(--r);color:var(--r)}.ans button.m{border:2px dashed var(--r);color:var(--r)}.ans small{display:block;font-size:13px}
+.dup{border:0;border-bottom:1px solid var(--l);padding:20px 0;display:grid;gap:12px}.dup>b{font-size:20px;line-height:1.35}.dup img{width:100%;border-radius:6px;background:var(--t)}.dup .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dup .un,.dup .us{margin-top:0}.dup details{border:1px solid var(--l);border-radius:8px;padding:0 14px}.dup details[open]{padding-bottom:14px}.dup summary{font-weight:700;min-height:50px}
+/* 掃描 */
+.cam{position:relative;min-height:430px;padding:20px 0 0;overflow:hidden}.fr{padding:0;width:170px;height:auto;overflow:hidden;background:#fff}.fr svg{display:block;width:100%;height:auto}.cb{margin:14px 0 4px}.cb p{font-size:15px;margin:6px 22px 0}.sm{width:100%;padding:0 22px 8px}.sm label{margin:0;font-weight:400;font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:grid;place-items:center;cursor:pointer}.rb:disabled{opacity:.4}
+.prog{height:6px;border-radius:3px;background:var(--t);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
+.mk{display:flex;align-items:center;gap:12px;min-height:52px;font-weight:400;margin-top:8px}.mk input,.ck input{width:24px;height:24px;accent-color:var(--p);margin:0;min-height:0}.ck{display:flex;align-items:center;gap:10px;font-weight:400}
+.log{display:grid;margin-top:6px}.item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;border:0;border-top:1px solid var(--l);background:none;text-align:left;padding:10px 0;width:100%}.item img{width:48px;height:60px;object-fit:cover;border-radius:4px;background:var(--t)}.item .t{font-weight:700}.item .s{font-size:15px;color:var(--sub)}.item .sc{font-size:22px;font-weight:700}.item.err .t,.item .s.w{color:var(--r);display:block;padding:0}
+.live{position:fixed;inset:0;z-index:15;background:#000;display:none;flex-direction:column;color:#fff}.live.on{display:flex}.live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;margin:0;color:#fff}.live .info{display:grid;gap:2px;flex:1;min-width:0}.live .info span{font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.live .info b{font-size:20px}.live .info b span{font-size:20px;opacity:1}.lbtns{display:flex;gap:8px;flex:none}.live .top .lb{width:auto;height:auto;min-height:46px;min-width:88px;padding:8px 12px;border-radius:8px;border:1.5px solid #fff;color:#fff;font-weight:700;font-size:15px;white-space:nowrap}.live .top .lb.wh{background:#fff;color:#111}.live .top .lb.on{background:#ffd60a;border-color:#ffd60a;color:#000}.live .stage{position:relative;flex:1;min-height:0}.live video,.live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.live .bot{padding:10px 14px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px}.pill{justify-self:center;background:#fff;color:#111;border-radius:8px;padding:10px 20px;font-weight:700;font-size:18px;text-align:center;max-width:100%}.pill.ok{background:#35cf8e}.pill.warn{background:#f5b301}.livelast{font-size:16px;text-align:center;min-height:1.6em}.flash{animation:fl .35s}@keyframes fl{from{background:#18a058}to{background:#000}}
+/* 成績 */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;padding:4px 0 14px}.tile b{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}.tile span{color:var(--sub);font-size:15px}.hist{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:150px;margin-top:10px}.hist div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.hist i{display:block;width:100%;background:var(--p);border-radius:3px 3px 0 0}.hist .lo i{background:var(--r)}.hist b{font-size:14px;font-weight:400}.hx{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;border-top:1px solid var(--l);font-size:11px;color:var(--sub);text-align:center;padding-top:4px}
+.ia{display:grid;gap:10px;margin-top:12px}.iq{display:grid;grid-template-columns:34px 24px minmax(0,1fr) 50px;gap:8px;align-items:center;font-size:16px}.iq .bar{height:10px;border-radius:3px;background:var(--t);overflow:hidden}.iq .bar i{display:block;height:100%;background:var(--p)}.iq.low .bar i{background:var(--r)}.iq.low>b{color:var(--r)}.iq .d{grid-column:2/5;font-size:14px;color:var(--sub);margin-top:-8px}.iq .d .w{display:inline;color:var(--r);padding:0}
+.rep{overflow:auto;max-height:420px;margin-top:10px}.rep table{border-collapse:collapse;font-size:14px}.rep th,.rep td{padding:4px 6px;white-space:nowrap;text-align:center}.rep th{color:var(--sub);font-weight:500;position:sticky;top:0;background:var(--bg)}.rep td.nm{text-align:left}.rep tr.k td{background:var(--t);font-weight:700}.rep .g{display:inline-flex;margin-right:.6em}.rep .g i{font-style:normal;width:.95em;text-align:center;font-weight:700}.rep .g i.n{text-align:left;font-weight:500;overflow:visible}.rep .g i.x{color:var(--r)}.rep .g i.b{color:var(--sub)}
+.scroll{overflow-x:auto}.sum{border-collapse:collapse;font-size:15px;width:max-content;min-width:100%}.sum th,.sum td{padding:8px 10px;border-bottom:1px solid var(--l);white-space:nowrap;text-align:left}.sum .n{text-align:right;color:inherit;font-size:15px;font-variant-numeric:tabular-nums}.sum tfoot td{font-weight:700}
+.empty{color:var(--sub);padding:14px 0}.relbox{margin-top:12px}.relseg{display:grid;gap:10px;margin-top:8px}.relseg button{min-height:56px;border:1.5px solid var(--l);border-radius:8px;background:none;text-align:left;padding:8px 16px;font-size:18px}.relseg [aria-pressed=true]{border:2.5px solid var(--p);background:var(--t);font-weight:700}
+.kg .miss span{color:var(--r)}.kg .f5{border-bottom:2px solid var(--p)}.kg .on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}.stk{position:sticky;bottom:0;background:var(--bg);padding:4px 0 max(12px,env(safe-area-inset-bottom))}.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}.cg .field{margin-top:10px}.cardview{border:1.5px solid var(--l);background:#fff;margin-top:14px}.cardview svg{display:block;width:100%;height:auto}ol{padding-left:1.3em;margin:6px 0}li{margin:6px 0}
+@media(min-width:700px){main{max-width:520px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tg.w{display:inline-block;padding:1px 9px}.btn.sm{width:auto;display:inline-grid;margin-top:0;justify-content:center}.dup [data-who]{min-width:104px}.dup>.btn.red{justify-self:start}
+.shd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.shd .btn{flex:none;min-height:46px;padding:6px 16px}.ans div{display:grid;place-content:center;text-align:center;min-height:50px;border:1px solid var(--line);border-radius:8px;padding:2px;font-size:15px;line-height:1.3}.ans div.x,.ans div.m{color:var(--red);border-color:var(--red)}.ans div small{display:block;font-size:13px}.ans button.ed{background:var(--soft);font-weight:700;outline:2.5px solid var(--ink);outline-offset:-1px}.sfix{position:sticky;bottom:calc(-1*max(26px,env(safe-area-inset-bottom)));background:var(--bg);padding:8px 0 max(26px,env(safe-area-inset-bottom));margin-top:12px;border-top:1px solid var(--line)}.sfix .btn{flex:1}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<style>
-header{background:var(--ink);color:var(--bg)}
-header .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
-.logo{width:30px;height:42px;flex:none}
-header h1{font-size:22px;font-weight:900;margin:0;line-height:1.1}
-header p{margin:2px 0 0;font-size:13px;opacity:.75}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding-top:6px}
-.tabs a{display:grid;place-items:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:700;font-size:14px;line-height:1.25;text-align:center}
-.tabs a.on{background:var(--ink);color:var(--bg)}
-.tabs a small{font-size:11px;font-weight:500;opacity:.8}
-.exbar{display:flex;gap:8px;align-items:center;padding:6px 0 8px}
-.exbar label{font-size:13px;color:var(--mute);flex:none}
-.exbar select{flex:1;font-size:16px;font-weight:700;min-height:40px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card)}
-section{display:none;padding-bottom:60px}section.on{display:block}
-</style>
-<header><div class="wrap">
-<svg class="logo" viewBox="0 0 34 46" aria-hidden="true"><rect x="1" y="1" width="32" height="44" rx="2" fill="#fff"/><rect x="3" y="3" width="5" height="5" fill="#111"/><rect x="26" y="3" width="5" height="5" fill="#111"/><rect x="3" y="38" width="5" height="5" fill="#111"/><rect x="26" y="38" width="5" height="5" fill="#111"/><g fill="none" stroke="#888" stroke-width="1"><circle cx="11" cy="16" r="2.3"/><circle cx="17" cy="16" r="2.3"/><circle cx="23" cy="16" r="2.3"/><circle cx="11" cy="23" r="2.3"/><circle cx="23" cy="23" r="2.3"/><circle cx="11" cy="30" r="2.3"/><circle cx="17" cy="30" r="2.3"/></g><circle cx="17" cy="23" r="2.4" fill="#222"/><circle cx="23" cy="30" r="2.4" fill="#222"/><path d="M8 17l3 3 6-8" stroke="#d62839" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
-<div><h1>手機讀卡機</h1><p>拍照改畫卡・A5 答案卡・60 題 A–D 單選</p></div>
-</div></header>
-<nav><div class="wrap">
-<div class="tabs">
-<a href="#card" data-t="card">答案卡<small>印出來</small></a>
-<a href="#classes" data-t="classes">班級<small id="nCls"></small></a>
-<a href="#key" data-t="key">考試<small id="nKey"></small></a>
-<a href="#scan" data-t="scan">掃描<small id="nScan"></small></a>
-<a href="#results" data-t="results">成績<small>分析</small></a>
-</div>
-<div class="exbar"><label for="curEx">目前</label><select id="curEx"></select><button class="btn sm pri" id="newEx">＋ 新考試</button></div>
-</div></nav>
-
-<style>
-.cardview{background:#fff;border-radius:6px;box-shadow:0 1px 2px #0002,0 8px 30px #0001;max-width:420px;margin:0 auto;aspect-ratio:148/210}
-.cardview svg{width:100%;height:100%;display:block}
-.steps{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;padding-left:34px;position:relative;font-size:15px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700}
-</style>
-<section id="card"><div class="wrap">
-<h2>先印答案卡</h2>
-<p class="note">A5 大小，一張卡最多 60 題，小考只畫前面幾題就好。座號用畫卡的，掃描時會自動認出是誰。</p>
-<div class="row" style="margin-bottom:14px">
-<label class="field" style="flex:1 1 220px">印在卡上的標題（選填）<input id="cTitle" maxlength="20" placeholder="例如：○○補習班 理化"></label>
-<div class="row" style="align-self:end"><button class="btn pri" id="dlCard">下載 A5 答案卡</button><button class="btn" id="dlCard2">A4 一頁兩張</button></div>
-</div>
-<p class="note" id="dlMsg"></p>
-<div class="cardview" id="cardView"></div>
-<ol class="steps">
-<li>用 A5 紙印；手邊只有 A4 紙就選「A4 一頁兩張」，印好從中間裁開。縮放選「實際大小」或「符合頁面」都可以。</li>
-<li>學生用 2B 鉛筆或深色原子筆畫卡（螢光筆、淺粉紅等太淡的顏色不行），座號兩排都要畫（例如 7 號畫 0 和 7）。</li>
-<li>四個角的黑色方塊和左上角的黑色長條不要遮住，掃描靠它們對位。</li>
-</ol>
-</div></section>
-
-<style>
-.cls{display:grid;gap:10px;margin-bottom:12px}
-.cls .hd{display:flex;gap:8px;align-items:center}
-.cls .hd input{flex:1;font-size:18px;font-weight:900;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:6px 2px;min-height:44px}
-.cls textarea{font-size:15px}
-.cls details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
-.scroll{overflow-x:auto}
-.sum{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
-.sum th,.sum td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.sum td.n,.sum th.n{text-align:right;font-variant-numeric:tabular-nums}
-.sum tfoot td{font-weight:700}
-</style>
-<section id="classes"><div class="wrap">
-<h2>班級與名單</h2>
-<p class="note">每班一份名單，格式「座號 姓名」一行一位，每班各自從 01 開始編，不同班撞號沒關係。</p>
-<div id="clsList"></div>
-<button class="btn pri" id="addCls">＋ 新增班級</button>
-<h2>備份與還原</h2>
-<p class="note">所有資料都存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，記得先匯出備份檔。</p>
-<div class="row"><button class="btn" id="bkOut">匯出備份</button><label class="btn"><input type="file" accept=".json,application/json" id="bkIn" hidden>匯入備份</label></div>
-<p class="note" id="bkMsg"></p>
-</div></section>
-
-<style>
-.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:6px 14px;margin-top:14px}
-.kq{display:flex;align-items:center;gap:4px}
-.kq b{width:26px;text-align:right;font-size:14px;margin-right:4px;font-variant-numeric:tabular-nums}
-.kq button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--mute);padding:0}
-.kq button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.kq.miss b{color:var(--red)}
-</style>
-<section id="key"><div class="wrap">
-<h2>考試設定與標準答案</h2>
-<p class="note">直接點選，或在「快速輸入」一次打一串，例如 ABDC CBAD…（空格會略過，1234 也可以）。也可以畫一張標準答案卡拍起來。</p>
-<div class="panel">
-<div class="row">
-<label class="field" style="flex:2 1 200px">考試名稱<input id="kExam" placeholder="例如：第二次段考"></label>
-<label class="field" style="flex:1 1 140px">班級<select id="kCls"></select></label>
-</div>
-<label class="field" style="margin-top:10px">考試日期<input id="kDate" type="date"></label><p class="note" id="kDateN" style="margin:4px 0 0" aria-live="polite"></p>
-<label class="field" style="margin-top:10px">計分方式<select id="kMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考等級制（A++～C，題數不限）</option></select></label>
-<div id="capBox" class="panel" style="margin-top:10px;background:var(--soft)" hidden>
-<label class="field">等級標準<select id="capKind"><option value="auto">自動換算（115 年會考）</option><option value="own">自訂（這本題本專用）</option></select></label>
-<p class="note" style="margin:8px 0">下面是每個等級最少要答對幾題。0～<span id="cMinB">18</span> 題是 C。</p>
-<p class="note" id="capWarn" style="margin:0 0 8px;color:var(--red);font-weight:700" hidden></p>
-<label class="field" id="capTextWrap" style="margin-bottom:10px" hidden>一次貼上 6 個門檻（A++、A+、A、B++、B+、B）<input id="capText" autocomplete="off" placeholder="例如：29,28,27,23,18,12"></label>
-<div id="capIn" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px"></div>
-</div>
-<div class="row" style="margin-top:10px">
-<label class="field" style="flex:1 1 90px">題數<input id="kN" type="number" min="1" max="60" inputmode="numeric"></label>
-<div class="field" style="flex:1 1 90px">每題<strong id="kPer" style="color:var(--ink);font-size:18px;padding:8px 0">–</strong></div>
-</div>
-<label class="field" style="margin-top:10px">快速輸入<input id="kText" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD…"></label>
-<div class="row" style="margin-top:12px"><label class="btn"><input type="file" accept="image/*" id="kPhoto" hidden>拍標準答案卡</label><span class="note" id="kMsg" style="margin:0"></span></div>
-<div class="row" style="margin-top:12px"><label class="field" style="flex:1 1 200px">從其他考試複製標準答案<select id="kCopyFrom"></select></label><button class="btn" id="kCopy" style="align-self:end">複製</button></div>
-</div>
-<div class="panel" style="margin-top:14px"><b>考題資料（答案＋知識點）</b><p class="note" id="tagSt" style="margin:6px 0 10px"></p>
-<div class="row"><label class="btn pri"><input type="file" accept=".txt,text/plain" id="tagFile" hidden>選考題資料檔</label><button class="btn" id="tagBank">從雲端題庫選</button></div>
-<details style="margin-top:10px"><summary style="cursor:pointer;min-height:36px">或直接貼上文字</summary><textarea id="tagText" rows="5" style="width:100%;font-size:15px" aria-label="考題資料文字" placeholder="1|B|第4冊|力與壓力|浮力|重點說明|A:選 A 的錯因"></textarea><button class="btn sm" id="tagGo" style="margin-top:8px">匯入貼上的文字</button></details>
-<p class="note" id="tagMsg" style="margin:8px 0 0" aria-live="polite"></p></div>
-<div class="keygrid" id="keyGrid"></div>
-<div class="row" style="margin-top:24px"><button class="btn red" id="delEx">刪除這場考試</button></div>
-</div></section>
-
-<style>
-.livebtn{display:grid;place-items:center;text-align:center;gap:2px;width:100%;min-height:84px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:900;font-size:19px;margin-top:6px}
-.livebtn small{font-weight:400;font-size:13px;opacity:.9}
-.livebtn:disabled{background:var(--soft);border-color:var(--line);color:var(--mute)}
-.bigpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.bigpick label{display:grid;place-items:center;text-align:center;gap:2px;min-height:84px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-weight:900;font-size:18px;cursor:pointer;padding:10px}
-.bigpick small{font-weight:400;font-size:13px;opacity:.8}
-.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
-.log{display:grid;gap:8px;margin-top:10px}
-.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;cursor:pointer;text-align:left;width:100%}
-.item img{width:64px;height:84px;object-fit:cover;border-radius:6px;background:var(--soft)}
-.item .sc{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
-.item .t{font-weight:700}.item .s{font-size:13px;color:var(--mute)}
-.item.err{border-color:var(--red)}.item.err .t{color:var(--red)}
-.live{position:fixed;inset:0;z-index:15;background:#000;display:none;flex-direction:column;color:#fff}
-.live.on{display:flex}
-.live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
-.live .info{display:grid;gap:2px;flex:1;min-width:0}
-.live .info span{font-size:14px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.live .info b{font-size:20px;font-variant-numeric:tabular-nums}
-.lbtns{display:flex;gap:8px;flex:none}
-.lb{min-height:44px;min-width:92px;padding:8px 12px;border-radius:10px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
-.lb.wh{background:#fff;color:#111}
-.lb.on{background:#ffd60a;border-color:#ffd60a;color:#000}
-.live .stage{position:relative;flex:1;min-height:0}
-.live video,.live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.live .bot{padding:10px 14px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
-.pill{justify-self:center;background:#fff;color:#111;border-radius:999px;padding:10px 20px;font-weight:900;font-size:17px;text-align:center;max-width:100%}
-.pill.ok{background:#18a058;color:#fff}.pill.warn{background:#f5b301}
-.livelast{font-size:14px;text-align:center;opacity:.85;min-height:1.5em}
-.flash{animation:fl .35s}@keyframes fl{from{background:#18a058}to{background:#000}}
-</style>
-<section id="scan"><div class="wrap">
-<h2>掃描</h2>
-<div class="exp" style="margin-bottom:14px"><button class="btn pri" id="stGo">開始一場考試<small>選班級和題本，答案和知識點自動設定好</small></button></div>
-<p class="note" id="scanHint"></p>
-<p class="note" id="lackHint" hidden></p>
-<label class="note" style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)"><input type="checkbox" id="mkOn" style="width:22px;height:22px">這批是補考的答案卡</label>
-<p class="note" id="mkNote" style="color:var(--red);font-weight:700" hidden>補考模式：現在掃的卡都會標成「補考」，掃完記得取消勾選。</p>
-<button class="livebtn" id="liveGo">連續掃描<small id="liveSub">開鏡頭，對準就自動辨識，一張接一張</small></button>
-<div class="bigpick">
-<label><input type="file" accept="image/*" capture="environment" id="sCam" hidden>拍一張<small>開相機拍</small></label>
-<label><input type="file" accept="image/*" multiple id="sMany" hidden>選多張照片<small>一次改一整疊</small></label>
-</div>
-<div class="prog" id="prog" hidden><i></i></div>
-<p class="note">掃描結果會存進上方「目前」選的考試，換班前記得先切換。<br><b>連續掃描</b>：答案卡一張一張放到鏡頭下，看到綠色「已讀取」就換下一張。<b>拍一張</b>：補拍個別的卡。<b>選多張照片</b>：先用相機拍完整疊再一次上傳，事務機掃描的 JPG 也可以。<br>拍照時：光線充足、紙放平、四個角的黑色方塊都要入鏡。</p>
-<div class="log" id="log"></div>
-<div class="exp" style="margin-top:22px"><div class="relbox"></div><button class="btn pri" id="upGo2">掃完了，上傳成績給學生</button><p class="note" id="upMsg2" style="margin:0" aria-live="polite"></p></div>
-</div></section>
-
-<style>
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0 16px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.tile b{display:block;font-size:clamp(22px,6vw,30px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-.tile span{font-size:13px;color:var(--mute)}
-.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px 0}
-.hist div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
-.hist i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0}
-.hist .lo i{background:var(--red)}
-.hist b{font-size:13px;font-variant-numeric:tabular-nums}
-.hx{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:4px 10px 0;font-size:11px;color:var(--mute);text-align:center}
-table.res{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
-.res th,.res td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
-.res th{font-size:13px;color:var(--mute);font-weight:500}
-.res td.n{text-align:right;font-variant-numeric:tabular-nums}
-.res tbody tr{cursor:pointer}.res tbody tr:hover{background:var(--soft)}
-.big{font-weight:900;font-size:18px}
-.dup{border:2px solid var(--red);border-radius:12px;padding:12px;background:var(--card);display:grid;gap:10px;margin-bottom:10px}
-.dup .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.dup img{width:100%;border-radius:6px;background:var(--soft);aspect-ratio:3/4;object-fit:cover}
-.dup .cap{font-size:13px;color:var(--mute)}
-.ia{display:grid;gap:6px}
-.iq{display:grid;grid-template-columns:42px 30px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}
-.iq .bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.iq .bar i{display:block;height:100%;background:var(--ok)}
-.iq.low .bar i{background:var(--red)}.iq.low b{color:var(--red)}
-.iq .d{grid-column:2/5;font-size:12px;color:var(--mute);margin-top:-4px}
-.rep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;overflow:auto;max-height:460px}
-.rep table{border-collapse:collapse;font-size:14px}
-.rep th,.rep td{padding:3px 6px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
-.rep th{font-size:12px;color:var(--mute);font-weight:500;position:sticky;top:-8px;background:var(--card)}
-.rep tr.k td{background:var(--soft);font-weight:700}
-.rep td.nm{text-align:left}
-.rep .g{display:inline-flex;margin-right:.6em}.rep .g:last-child{margin-right:0}
-.rep .g i{font-style:normal;width:.95em;text-align:center;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}
-.rep .g i.n{text-align:left;font-weight:500;font-family:inherit;overflow:visible}.rep .g i.x{color:var(--red)}.rep .g i.b{color:var(--mute)}
-.rep tbody tr:nth-child(5n+6) td{border-bottom:1px solid var(--line)}
-.empty{padding:30px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
-.relbox{display:grid;gap:6px}.relseg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}.relseg button{min-height:46px;border:0;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;padding:4px}.relseg button+button{border-left:1.5px solid var(--ink)}.relseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.exp{display:grid;gap:8px}
-.exp .btn{text-align:left;display:grid;gap:0}
-.exp .btn small{font-weight:400;font-size:13px;color:var(--mute)}
-.exp .btn.pri small{color:inherit;opacity:.8}
-@media(max-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:8px 10px}table.res{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}.res.stack td.n{text-align:start}}
-</style>
-<section id="results"><div class="wrap">
-<h2 id="rTitle">成績</h2>
-<div class="exp" style="margin-bottom:12px"><div class="relbox"></div><button class="btn pri" id="upGo">上傳成績給學生<small id="upSub"></small></button><p class="note" id="upMsg" style="margin:0" aria-live="polite"></p><div class="row"><button class="btn sm" id="upOff" hidden>從學生頁面撤下這場</button><button class="btn sm" id="upWho" hidden></button></div></div>
-<div id="dups"></div>
-<div class="tiles" id="tiles"></div>
-<p class="note" id="mkStat" hidden>補考的同學有成績，但不列入平均、分布和答對率。</p>
-<h2 style="margin-top:4px" id="histH">成績分布</h2>
-<p class="note" style="margin-top:0" id="histNote">每一格 10 分，紅色是不及格（60 分以下）。</p>
-<div class="hist" id="hist"></div><div class="hx" id="hx"></div>
-<h2>個人成績</h2>
-<div id="rTable"></div>
-<h2>匯出</h2>
-<div class="exp">
-<button class="btn pri" id="xCls">下載 Excel：這一班歷次成績<small id="xClsSub">每場考試一頁，最後一頁是總表</small></button>
-<button class="btn" id="xName">下載 Excel：同名考試各班比較<small id="xNameSub">每個班一頁</small></button>
-<button class="btn" id="pRep">下載讀卡結果表 PDF<small>第一排標準答案，接著每位學生一排，答對印「．」、答錯印學生畫的答案</small></button>
-<button class="btn" id="pSlip">下載個人成績條 PDF<small>每位學生一條，有分數或等級和每題結果，印好剪開發下去</small></button>
-<div class="row"><button class="btn" id="dlCsv">下載這場 CSV</button><button class="btn" id="cpTsv">複製到 Excel</button><button class="btn red" id="clr">清除這場成績</button></div>
-</div>
-<p class="note" id="rMsg"></p>
-<h2>讀卡結果</h2>
-<p class="note" style="margin-top:0">「•」答對，紅色字母是答錯時畫的答案，「-」空白，「*」多畫；每 5 題一組。PDF 和 Excel 裡答對印成「.」。</p>
-<div class="row" style="margin-bottom:8px"><button class="btn sm" id="cpRep">複製文字版</button></div>
-<div class="rep" id="repPre"></div>
-<h2>每題答對率</h2>
-<div class="row" style="justify-content:space-between"><p class="note" style="margin:0">紅色是答對率低於 50% 的題目。鑑別度＝高分組答對率減低分組答對率（各取前後 27%），0.4 以上很好、0.2–0.4 尚可、0.2 以下建議檢討題目。</p><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="iaSort"> 依答對率排序</label></div>
-<div class="ia" id="ia" style="margin-top:10px"></div>
-</div></section>
-
-<style>
-.dlg{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
-.dlg.on{display:flex}
-.sheet{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px max(4vw,14px) 24px}
-.sheet h3{margin:0;font-size:20px;font-weight:900}
-.sheet img{width:100%;max-width:360px;display:block;margin:12px auto;border-radius:8px}
-.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px}
-.ans button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:14px;padding:4px;font-variant-numeric:tabular-nums}
-.ans button.r{border-color:var(--ok)}.ans button.x{border-color:var(--red);color:var(--red)}.ans button.m{border-color:var(--warn);color:var(--warn)}
-</style>
-<div class="live" id="live" role="dialog" aria-modal="true" aria-label="連續掃描">
-<div class="top"><div class="info"><span id="liveEx"></span><b>本次 <span id="liveN">0</span> 張</b></div><div class="lbtns"><button class="lb" id="liveTorch">補光 關</button><button class="lb wh" id="liveStop">結束掃描</button></div></div>
-<div class="stage"><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas></div>
-<div class="bot"><div class="pill" id="pill">請把答案卡放進畫面</div><div class="livelast" id="liveLast"></div></div>
-</div>
+<main>
+<section id="home"><h1>改考卷</h1><div id="hTop"></div><h2 id="hH">之前改過的</h2><div id="hList"></div><div class="g2"><button type="button" data-go="cls">班級<small>名單、QR code</small></button><button type="button" data-go="prt">印答案卡<small>空白卡、個人卡</small></button><button type="button" id="ana">全班分析<small>檢討、弱點、陷阱</small></button><button type="button" data-go="set">備份<small id="bkS0">匯出、匯入</small></button></div></section>
+<section id="n1"><div class="top"><button type="button" aria-label="上一步" data-go="home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pg fl" role="img" aria-label="第 1 步，共 4 步"><i style="width:25%"></i></div><span class="fl">1 / 4</span><span class="ed" hidden></span></div><h1>哪一班，考哪一份？</h1><label>班級</label><div class="ch" id="nC"></div><label>題本</label><div id="nB"></div><p class="note" id="nM" role="status"></p><button type="button" class="lk" id="nR">更新題庫</button><button type="button" class="lk" id="nK">不用題本，自己輸入答案</button><div class="gr"></div><div class="stk"><button type="button" class="go" id="nGo">開始掃描</button></div></section>
+<section id="key"><div class="top"><button type="button" aria-label="返回" data-go="@key"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>返回</span></div><h1>考試和標準答案</h1><label for="kExam">考試名稱</label><input id="kExam" autocomplete="off" placeholder="例如 第三章小考"><label class="al"><input type="file" accept="image/*" id="kPhoto" hidden>拍標準答案卡，自動填入</label><p class="note" id="kMsg" role="status"></p>
+<details class="tip"><summary>用打字，或沿用之前的答案</summary><label for="kText">一次打一串</label><input id="kText" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="例如 ABDC CBAD"><label for="kCopyFrom">沿用之前的考試</label><select id="kCopyFrom"></select><button type="button" class="al" id="kCopy">複製答案</button></details>
+<details class="tip" id="tagBox"><summary>題本，或知識點資料</summary><p class="note" id="tagSt"></p><button type="button" class="al" id="tagBank">從雲端題庫選</button><label class="al"><input type="file" accept=".txt,text/plain" id="tagFile" hidden>選考題資料檔</label><label for="tagText">或直接貼上文字</label><textarea id="tagText" rows="4" placeholder="1|B|第4冊|力與壓力|浮力|重點說明|A:選 A 的錯因"></textarea><button type="button" class="al" id="tagGo">匯入貼上的文字</button><p class="note" id="tagMsg" aria-live="polite"></p></details>
+<button type="button" class="ex" data-go="mode" style="margin-top:18px"><span><b id="kSum"></b><small>題數、計分方式、班級、日期</small></span><span>修改</span></button>
+<div class="kg" id="keyGrid"></div><div class="gr"></div><div class="stk"><button type="button" class="go" id="kGo"></button></div></section>
+<section id="mode"><div class="top"><button type="button" aria-label="返回" data-go="key"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>標準答案</span></div><h1>題數和計分方式</h1><label for="kN">幾題</label><div class="ch" id="kNs"></div><input id="kN" type="number" min="1" max="60" inputmode="numeric" aria-label="題數"><p class="note" id="kPer"></p><label for="kMode">計分方式</label><select id="kMode"><option value="pct">一般考試（百分制）</option><option value="cap">會考等級（A++ 到 C）</option></select>
+<div id="capBox" class="panel" hidden><label class="field" style="margin-top:0">等級標準<select id="capKind"><option value="auto">自動換算（115 年會考）</option><option value="own">自訂（這份題本專用）</option></select></label><p class="note">每個等級最少要答對幾題。0～<span id="cMinB">18</span> 題是 C。</p><p class="note" id="capWarn" style="color:var(--r);font-weight:700" hidden></p><label class="field" id="capTextWrap" hidden>一次貼上 6 個門檻（A++、A+、A、B++、B+、B）<input id="capText" autocomplete="off" placeholder="例如 29,28,27,23,18,12"></label><div id="capIn" class="cg"></div></div>
+<label for="kCls">班級</label><select id="kCls"></select><label for="kDate">考試日期</label><input id="kDate" type="date"><p class="note" id="kDateN" aria-live="polite"></p><div class="gr"></div><button type="button" class="go" data-go="key">好</button></section>
+<section id="scan"><div class="top"><button type="button" aria-label="上一步" data-go="@scan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pg fl" role="img" aria-label="第 2 步，共 4 步"><i style="width:50%"></i></div><span class="fl">2 / 4</span><span class="ed" hidden>考試</span></div><h1 id="sH"></h1><p class="n" id="sX"></p><p class="n" id="scanHint"></p><p class="note rd" id="mkNote" style="font-weight:700" hidden>現在掃的卡都會標成「補考」，不算進平均。</p>
+<div class="cam"><div class="fr" id="sArt"></div><div class="cb"><button type="button" class="rb" id="liveGo" aria-label="連續掃描"></button><p id="liveSub">按一下開始連續掃描</p></div><div class="sm"><label><input type="file" accept="image/*" capture="environment" id="sCam" hidden>拍一張</label><label><input type="file" accept="image/*" multiple id="sMany" hidden>選照片，一次改一疊</label></div></div>
+<label class="mk"><input type="checkbox" id="mkOn">這批是補考的答案卡</label><div class="prog" id="prog" hidden><i></i></div><div class="log" id="log"></div><div class="gr"></div><div class="stk"><button type="button" class="go" id="sGo"></button></div></section>
+<section id="chk"><div class="top"><button type="button" aria-label="上一步" data-go="@chk"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pg fl" role="img" aria-label="第 3 步，共 4 步"><i style="width:75%"></i></div><span class="fl">3 / 4</span><span class="ed" hidden>成績</span></div><h1>看一下有沒有問題</h1><div class="big" id="cBig"></div><p class="n" id="cOk"></p><div id="dups"></div><div id="cLack"></div><div class="gr"></div><button type="button" class="go" id="cGo"></button></section>
+<section id="pub"><div class="top"><button type="button" aria-label="上一步" data-go="@pub"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pg fl" role="img" aria-label="第 4 步，共 4 步"><i style="width:100%"></i></div><span class="fl">4 / 4</span><span class="ed" hidden>成績</span></div><h1>要讓學生看到什麼？</h1><p class="n" id="pN"></p><div class="relbox"></div><p class="n" style="margin-top:16px">還有別班或補考沒考完，就先選「只看成績」。之後隨時可以改。</p><p class="note" id="upMsg" style="font-weight:700" aria-live="polite"></p><div class="gr"></div><button type="button" class="go" id="upGo">上傳給學生和家長</button><p class="note" id="upSub" style="text-align:center"></p><button type="button" class="al" id="pLater">先不要上傳</button></section>
+<section id="done"><div class="dn"><svg viewBox="0 0 40 40" width="50" height="50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21l8 8L32 12"/></svg></div><h1 style="text-align:center">上傳好了</h1><p class="n" id="dM" style="text-align:center"></p><div class="gr"></div><button type="button" class="go" id="ana2">看全班分析</button><button type="button" class="al" data-go="home">回首頁</button></section>
+<section id="exam"><div class="top"><button type="button" aria-label="返回" data-go="home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>首頁</span></div><p class="n" id="eC"></p><h1 id="rTitle" style="margin-top:0"></h1><div class="big" id="eBig"></div><p class="n" id="mkStat" hidden>補考的同學有成績，但不算進平均。</p><div id="eTop"></div><div id="eRel"><div class="relbox"></div><p class="note" id="upMsg2" style="font-weight:700" aria-live="polite"></p></div>
+<h2>最多人錯的題目</h2><div id="eW"></div><details class="tip"><summary>更多統計</summary><div class="tiles" id="tiles"></div><b id="histH"></b><p class="note" id="histNote"></p><div class="hist" id="hist"></div><div class="hx" id="hx"></div></details><details class="tip"><summary>每一題的答對率</summary><label class="ck"><input type="checkbox" id="iaSort">依答對率排序</label><p class="note">紅色是答對率低於 50%。鑑別度 0.4 以上很好，0.2 以下建議檢討題目。</p><div class="ia" id="ia"></div></details><details class="tip"><summary>全班作答一覽</summary><p class="note">「•」答對，紅色字母是答錯時畫的答案，「-」空白，「*」多畫。</p><div class="rep" id="repPre"></div><button type="button" class="al" id="cpRep">複製文字版</button></details>
+<h2>每位學生</h2><p class="n">點一下，看答案卡或修改。</p><div id="rTable"></div><button type="button" class="go" data-go="dl" style="margin-top:26px">下載成績</button><button type="button" class="al" data-go="more">補考、改答案、刪除</button></section>
+<section id="more"><div class="top"><button type="button" aria-label="返回" data-go="exam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>成績</span></div><h1>還要做什麼？</h1><div style="margin-top:16px"><button type="button" class="ex" id="mMk"><span><b>掃補考的答案卡</b><small>加進這場考試，平均不計入</small></span><span></span></button><button type="button" class="ex" id="mSc"><span><b>再掃幾張</b><small>漏掃的，或讀錯要重掃的</small></span><span></span></button><button type="button" class="ex" id="mKey"><span><b>改答案、題數、日期</b><small>改完會重新算分</small></span><span></span></button><button type="button" class="ex" id="mUp"><span><b>重新上傳</b><small>更新學生和家長看到的內容</small></span><span></span></button><button type="button" class="ex" id="upOff"><span><b>從學生頁面撤下</b><small>學生暫時看不到這場</small></span><span></span></button><button type="button" class="ex" id="clr"><span><b>清除這場成績</b><small>只刪掃描結果，答案留著</small></span><span></span></button><button type="button" class="ex" id="delEx"><span><b>刪除這場考試</b><small>答案和成績都會刪掉</small></span><span></span></button></div></section>
+<section id="dl"><div class="top"><button type="button" aria-label="返回" data-go="exam"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>成績</span></div><h1>要下載哪一種？</h1><div style="margin-top:16px"><button type="button" class="ex" id="xCls"><span><b>Excel，這班歷次成績</b><small id="xClsSub"></small></span><span>下載</span></button><button type="button" class="ex" id="xName"><span><b>Excel，各班比較</b><small id="xNameSub"></small></span><span>下載</span></button><button type="button" class="ex" id="pSlip"><span><b>個人成績條 PDF</b><small>一人一條，剪下來發給學生</small></span><span>下載</span></button><button type="button" class="ex" id="pRep"><span><b>讀卡結果表 PDF</b><small>每位學生每題畫了什麼</small></span><span>下載</span></button><button type="button" class="ex" id="dlCsv"><span><b>CSV</b><small>只有這一場的資料</small></span><span>下載</span></button><button type="button" class="ex" id="cpTsv"><span><b>複製到 Excel</b><small>複製後，到試算表貼上</small></span><span>複製</span></button></div><p class="note" id="rMsg" role="status"></p></section>
+<section id="cls"><div class="top"><button type="button" aria-label="返回" data-go="home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>首頁</span></div><h1>班級</h1><div id="cList" style="margin-top:16px"></div><button type="button" class="go" id="addCls">新增班級</button></section>
+<section id="one"><div class="top"><button type="button" aria-label="返回" data-go="cls"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>班級</span></div><div id="clsList"></div><p class="note" id="clsMsg" role="status"></p></section>
+<section id="prt"><div class="top"><button type="button" aria-label="返回" data-go="home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>首頁</span></div><h1>要印哪一種答案卡？</h1><div style="margin-top:16px"><button type="button" class="ex" id="dlCard2"><span><b>空白卡，A4</b><small>一張紙兩份，從中間裁開</small></span><span>下載</span></button><button type="button" class="ex" id="dlCard"><span><b>空白卡，A5</b><small>一張紙一份</small></span><span>下載</span></button><div id="pCls"></div></div><p class="note" id="dlMsg" role="status"></p><label for="cTitle">印在卡上的標題，可以不填</label><input id="cTitle" maxlength="20" placeholder="例如 ○○補習班 理化"><details class="tip"><summary>看答案卡的樣子</summary><div class="cardview" id="cardView"></div></details><details class="tip"><summary>列印和畫卡的注意事項</summary><ol><li>縮放選「實際大小」或「符合頁面」都可以。</li><li>學生用深色筆或 2B 鉛筆，把圓圈塗滿。座號兩排都要畫，例如 7 號畫 0 和 7。</li><li>四個角的黑色方塊和左上角的長條不要遮住。</li></ol></details></section>
+<section id="set"><div class="top"><button type="button" aria-label="返回" data-go="home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>首頁</span></div><h1>備份</h1><p class="n">資料存在這支手機裡。換手機、清除瀏覽器資料之前，記得先匯出。</p><div style="margin-top:16px"><button type="button" class="ex" id="bkOut"><span><b>匯出備份</b><small id="bkS"></small></span><span>存檔</span></button><label class="ex"><span><b>匯入備份</b><small>會取代這支手機現在的資料</small></span><span>選檔案</span><input type="file" accept=".json,application/json" id="bkIn" hidden></label><button type="button" class="ex" id="upWho" hidden></button><button type="button" class="ex" id="oldUi"><span><b>打開舊版畫面</b><small>新畫面出問題時的備用，資料是同一份</small></span><span></span></button></div><p class="note" id="bkMsg" role="status"></p></section>
+</main><div hidden><select id="curEx"></select><button id="newEx"></button><i id="nCls"></i><i id="nKey"></i><i id="nScan"></i><p id="lackHint"></p></div>
+<div class="live" id="live" role="dialog" aria-modal="true" aria-label="連續掃描"><div class="top"><div class="info"><span id="liveEx"></span><b>本次 <span id="liveN">0</span> 張</b></div><div class="lbtns"><button class="lb" id="liveTorch">補光 關</button><button class="lb wh" id="liveStop">結束掃描</button></div></div><div class="stage"><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas></div><div class="bot"><div class="pill" id="pill">請把答案卡放進畫面</div><div class="livelast" id="liveLast"></div></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script>
 <script>/* qrcode-generator 2.0.4, MIT, (c) Kazuhiko Arase */
 var __q=(()=>{var F=Object.defineProperty;var V=Object.getOwnPropertyDescriptor;var q=Object.getOwnPropertyNames;var z=Object.prototype.hasOwnProperty;var tt=(a,w)=>{for(var g in w)F(a,g,{get:w[g],enumerable:!0})},et=(a,w,g,i)=>{if(w&&typeof w=="object"||typeof w=="function")for(let o of q(w))!z.call(a,o)&&o!==g&&F(a,o,{get:()=>w[o],enumerable:!(i=V(w,o))||i.enumerable});return a};var nt=a=>et(F({},"__esModule",{value:!0}),a);var gt={};tt(gt,{default:()=>at,qrcode:()=>U,stringToBytes:()=>ht});var U=function(a,w){let o=a,l=j[w],e=null,t=0,u=null,x=[],y={},d=function(r,c){t=o*4+17,e=(function(n){let f=new Array(n);for(let s=0;s<n;s+=1){f[s]=new Array(n);for(let p=0;p<n;p+=1)f[s][p]=null}return f})(t),h(0,0),h(t-7,0),h(0,t-7),D(),P(),I(r,c),o>=7&&E(r),u==null&&(u=$(o,l,x)),m(u,c)},h=function(r,c){for(let n=-1;n<=7;n+=1)if(!(r+n<=-1||t<=r+n))for(let f=-1;f<=7;f+=1)c+f<=-1||t<=c+f||(0<=n&&n<=6&&(f==0||f==6)||0<=f&&f<=6&&(n==0||n==6)||2<=n&&n<=4&&2<=f&&f<=4?e[r+n][c+f]=!0:e[r+n][c+f]=!1)},_=function(){let r=0,c=0;for(let n=0;n<8;n+=1){d(!0,n);let f=O.getLostPoint(y);(n==0||r>f)&&(r=f,c=n)}return c},P=function(){for(let r=8;r<t-8;r+=1)e[r][6]==null&&(e[r][6]=r%2==0);for(let r=8;r<t-8;r+=1)e[6][r]==null&&(e[6][r]=r%2==0)},D=function(){let r=O.getPatternPosition(o);for(let c=0;c<r.length;c+=1)for(let n=0;n<r.length;n+=1){let f=r[c],s=r[n];if(e[f][s]==null)for(let p=-2;p<=2;p+=1)for(let A=-2;A<=2;A+=1)p==-2||p==2||A==-2||A==2||p==0&&A==0?e[f+p][s+A]=!0:e[f+p][s+A]=!1}},E=function(r){let c=O.getBCHTypeNumber(o);for(let n=0;n<18;n+=1){let f=!r&&(c>>n&1)==1;e[Math.floor(n/3)][n%3+t-8-3]=f}for(let n=0;n<18;n+=1){let f=!r&&(c>>n&1)==1;e[n%3+t-8-3][Math.floor(n/3)]=f}},I=function(r,c){let n=l<<3|c,f=O.getBCHTypeInfo(n);for(let s=0;s<15;s+=1){let p=!r&&(f>>s&1)==1;s<6?e[s][8]=p:s<8?e[s+1][8]=p:e[t-15+s][8]=p}for(let s=0;s<15;s+=1){let p=!r&&(f>>s&1)==1;s<8?e[8][t-s-1]=p:s<9?e[8][15-s-1+1]=p:e[8][15-s-1]=p}e[t-8][8]=!r},m=function(r,c){let n=-1,f=t-1,s=7,p=0,A=O.getMaskFunction(c);for(let B=t-1;B>0;B-=2)for(B==6&&(B-=1);;){for(let M=0;M<2;M+=1)if(e[f][B-M]==null){let T=!1;p<r.length&&(T=(r[p]>>>s&1)==1),A(f,B-M)&&(T=!T),e[f][B-M]=T,s-=1,s==-1&&(p+=1,s=7)}if(f+=n,f<0||t<=f){f-=n,n=-n;break}}},Z=function(r,c){let n=0,f=0,s=0,p=new Array(c.length),A=new Array(c.length);for(let b=0;b<c.length;b+=1){let C=c[b].dataCount,L=c[b].totalCount-C;f=Math.max(f,C),s=Math.max(s,L),p[b]=new Array(C);for(let R=0;R<p[b].length;R+=1)p[b][R]=255&r.getBuffer()[R+n];n+=C;let Q=O.getErrorCorrectPolynomial(L),S=K(p[b],Q.getLength()-1).mod(Q);A[b]=new Array(Q.getLength()-1);for(let R=0;R<A[b].length;R+=1){let Y=R+S.getLength()-A[b].length;A[b][R]=Y>=0?S.getAt(Y):0}}let B=0;for(let b=0;b<c.length;b+=1)B+=c[b].totalCount;let M=new Array(B),T=0;for(let b=0;b<f;b+=1)for(let C=0;C<c.length;C+=1)b<p[C].length&&(M[T]=p[C][b],T+=1);for(let b=0;b<s;b+=1)for(let C=0;C<c.length;C+=1)b<A[C].length&&(M[T]=A[C][b],T+=1);return M},$=function(r,c,n){let f=G.getRSBlocks(r,c),s=J();for(let A=0;A<n.length;A+=1){let B=n[A];s.put(B.getMode(),4),s.put(B.getLength(),O.getLengthInBits(B.getMode(),r)),B.write(s)}let p=0;for(let A=0;A<f.length;A+=1)p+=f[A].dataCount;if(s.getLengthInBits()>p*8)throw"code length overflow. ("+s.getLengthInBits()+">"+p*8+")";for(s.getLengthInBits()+4<=p*8&&s.put(0,4);s.getLengthInBits()%8!=0;)s.putBit(!1);for(;!(s.getLengthInBits()>=p*8||(s.put(236,8),s.getLengthInBits()>=p*8));)s.put(17,8);return Z(s,f)};y.addData=function(r,c){c=c||"Byte";let n=null;switch(c){case"Numeric":n=rt(r);break;case"Alphanumeric":n=ot(r);break;case"Byte":n=it(r);break;case"Kanji":n=st(r);break;default:throw"mode:"+c}x.push(n),u=null},y.isDark=function(r,c){if(r<0||t<=r||c<0||t<=c)throw r+","+c;return e[r][c]},y.getModuleCount=function(){return t},y.make=function(){if(o<1){let r=1;for(;r<40;r++){let c=G.getRSBlocks(r,l),n=J();for(let s=0;s<x.length;s++){let p=x[s];n.put(p.getMode(),4),n.put(p.getLength(),O.getLengthInBits(p.getMode(),r)),p.write(n)}let f=0;for(let s=0;s<c.length;s++)f+=c[s].dataCount;if(n.getLengthInBits()<=f*8)break}o=r}d(!1,_())},y.createTableTag=function(r,c){r=r||2,c=typeof c>"u"?r*4:c;let n="";n+='<table style="',n+=" border-width: 0px; border-style: none;",n+=" border-collapse: collapse;",n+=" padding: 0px; margin: "+c+"px;",n+='">',n+="<tbody>";for(let f=0;f<y.getModuleCount();f+=1){n+="<tr>";for(let s=0;s<y.getModuleCount();s+=1)n+='<td style="',n+=" border-width: 0px; border-style: none;",n+=" border-collapse: collapse;",n+=" padding: 0px; margin: 0px;",n+=" width: "+r+"px;",n+=" height: "+r+"px;",n+=" background-color: ",n+=y.isDark(f,s)?"#000000":"#ffffff",n+=";",n+='"/>';n+="</tr>"}return n+="</tbody>",n+="</table>",n},y.createSvgTag=function(r,c,n,f){let s={};typeof arguments[0]=="object"&&(s=arguments[0],r=s.cellSize,c=s.margin,n=s.alt,f=s.title),r=r||2,c=typeof c>"u"?r*4:c,n=typeof n=="string"?{text:n}:n||{},n.text=n.text||null,n.id=n.text?n.id||"qrcode-description":null,f=typeof f=="string"?{text:f}:f||{},f.text=f.text||null,f.id=f.text?f.id||"qrcode-title":null;let p=y.getModuleCount()*r+c*2,A,B,M,T,b="",C;for(C="l"+r+",0 0,"+r+" -"+r+",0 0,-"+r+"z ",b+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',b+=s.scalable?"":' width="'+p+'px" height="'+p+'px"',b+=' viewBox="0 0 '+p+" "+p+'" ',b+=' preserveAspectRatio="xMinYMin meet"',b+=f.text||n.text?' role="img" aria-labelledby="'+v([f.id,n.id].join(" ").trim())+'"':"",b+=">",b+=f.text?'<title id="'+v(f.id)+'">'+v(f.text)+"</title>":"",b+=n.text?'<description id="'+v(n.id)+'">'+v(n.text)+"</description>":"",b+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',b+='<path d="',M=0;M<y.getModuleCount();M+=1)for(T=M*r+c,A=0;A<y.getModuleCount();A+=1)y.isDark(M,A)&&(B=A*r+c,b+="M"+B+","+T+C);return b+='" stroke="transparent" fill="black"/>',b+="</svg>",b},y.createDataURL=function(r,c){r=r||2,c=typeof c>"u"?r*4:c;let n=y.getModuleCount()*r+c*2,f=c,s=n-c;return lt(n,n,function(p,A){if(f<=p&&p<s&&f<=A&&A<s){let B=Math.floor((p-f)/r),M=Math.floor((A-f)/r);return y.isDark(M,B)?0:1}else return 1})},y.createImgTag=function(r,c,n){r=r||2,c=typeof c>"u"?r*4:c;let f=y.getModuleCount()*r+c*2,s="";return s+="<img",s+=' src="',s+=y.createDataURL(r,c),s+='"',s+=' width="',s+=f,s+='"',s+=' height="',s+=f,s+='"',n&&(s+=' alt="',s+=v(n),s+='"'),s+="/>",s};let v=function(r){let c="";for(let n=0;n<r.length;n+=1){let f=r.charAt(n);switch(f){case"<":c+="&lt;";break;case">":c+="&gt;";break;case"&":c+="&amp;";break;case'"':c+="&quot;";break;default:c+=f;break}}return c},W=function(r){r=typeof r>"u"?2:r;let n=y.getModuleCount()*1+r*2,f=r,s=n-r,p,A,B,M,T,b={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},C={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},L="";for(p=0;p<n;p+=2){for(B=Math.floor((p-f)/1),M=Math.floor((p+1-f)/1),A=0;A<n;A+=1)T="\u2588",f<=A&&A<s&&f<=p&&p<s&&y.isDark(B,Math.floor((A-f)/1))&&(T=" "),f<=A&&A<s&&f<=p+1&&p+1<s&&y.isDark(M,Math.floor((A-f)/1))?T+=" ":T+="\u2588",L+=r<1&&p+1>=s?C[T]:b[T];L+=`
@@ -693,12 +494,57 @@ const exLabel=e=>C(e.classId).name+'・'+e.name;
 let dl=null;
 
 // 分頁
-const tabs=['card','classes','key','scan','results'];
-function route(){const t=tabs.includes(location.hash.slice(1))?location.hash.slice(1):(E().key.slice(0,E().n).some(Boolean)?'scan':'card');
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
-  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
-  if(t==='results')renderResults();if(t==='classes')renderClasses();if(t==='key')renderKey();}
+// ===== 新畫面：一頁只做一件事。讀卡、算分、上傳都沿用原本的程式 =====
+const VIEWS=['home','n1','key','mode','scan','chk','pub','done','exam','more','dl','cls','one','prt','set'],ALIAS={results:'exam',card:'prt',classes:'cls'};
+let FLOW=0,CI='',NB='',NCL='',ROSTER=0; // FLOW 1：正在改新的一份；0：回頭處理以前的考試
+try{if(!localStorage.getItem('omr-v2-old')&&localStorage.getItem(KEY))localStorage.setItem('omr-v2-old',localStorage.getItem(KEY));}catch(e){}
+const nStu=e=>Object.keys(e.stu).length,undN=e=>(e.und||[]).length,todoN=e=>undN(e)+e.dups.length+susOf(e).length,md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`;},keyLeft=e=>e.key.slice(0,e.n).filter(k=>!k).length,ph=e=>/^(新考試|第一次考試|未命名考試)$/.test(e.name),avgT=(st,e)=>st?st.avg+(isCap(e)?' 題':''):'';
+const lackOf=e=>nStu(e)||undN(e)?Object.keys(names(C(e.classId))).map(Number).filter(s=>!e.stu[s]).sort((a,b)=>a-b):[],newer=e=>e.pub&&((e.ed||0)>e.pub||Object.values(e.stu).some(s=>(s.t||0)>e.pub)),bkAt=()=>{try{return +localStorage.getItem('omr-bk-at')||0;}catch(e){return 0;}};
+const exRow=(a,b,g,r='')=>`<button type="button" class="ex" ${g}><span><b>${a}</b><small>${b}</small></span><span>${r}</span></button>`;
+function pick(id){S.cur=id;setMk(false);save();$('#log').innerHTML='';upSay('');renderExSel();}
+const upTo={key:()=>FLOW?'n1':'more',scan:()=>FLOW?(E().sheet?'n1':'key'):'exam',chk:()=>FLOW?'scan':'exam',pub:()=>FLOW?'chk':'exam'};
+function go(v){if(v[0]==='@')v=upTo[v.slice(1)]();if(location.hash==='#'+v)route();else location.hash=v;}
+let LASTV='';
+function route(){let t=location.hash.slice(1);t=ALIAS[t]||t;if(!VIEWS.includes(t))t='home';
+  if(t==='home'&&LASTV!=='home')FLOW=0;
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));if(LASTV!==t)scrollTo(0,0);LASTV=t;
+  document.querySelectorAll('.fl').forEach(x=>x.hidden=!FLOW);document.querySelectorAll('.ed').forEach(x=>x.hidden=!!FLOW);
+  const e=E();
+  if(t==='home')renderHome();if(t==='n1')renderNew();if(t==='key'||t==='mode')renderKey();if(t==='scan')renderScan();if(t==='chk'||t==='exam')renderResults();
+  if(t==='pub'){upSay('');$('#pN').textContent=`${C(e.classId).name}，${e.name}`;renderCloud();}
+  if(t==='exam'||t==='more')renderCloud();if(t==='more')$('#mUp').hidden=!nStu(e);if(t==='cls')renderList();if(t==='one')renderClasses();
+  if(t==='dl')$('#rMsg').textContent='';if(t==='prt'){$('#dlMsg').textContent='';$('#pCls').innerHTML=S.classes.map(c=>{const n=Object.keys(names(c)).length;return exRow(`個人卡，${esc(c.name)}`,n?`${n} 人，姓名、座號先印好`:'要先加上名單',`data-pc="${esc(c.id)}"`,'下載');}).join('');}
+  if(t==='set'){$('#bkS').textContent=bkAt()?`上次備份 ${md(bkAt())}`:'還沒備份過';$('#bkMsg').textContent='';}}
 addEventListener('hashchange',route);
+function renderHome(){const L=S.exams.filter(e=>nStu(e)||undN(e)||!keyLeft(e)).sort((a,b)=>exDate(b)-exDate(a)||b.created-a.created),w=L.find(e=>!e.pub&&(nStu(e)||undN(e))&&Date.now()-exAuto(e)<12096e5);
+  $('#hTop').innerHTML=(w?`<div class="nx"><p class="n">還差一步</p><b>${esc(w.name)}</b><p>${esc(C(w.classId).name)}，已改 ${nStu(w)+undN(w)} 張，學生還看不到</p><button type="button" class="go" data-ct="${esc(w.id)}">繼續</button></div><button type="button" class="al" id="nw">改一份新的</button>`:'<button type="button" class="go big1" id="nw">改一份新的</button>');
+  $('#hH').hidden=!L.length;$('#hList').innerHTML=L.map(e=>{const st=nStu(e)?stats(rowsOf(e),isCap(e)):null;return `<button type="button" class="ex" data-x="${esc(e.id)}"><span><b>${esc(e.name)}</b><small>${esc(C(e.classId).name)}，${md(exDate(e))}，${st?nStu(e)+' 張':'還沒掃描'}</small>${e.pub?`<span class="tg">${RN[relOf(e)]}</span>`:st?'<span class="tg w">還沒上傳</span>':''}</span><span>${st?'平均 '+avgT(st,e):'繼續'}</span></button>`;}).join('');
+  $('#bkS0').textContent=bkAt()?`上次 ${md(bkAt())}`:'還沒備份過';}
+// 第一步：班級和題本
+function renderNew(){if(!S.classes.some(c=>c.id===NCL))NCL=(S.classes.find(c=>c.id===E().classId)||S.classes[0]).id;
+  $('#nC').innerHTML=S.classes.map(c=>`<button type="button" data-nc="${esc(c.id)}" aria-pressed="${c.id===NCL}">${esc(c.name)}</button>`).join('')+'<button type="button" data-nc="">＋ 新增班級</button>';
+  $('#nB').innerHTML=BK.map(b=>{const o=S.exams.some(e=>e.classId===NCL&&e.sheet===b.id&&nStu(e));return `<button type="button" class="bkx" data-nb="${esc(b.id)}" aria-pressed="${b.id===NB}"><b>${esc(b.name)}</b><small>${+b.n} 題${o?'，這班考過了':''}</small></button>`;}).join('');
+  if(!BK.length)$('#nM').textContent='還沒有題本。按「更新題庫」讀取，或自己輸入答案。';const b=BK.find(x=>x.id===NB);$('#nGo').disabled=!b;$('#nGo').textContent=b?'開始掃描':'先選一份題本';}
+async function newBank(){const m=$('#nM');m.textContent='讀取題庫中';try{await bankLoad();m.textContent=BK.length?'題庫是最新的。':'題庫是空的，請在電腦的題庫網頁上傳題本。';}catch(x){m.textContent=BK.length?'目前連不上，先用上次存的題本，一樣可以掃描。':cloudErr(x).replace('沒有上傳成功：','');}if(LASTV==='n1')renderNew();}
+function renderScan(){const e=E(),n=nStu(e),u=undN(e),k=Object.keys(names(C(e.classId))).length;$('#sH').textContent=n+u?`已改 ${n}${k&&n<=k?' / '+k:''} 張${u?`，${u} 張待確認`:''}`:'把答案卡放在桌上';$('#sX').textContent=`${C(e.classId).name}，${e.name}`;$('#sGo').disabled=!(n+u);$('#sGo').textContent=n+u?(FLOW?'掃完了':'看成績'):'還沒有掃描';if(!$('#sArt').innerHTML)$('#sArt').innerHTML=OMRCard.svg({title:''});}
+// 成績頁和確認頁
+function renderMain(e,R,st,cap){const l=lackOf(e),big=st?`<b>${st.avg}</b><div>${cap?'平均答對題數':'班平均'}<p class="n">最高 ${st.max}，最低 ${st.min}</p></div>`:'';
+  $('#eC').textContent=`${C(e.classId).name}，${md(exDate(e))}，${R.length} 張`;$('#eBig').innerHTML=$('#cBig').innerHTML=big;$('#eRel').hidden=!e.pub;
+  const t=todoN(e);$('#eTop').innerHTML=(t?`<div class="wn"><b>${t} 件要確認</b><p>${[undN(e)?`${undN(e)} 張沒有座號`:'',e.dups.length?`${e.dups.length} 張座號重複`:'',susOf(e).length?`${susOf(e).length} 題看不準`:''].filter(Boolean).join('，')}</p><button type="button" class="al" data-go="chk">去確認</button></div>`:'')+(st&&!e.pub?'<button type="button" class="go" data-go="pub">上傳給學生和家長</button>':newer(e)?'<div class="nx"><b>成績有更改，還沒上傳</b><button type="button" class="go" data-go="pub">重新上傳</button></div>':'')+(!st&&!t?'<button type="button" class="go" data-go="scan">開始掃描</button>':'')+(l.length&&st?`<details class="tip"><summary>${l.length} 位還沒有成績</summary><p>${l.map(s=>esc(names(C(e.classId))[s])).join('、')}</p></details>`:'');
+  $('#cOk').textContent=t?'':l.length?'沒有要確認的卡。':'全部到齊，也沒有要確認的卡。';$('#cLack').innerHTML=l.length?`<div class="nx"><b>${l.length} 位還沒有成績</b><p>${l.map(s=>esc(names(C(e.classId))[s])).join('、')}</p><p class="n">缺考的同學，補考後再掃進來就好。</p></div>`:'';
+  const stop=undN(e)+e.dups.length;$('#cGo').disabled=!FLOW?false:stop>0||!st;$('#cGo').textContent=!FLOW?'回成績':stop?`還有 ${stop} 張要先確認`:t?'其他先不管，下一步':'沒問題，下一步';
+  const Q=reg(R),W=st?items(e,R).filter(i=>e.key[i.q]).map(i=>({q:i.q,w:Q.length-i.cnt[e.key[i.q]]})).filter(i=>i.w).sort((a,b)=>b.w-a.w||a.q-b.q).slice(0,5):[];
+  $('#eW').innerHTML=W.length?W.map(i=>`<div class="w"><span>第 ${i.q+1} 題</span><div class="br"><i style="width:${i.w/Q.length*100}%"></i></div><span>${i.w} 人錯</span></div>`).join(''):`<p class="n">${st?'沒有人答錯。':'還沒有成績。'}</p>`;}
+const stuRows=(e,R,nms,cap)=>R.map(r=>{const f=[flags(r.g,r.mk),isNew(nms,r.s)?'不在名單，點這裡補姓名':''].filter(Boolean).join('、');return `<button type="button" class="ex" data-seat="${r.s}"><span><b>${esc(r.nm||r.s+' 號')}</b><small>${r.nm?r.s+' 號，':''}答對 ${r.g.ok} / ${e.n}</small>${f?`<span class="w" style="display:block;padding:0">${f}</span>`:''}</span><span style="color:var(--ink)"><b style="font-size:22px">${big(r.g,e)}</b></span></button>`;}).join('');
+// 班級
+function renderList(){$('#cList').innerHTML=S.classes.map(c=>exRow(esc(c.name),`${Object.keys(names(c)).length} 位學生`,`data-ci="${esc(c.id)}"`)).join('');}
+// 名單可以只貼姓名，座號接著往下編；有寫座號的照原本的
+function fixRoster(t){const L=t.split('\n').map(l=>l.replace(/\t/g,' ').trim()).filter(Boolean),P=L.map(l=>{const m=l.match(/^(\d{1,3})[\s,、.:：]+(.+)$/);return m?[+m[1],m[2].trim()]:/^\d+$/.test(l)?[+l,'']:[0,l];}),any=P.some(p=>p[0]);if(P.every(p=>p[0]&&p[1]))return t;let n=any?Math.max(...P.map(p=>p[0])):0;return P.filter(p=>p[1]).map(p=>`${p[0]||++n} ${p[1]}`).join('\n');}
+function renderClasses(){const c=S.classes.find(x=>x.id===CI);if(!c){if(LASTV==='one')go('cls');return;}const sm=classSummary(c),n=Object.keys(names(c)).length,seen={},dupS=[];(c.roster||'').split('\n').forEach(l=>{const m=l.trim().match(/^(\d+)[\s,、.:：\t]+(.+)$/);if(m){if(seen[+m[1]])dupS.push(+m[1]);seen[+m[1]]=1;}});
+  $('#clsList').innerHTML=`<div data-c="${esc(c.id)}"><h1>${esc(c.name)}</h1><details class="tip"${ROSTER||!n?' open':''} id="rosBox"><summary>名單，${n} 位學生</summary><label>班級名稱<input data-k="name" value="${esc(c.name)}" maxlength="40"></label><label>學生<textarea rows="9" data-k="roster" placeholder="王小明&#10;李大華">${esc(c.roster)}</textarea></label><p class="note">一行一位，可以從 Excel 貼上。沒寫座號會照順序自動編。</p>${dupS.length?`<p class="note rd" style="font-weight:700">${[...new Set(dupS)].join('、')} 號出現兩次，請檢查。</p>`:''}<button type="button" class="al" data-act="ok">好了</button></details>
+  <div style="margin-top:18px">${exRow('學生、家長 QR code','列印，或遺失時換新的','data-act="qr"')}${exRow('印個人答案卡','姓名、座號都先印好','data-act="cards"')}${exRow('下載歷次成績 Excel',`${sm.ex.length} 場考試，最後一頁是總表`,'data-act="xls"')}${exRow('刪除這個班','名單和成績都會刪掉','data-act="del"')}</div>
+  ${sm.ex.length&&sm.rows.length?`<h2>歷次成績</h2><div class="scroll"><table class="sum"><thead><tr><th class="n">座號</th><th>姓名</th>${sm.ex.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}<th class="n">平均</th></tr></thead><tbody>${sm.rows.map(r=>`<tr><td class="n">${r.s}</td><td>${esc(r.nm)}</td>${r.sc.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td class="n">${r.avg??'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>班平均</td>${sm.colAvg.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>`:''}</div>`;}
+
 
 // 目前考試選單
 function renderExSel(){
@@ -707,11 +553,11 @@ function renderExSel(){
   const orphan=S.exams.filter(e=>!S.classes.some(c=>c.id===e.classId));if(orphan.length)h+=`<optgroup label="未指定班級">${orphan.map(e=>`<option value="${e.id}">${esc(exLabel(e))}</option>`).join('')}</optgroup>`;
   sel.innerHTML=h;sel.value=E().id;updateNav();}
 $('#curEx').addEventListener('change',e=>{setTimeout(renderCloud);$('#upMsg2').textContent='';$('#tagMsg').textContent='';S.cur=e.target.value;setMk(false);save();$('#log').innerHTML='';updateNav();route();});
-function updateNav(){const e=E(),f=e.key.slice(0,e.n).filter(Boolean).length;
+function updateNav(){if(LASTV==='scan')renderScan();const e=E(),f=e.key.slice(0,e.n).filter(Boolean).length;
   $('#nCls').textContent=S.classes.length+' 班';
   $('#nKey').textContent=f===e.n?e.n+' 題':f?`${f}/${e.n} 題`:'未設定';
   $('#nScan').textContent=Object.keys(e.stu).length+' 張';
-  $('#scanHint').textContent=`存到：${exLabel(e)}。`+(f===e.n?(isCap(e)?`會考等級制 ${e.n} 題，看答對題數和等級。`:`${e.n} 題，每題 ${per(e)} 分。`):'標準答案還沒設定完整，掃描結果會先保留，設定好會自動重新計分。');
+  $('#scanHint').textContent=f===e.n?'':'標準答案還沒設定完整，掃完再補也可以，會自動重新算分。';
   const have=Object.keys(e.stu),lack=have.length?Object.keys(names(C(e.classId))).filter(s=>!e.stu[s]).sort((a,b)=>a-b):[];
   $('#lackHint').hidden=!lack.length;$('#lackHint').textContent=lack.length?`名單上還沒有成績：${lack.join('、')} 號。補考後選同一場考試，掃描就會加進來。`:'';}
 $('#newEx').addEventListener('click',()=>newExamDlg());
@@ -777,24 +623,17 @@ function classSummary(c){
   const colAvg=ex.map((e,i)=>{const v=ex[i]&&isCap(e)?reg(rowsOf(e)).map(r=>r.g.ok):reg(rowsOf(e)).map(r=>r.g.score);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10+(isCap(e)?' 題':''):null;});
   return {ex,rows,colAvg};
 }
-function renderClasses(){
-  $('#clsList').innerHTML=S.classes.map(c=>{const sm=classSummary(c);
-    return `<div class="panel cls" data-c="${c.id}"><div class="hd"><input value="${esc(c.name)}" data-k="name" aria-label="班級名稱"><button class="btn sm red" data-act="del">刪除</button></div>
-    <label class="field">名單（${Object.keys(names(c)).length} 人）<textarea rows="4" data-k="roster" placeholder="1 王小明&#10;2 林小華">${esc(c.roster)}</textarea></label>
-    <details><summary>歷次成績總表（${sm.ex.length} 場考試）</summary>${sm.ex.length&&sm.rows.length?`<div class="scroll"><table class="sum"><thead><tr><th class="n">座號</th><th>姓名</th>${sm.ex.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}<th class="n">平均</th></tr></thead><tbody>${sm.rows.map(r=>`<tr><td class="n">${r.s}</td><td>${esc(r.nm)}</td>${r.sc.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td class="n">${r.avg??'–'}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>班平均</td>${sm.colAvg.map(v=>`<td class="n">${v??'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>`:'<p class="note">還沒有成績。</p>'}
-    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="xls">下載這班 Excel</button></div></details>
-    <button class="btn sm pri" data-act="cards" style="justify-self:start">印這班的個人答案卡</button><button class="btn sm" data-act="qr" style="justify-self:start">學生、家長 QR code（列印、作廢重發）</button></div>`;}).join('');
-}
 $('#clsList').addEventListener('input',e=>{const p=e.target.closest('[data-c]');if(!p||!e.target.dataset.k)return;const c=C(p.dataset.c);c[e.target.dataset.k]=e.target.value;save();if(e.target.dataset.k==='name')renderExSel();});
-$('#clsList').addEventListener('change',e=>{if(e.target.dataset.k==='roster')renderClasses();});
+$('#clsList').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const c=C(CI);if(k==='roster'){c.roster=fixRoster(e.target.value);e.target.value=c.roster;}else{c.name=c.name.trim()||'新班級';$('#clsList h1').textContent=c.name;}save();$('#rosBox summary').textContent=`名單，${Object.keys(names(c)).length} 位學生`;});
 $('#clsList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const c=C(b.closest('[data-c]').dataset.c);
-  if(b.dataset.act==='xls'){exportClass(c,$('#bkMsg'));return;}
+  if(b.dataset.act==='ok'){ROSTER=0;$('#rosBox').open=false;renderClasses();$('#rosBox').open=false;if(FLOW)go('n1');return;}
+  if(b.dataset.act==='xls'){exportClass(c,$('#clsMsg'));return;}
   if(b.dataset.act==='cards'){personalDlg(c);return;}
   if(b.dataset.act==='qr'){qrDlg(c);return;}
   const n=S.exams.filter(x=>x.classId===c.id).length;
   if(S.classes.length<=1){openDlg(`<h3>至少要保留一個班級</h3><p class="note">可以直接改名字或清空名單。</p><button class="btn" data-close>好</button>`);return;}
   openDlg(`<h3>刪除「${esc(c.name)}」？</h3><p class="note">這個班的名單和 ${n} 場考試的成績都會一起刪除，不能復原。建議先下載這班 Excel 或匯出備份。</p><div class="row"><button class="btn red" id="yes">刪除</button><button class="btn" data-close>取消</button></div>`);
-  $('#yes').onclick=()=>{S.classes=S.classes.filter(x=>x!==c);S.exams=S.exams.filter(x=>x.classId!==c.id);if(!S.exams.length)S.exams.push(blankExam(S.classes[0].id,'新考試'));if(!S.exams.some(x=>x.id===S.cur))S.cur=S.exams[0].id;save();closeDlg();renderExSel();renderClasses();};});
+  $('#yes').onclick=()=>{S.classes=S.classes.filter(x=>x!==c);S.exams=S.exams.filter(x=>x.classId!==c.id);if(!S.exams.length)S.exams.push(blankExam(S.classes[0].id,'新考試'));if(!S.exams.some(x=>x.id===S.cur))S.cur=S.exams[0].id;save();closeDlg();renderExSel();go('cls');};});
 function personalDlg(c){const n=Object.keys(names(c)).length;
   openDlg(`<h3>印「${esc(c.name)}」的個人答案卡</h3><p class="note">每位學生一張，姓名、班級、座號都先印好，座號圓圈也先塗黑，學生直接作答就好。名單目前有 ${n} 人。</p>
   <div style="display:grid;gap:12px">
@@ -811,12 +650,12 @@ function personalDlg(c){const n=Object.keys(names(c)).length;
       await saveFile(`${c.name}_個人答案卡${mode==='2up'?'_A4一頁兩張':'_A5'}.pdf`.replace(/[\\\/:*?"<>|]/g,' '),blob,msg);}
     catch(e){msg.textContent='沒有產生成功：'+(e&&e.message||e);}
     $('#pcGo').disabled=false;};}
-$('#addCls').addEventListener('click',()=>{S.classes.push({id:uid(),name:'新班級 '+(S.classes.length+1),roster:''});save();renderClasses();updateNav();const i=document.querySelectorAll('#clsList .hd input');i[i.length-1].focus();i[i.length-1].select();});
-$('#bkOut').addEventListener('click',()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');saveFile(`讀卡機備份_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`,new Blob([JSON.stringify(S)],{type:'application/json'}),$('#bkMsg'));});
+$('#addCls').addEventListener('click',addClass);
+$('#bkOut').addEventListener('click',()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');saveFile(`讀卡機備份_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`,new Blob([JSON.stringify(S)],{type:'application/json'}),$('#bkMsg')).then(ok=>{if(ok){try{localStorage.setItem('omr-bk-at',Date.now());}catch(x){}$('#bkS').textContent=`上次備份 ${md(Date.now())}`;}});});
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.classes)||!Array.isArray(d.exams)||!d.exams.length)throw 0;
     openDlg(`<h3>匯入備份？</h3><p class="note">備份裡有 ${d.classes.length} 個班級、${d.exams.length} 場考試。匯入後會取代這支手機上目前的所有資料。</p><div class="row"><button class="btn red" id="yes">取代並匯入</button><button class="btn" data-close>取消</button></div>`);
-    $('#yes').onclick=()=>{S=d;if(!S.exams.some(x=>x.id===S.cur))S.cur=S.exams[0].id;S.exams.forEach(x=>{x.dups=x.dups||[];x.stu=x.stu||{};});save();closeDlg();$('#log').innerHTML='';$('#cTitle').value=S.title||'';renderCard();renderExSel();renderClasses();$('#bkMsg').textContent='已匯入。';};
+    $('#yes').onclick=()=>{S=d;if(!S.exams.some(x=>x.id===S.cur))S.cur=S.exams[0].id;S.exams.forEach(x=>{x.dups=x.dups||[];x.stu=x.stu||{};});save();closeDlg();$('#log').innerHTML='';$('#cTitle').value=S.title||'';renderCard();renderExSel();try{localStorage.setItem('omr-bk-at',Date.now());}catch(x){}route();$('#bkMsg').textContent='已匯入。';};
   }catch(err){$('#bkMsg').textContent='這不是讀卡機的備份檔。';}});
 
 // 考試設定與標準答案
@@ -827,13 +666,13 @@ $('#kDate').addEventListener('change',ev=>{const e=E(),m=ev.target.value.match(/
 function renderKey(){const e=E();renderDate();
   $('#kMode').value=e.mode||'pct';$('#capBox').hidden=!isCap(e);
   if(isCap(e)){const c=capOf(e);const own=isOwn(e),w=capBad(c,e.n)||(new Set(c).size<6?'有些等級的門檻相同，所以不會出現每一級。':'');$('#capKind').value=own?'own':'auto';$('#capTextWrap').hidden=!own;$('#capText').value=own?c.join(','):'';$('#capWarn').textContent=w;$('#capWarn').hidden=!w;$('#capIn').innerHTML=LV.slice(0,6).map((l,i)=>`<label class="field">${l} ≥<input type="number" min="0" max="${e.n}" inputmode="numeric" data-i="${i}" value="${c[i]}"${own?'':' disabled'}></label>`).join('');$('#cMinB').textContent=Math.max(0,c[5]-1);}
-  $('#kPer').textContent=isCap(e)?'看答對題數':'';
-  $('#kN').value=e.n;$('#kExam').value=e.name;if(!isCap(e))$('#kPer').textContent=per(e)+' 分';
+  $('#kPer').textContent=isCap(e)?'看答對幾題給等級。':'';
+  $('#kN').value=e.n;$('#kExam').value=ph(e)?'':e.name;if(!isCap(e))$('#kPer').textContent=`每題 ${per(e)} 分`;
   $('#kCls').innerHTML=S.classes.map(c=>`<option value="${c.id}"${c.id===e.classId?' selected':''}>${esc(c.name)}</option>`).join('');
   $('#kCopyFrom').innerHTML=S.exams.filter(x=>x!==e).map(x=>`<option value="${x.id}">${esc(exLabel(x))}</option>`).join('')||'<option value="">（沒有其他考試）</option>';
   $('#kText').value=e.key.slice(0,e.n).map(a=>a||'_').join('').replace(/_+$/,'');
-  let h='';for(let q=0;q<e.n;q++)h+=`<div class="kq${e.key[q]?'':' miss'}"><b>${q+1}</b>${O.map(o=>`<button data-q="${q}" data-o="${o}" class="${e.key[q]===o?'on':''}" aria-label="第${q+1}題 ${o}">${o}</button>`).join('')}</div>`;
-  $('#keyGrid').innerHTML=h;updateNav();renderTag();}
+  let h='';for(let q=0;q<e.n;q++)h+=`<div class="${e.key[q]?'':'miss'}${q%5===4?' f5':''}"><span>${q+1}</span>${O.map(o=>`<button type="button" data-q="${q}" data-o="${o}" class="${e.key[q]===o?'on':''}" aria-pressed="${e.key[q]===o}" aria-label="第 ${q+1} 題 ${o}">${o}</button>`).join('')}</div>`;
+  $('#keyGrid').innerHTML=h;updateNav();renderTag();const lf=keyLeft(e);$('#kSum').textContent=`${e.n} 題，${isCap(e)?'會考等級':'百分制'}`;$('#kGo').textContent=lf?`還有 ${lf} 題沒填`:FLOW?'開始掃描':'好了，回成績';$('#kGo').disabled=!!lf;$('#kNs').innerHTML=[10,20,30,40,50,60].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===e.n}">${n}</button>`).join('');}
 $('#keyGrid').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=E(),q=+b.dataset.q;e.key[q]=e.key[q]===b.dataset.o?'':b.dataset.o;save();renderKey();});
 $('#kMode').addEventListener('change',ev=>{const e=E();e.mode=ev.target.value;save();renderKey();});
 $('#capIn').addEventListener('change',ev=>{const i=ev.target.dataset.i;if(i==null)return;const e=E();e.cap=[...capOf(e)];e.capMode='own';e.cap[+i]=Math.max(0,Math.min(e.n,parseInt(ev.target.value)||0));save();renderKey();});
@@ -857,7 +696,7 @@ $('#kPhoto').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.
   }catch(err){$('#kMsg').textContent='讀取失敗：'+err.message;}});
 $('#delEx').addEventListener('click',()=>{const e=E();
   openDlg(`<h3>刪除「${esc(exLabel(e))}」？</h3><p class="note">這場考試的標準答案和 ${Object.keys(e.stu).length} 位學生的成績都會刪除，不能復原。</p><div class="row"><button class="btn red" id="yes">刪除</button><button class="btn" data-close>取消</button></div>`);
-  $('#yes').onclick=()=>{S.exams=S.exams.filter(x=>x!==e);if(!S.exams.length)S.exams.push(blankExam(S.classes[0].id,'新考試'));S.cur=S.exams[S.exams.length-1].id;save();closeDlg();$('#log').innerHTML='';renderExSel();renderKey();};});
+  $('#yes').onclick=()=>{S.exams=S.exams.filter(x=>x!==e);if(!S.exams.length)S.exams.push(blankExam(S.classes[0].id,'新考試'));S.cur=S.exams[S.exams.length-1].id;save();closeDlg();$('#log').innerHTML='';renderExSel();go('home');};});
 
 // 讀圖
 function readSrc(src,sw,sh,max){
@@ -927,11 +766,11 @@ const HOLD={near:'拿遠一點會更準',seat:'還沒看到座號，再拿穩一
 function addLog(r,fname){const e=E();e.und=e.und||[];
   const el=document.createElement('button');el.type='button';el.className='item'+(r.ok?'':' err');
   if(!r.ok){el.innerHTML=`${r.img?`<img src="${r.img}" alt="">`:'<img alt="">'}<div><div class="t">沒有讀到</div><div class="s">${esc(r.reason)}</div><div class="s">${esc(fname)}</div></div><span></span>`;$('#log').prepend(el);return null;}
-  if(r.seat==null){const res=store(r),g=grade(r.answers,e);if(res.kind==='same')el.innerHTML='<img alt=""><div><div class="t">這張掃過了</div><div class="s">沒有座號，已經在待確認裡</div></div><span></span>';else{el.className='item err';el.dataset.go='dups';el.innerHTML=`<img src="${res.d.im}" alt="" style="object-fit:cover;object-position:left"><div><div class="t">沒有座號，先放著</div><div class="s">掃完到成績頁最上面，選是誰的就好</div></div><span class="sc">${big(g,e)}</span>`;}
+  if(r.seat==null){const res=store(r),g=grade(r.answers,e);if(res.kind==='same')el.innerHTML='<img alt=""><div><div class="t">這張掃過了</div><div class="s">沒有座號，已經在待確認裡</div></div><span></span>';else{el.className='item err';el.dataset.go='chk';el.innerHTML=`<img src="${res.d.im}" alt="" style="object-fit:cover;object-position:left"><div><div class="t">沒有座號，先放著</div><div class="s">掃完再選是誰的就好</div></div><span class="sc">${big(g,e)}</span>`;}
     $('#log').prepend(el);return {res,g,nm:'',f:''};}
   const res=store(r),seat=r.seat,g=grade(res.kind==='dup'?r.answers:e.stu[seat].a,e),nms=names(C(e.classId)),nm=nms[seat]||'',f=[flags(g,res.kind==='dup'?mkOn:e.stu[seat].mk),isNew(nms,seat)?'名單上沒有這個座號':''].filter(Boolean).join('、');
-  if(res.kind==='dup'){el.className='item err';el.dataset.go='dups';
-    el.innerHTML=`<img src="${thumbs[e.id+':d'+e.dups[e.dups.length-1].id]}" alt=""><div><div class="t">${seat} 號座號重複</div><div class="s">已經有另一張不同答案的 ${seat} 號，兩張都先留著，請到成績頁處理</div></div><span class="sc">${big(g,e)}</span>`;}
+  if(res.kind==='dup'){el.className='item err';el.dataset.go='chk';
+    el.innerHTML=`<img src="${thumbs[e.id+':d'+e.dups[e.dups.length-1].id]}" alt=""><div><div class="t">${seat} 號座號重複</div><div class="s">已經有另一張不同答案的 ${seat} 號，兩張都先留著，掃完再選</div></div><span class="sc">${big(g,e)}</span>`;}
   else{el.dataset.seat=seat;
     el.innerHTML=`<img src="${thumbs[e.id+':'+seat]}" alt=""><div><div class="t">${seat} 號 ${esc(nm)}</div><div class="s">答對 ${g.ok}/${e.n}${res.kind==='same'?'・重複掃描（相同）':res.kind==='more'?`・補上 ${res.k} 題`:''}</div>${f?`<div class="s w">${f}</div>`:''}</div><span class="sc">${big(g,e)}</span>`;}
   $('#log').prepend(el);return {res,g,nm,f};}
@@ -945,7 +784,7 @@ async function scanFiles(files){if(busy||!files.length)return;busy=true;
   bar.style.width='100%';setTimeout(()=>pg.hidden=true,600);busy=false;save();updateNav();}
 $('#sCam').addEventListener('change',e=>{scanFiles([...e.target.files]);e.target.value='';});
 $('#sMany').addEventListener('change',e=>{scanFiles([...e.target.files]);e.target.value='';});
-$('#log').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;if(b.dataset.seat)openStu(+b.dataset.seat);else if(b.dataset.go)location.hash='results';});
+$('#log').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;if(b.dataset.seat)openStu(+b.dataset.seat);else if(b.dataset.go)go('chk');});
 
 // 連續掃描
 let stream=null,liveOn=false,liveN=0,actx=null;
@@ -982,7 +821,7 @@ function tick(){const t0=performance.now();if(!liveOn)return;const v=$('#vid');
     else if(k.s==='done'){drawQuad(r,'#18a058');k.last.seat==null?pill(W,'warn'):pill(`✓ ${k.last.seat} 號已讀取，請換下一張`,'ok');}
     else if(k.s==='hold'){drawQuad(r,k.why?'#f5b301':'#ffffff');pill(HOLD[k.why]||'請拿穩',k.why?'warn':'');}
     else{const seat=k.r.seat,info=addLog(k.r,'連續掃描'),kd=info.res.kind;liveN++;$('#liveN').textContent=liveN;
-        $('#liveLast').textContent=seat==null?`沒有座號，先放著（目前 ${E().und.length} 張），掃完到成績頁選是誰`:kd==='dup'?`⚠ ${seat} 號座號重複，兩張都先留著`:`${seat} 號 ${info.nm}・${disp(info.g,E())}${kd==='more'?`・補上 ${info.res.k} 題`:''}${info.f?'・'+info.f:''}`;
+        $('#liveLast').textContent=seat==null?`沒有座號，先放著（目前 ${E().und.length} 張），掃完再選是誰`:kd==='dup'?`⚠ ${seat} 號座號重複，兩張都先留著`:`${seat} 號 ${info.nm}・${disp(info.g,E())}${kd==='more'?`・補上 ${info.res.k} 題`:''}${info.f?'・'+info.f:''}`;
         drawQuad(r,'#18a058');seat==null?pill(W,'warn'):pill(`✓ ${seat} 號已讀取，請換下一張`,'ok');beep();try{navigator.vibrate&&navigator.vibrate(kd==='dup'||kd==='und'?[80,60,80]:80);}catch(e){}
         const st=$('#live');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');save();}}
   setTimeout(tick,Math.max(30,120-(performance.now()-t0)));}
@@ -1002,10 +841,10 @@ function renderResults(){const e=E(),nms=names(C(e.classId)),R=rowsOf(e),cap=isC
   $('#histH').textContent=cap?'會考等級分布':'成績分布';$('#histNote').textContent=cap?`${capName(e)}（${LV.slice(0,6).map((l,i)=>l+' ≥'+capOf(e)[i]).join('、')}），紅色是待加強 C。`:'每一格 10 分，紅色是不及格（60 分以下）。';
   $('#hx').innerHTML=cap?['C','B','B+','B++','A','A+','A++'].map(l=>`<span>${l}</span>`).join(''):Array.from({length:10},(_,i)=>`<span>${i*10}–${i<9?i*10+9:100}</span>`).join('');
   $('#hist').style.gridTemplateColumns=$('#hx').style.gridTemplateColumns=`repeat(${cap?7:10},minmax(0,1fr))`;
-  $('#rTitle').textContent=exLabel(e);
-  $('#xClsSub').textContent=`「${C(e.classId).name}」每場考試一頁，最後一頁是總表`;
-  const same=S.exams.filter(x=>x.name===e.name);$('#xNameSub').textContent=`所有叫「${e.name}」的考試，每個班一頁（目前 ${same.length} 班）`;
-  renderDups();renderCloud();$('#upMsg').textContent='';$('#mkStat').hidden=!R.some(r=>r.mk);
+  $('#rTitle').textContent=e.name;
+  $('#xClsSub').textContent='每場考試一頁，最後一頁是總表';
+  const same=S.exams.filter(x=>x.name===e.name);$('#xNameSub').textContent=`同一份考試，每班一頁，目前 ${same.length} 班`;
+  renderDups();renderCloud();renderMain(e,R,st,cap);$('#mkStat').hidden=!R.some(r=>r.mk);
   if(!st){$('#tiles').innerHTML='';$('#hist').innerHTML='';$('#rTable').innerHTML='<div class="empty">這場考試還沒有掃描任何答案卡。</div>';$('#ia').innerHTML='';$('#repPre').innerHTML='';return;}
   const tl=cap?[[st.n,'人數'],[st.avg,'平均答對'],[st.med,'中位數'],[st.max,'最多'],[st.min,'最少'],[Math.round((st.lv[0]+st.lv[1]+st.lv[2])/st.n*100)+'%','精熟 A 以上'],[st.lv[6],'待加強 C']]:[[st.n,'人數'],[st.avg,'平均'],[st.med,'中位數'],[st.max,'最高'],[st.min,'最低'],[st.sd,'標準差'],[st.pass+'%','及格率']];
   $('#tiles').innerHTML=tl.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -1014,7 +853,7 @@ function renderResults(){const e=E(),nms=names(C(e.classId)),R=rowsOf(e),cap=isC
   else{bins=Array(10).fill(0);reg(R).forEach(r=>bins[Math.min(9,Math.floor(r.g.score/10))]++);lo=i=>i<6;lab=i=>`${i*10}–${i<9?i*10+9:100} 分`;}
   const bm=Math.max(...bins);
   $('#hist').innerHTML=bins.map((c,i)=>`<div class="${lo(i)?'lo':''}" title="${lab(i)}：${c} 人"><b>${c||''}</b><i style="height:${c?c/bm*82:0}%"></i></div>`).join('');
-  $('#rTable').innerHTML=`<table class="res stack"><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th>答對</th><th>注意</th></tr></thead><tbody>${R.map(r=>`<tr data-seat="${r.s}"><td class="n">${r.s}</td><td>${esc(r.nm)}</td><td class="n big">${big(r.g,e)}</td><td class="n">${r.g.ok}/${e.n}${cap?`・${r.g.score} 分`:''}</td><td class="w">${[flags(r.g,r.mk),isNew(nms,r.s)?'不在名單，點這裡補姓名':''].filter(Boolean).join('、')}</td></tr>`).join('')}</tbody></table>`;
+  $('#rTable').innerHTML=stuRows(e,R,nms,cap);
   const cellsH=arr=>{let h='';for(let i=0;i<arr.length;i+=5)h+='<span class="g">'+arr.slice(i,i+5).map(c=>`<i class="${c==='.'?'':c==='-'?'b':'x'}">${c==='.'?'•':esc(c)}</i>`).join('')+'</span>';return h;};
   const nums=()=>{let h='';for(let i=0;i<e.n;i+=5)h+='<span class="g">'+Array.from({length:Math.min(5,e.n-i)},(_,j)=>`<i class="n">${j?'':i+1}</i>`).join('')+'</span>';return h;};
   $('#repPre').innerHTML=`<table><thead><tr><th>座號</th><th>姓名</th><th>${cap?'等級':'分數'}</th><th style="text-align:left">${nums()}</th></tr></thead><tbody><tr class="k"><td></td><td class="nm">標準答案</td><td></td><td style="text-align:left">${cellsH(e.key.slice(0,e.n).map(k=>k||'-')).replace(/class="x"/g,'')}</td></tr>${R.map(r=>`<tr><td>${r.s}</td><td class="nm">${esc(r.nm)}</td><td><b>${big(r.g,e)}</b></td><td style="text-align:left">${cellsH(marks(e,r.a))}</td></tr>`).join('')}</tbody></table>`;
@@ -1025,7 +864,7 @@ function pendHtml(e){const c=C(e.classId),nm=names(c),U=e.und||[],Q=susOf(e),L=s
     <details><summary>是新同學</summary><div class="row" style="margin-top:8px"><input class="un" placeholder="姓名" aria-label="姓名" style="flex:1 1 130px;min-height:44px;font-size:16px;padding:8px 10px"><input class="us" type="number" min="1" max="99" inputmode="numeric" value="${nx}" aria-label="座號" style="width:76px;min-height:44px;font-size:16px;padding:4px 8px"><button class="btn sm pri" data-ua="new">加進名單</button></div><p class="note er" style="color:var(--red)"></p></details>
     ${thumbs[e.id+':u'+d.id]?`<details><summary>看整張答案卡</summary><img src="${thumbs[e.id+':u'+d.id]}" alt="整張答案卡" style="aspect-ratio:auto;object-fit:contain;height:auto;max-height:none;width:100%;max-width:460px"></details>`:''}<button class="btn sm red" data-ua="del" style="justify-self:start">不要這張</button></div>`).join('')
   +Object.keys(by).map(s=>`<div class="dup"><b>${s} 號 ${esc(nm[s]||'')}有 ${by[s].length} 題看不準</b><div class="cap">可能是反光、沒塗滿，或是沒擦乾淨。看照片決定就好。</div>${by[s].map(x=>`<div data-sq="${x.s},${x.q}" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px">${x.im?`<img src="${x.im}" alt="第 ${x.q+1} 題的照片" style="aspect-ratio:auto;object-fit:contain;height:auto;max-height:none;width:100%;max-width:340px;border-radius:6px">`:`<b>第 ${x.q+1} 題</b>`}<div class="row">${x.o==='*'?O.map(o=>`<button class="btn sm" data-sa="${o}">${o}</button>`).join('')+'<button class="btn sm" data-sa="">不算</button>':`<button class="btn sm" data-sa="${x.o}">算他畫 ${x.o}</button><button class="btn sm" data-sa="">沒有畫</button>`}</div></div>`).join('')}</div>`).join('');}
-$('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-who],[data-ua],[data-sa]');if(!b)return;const e=E(),c=C(e.classId),fin=()=>{save();updateNav();renderResults();};
+$('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-who],[data-ua],[data-sa]');if(!b)return;const e=E(),c=C(e.classId),fin=()=>{e.ed=Date.now();save();updateNav();renderResults();};
   if(b.dataset.sa!=null){const [s,q]=b.closest('[data-sq]').dataset.sq.split(',').map(Number),st=e.stu[s];if(b.dataset.sa)st.a[q]=b.dataset.sa;unsus(st,q);fin();return;}
   const x=b.closest('[data-u]'),d=e.und.find(z=>z.id===x.dataset.u);if(!d)return;const tk=e.id+':u'+d.id,p=x.querySelector('.er');
   const end=s=>{if(s!=null){e.stu[s]=rec(d);if(thumbs[tk])thumbs[e.id+':'+s]=thumbs[tk];}e.und=e.und.filter(z=>z!==d);delete thumbs[tk];fin();};
@@ -1047,7 +886,7 @@ $('#dups').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]')
     if(e.stu[n]&&n!==d.seat){d.seat=n;save();renderResults();return;}
     e.stu[n]=rec(d);thumbs[e.id+':'+n]=thumbs[e.id+':d'+d.id];done();}});
 $('#iaSort').addEventListener('change',renderResults);
-$('#rTable').addEventListener('click',ev=>{const t=ev.target.closest('tr[data-seat]');if(t)openStu(+t.dataset.seat);});
+$('#rTable').addEventListener('click',ev=>{const t=ev.target.closest('[data-seat]');if(t)openStu(+t.dataset.seat);});
 
 // 讀卡結果表與成績條
 function marks(e,a){return Array.from({length:e.n},(_,q)=>{const k=e.key[q],x=a[q];if(x==='*')return '*';if(!x)return '-';if(k&&x===k)return '.';return x;});}
@@ -1143,15 +982,21 @@ function openDlg(h){$('#sheet').innerHTML=h;$('#dlg').classList.add('on');}
 function closeDlg(){$('#dlg').classList.remove('on');}
 $('#dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg'||ev.target.closest('[data-close]'))closeDlg();});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeDlg();});
-function openStu(seat){const e=E(),st=e.stu[seat];if(!st)return;const g=grade(st.a,e),nm=names(C(e.classId))[seat]||'',tk=e.id+':'+seat;
-  const cells=Array.from({length:e.n},(_,q)=>{const a=st.a[q],k=e.key[q],c=a==='*'||!a?'m':k&&a===k?'r':k?'x':'';return `<button data-q="${q}" class="${c}">${q+1}. ${a==='*'?'多畫':a||'空白'}${k&&a!==k?` <small>(${k})</small>`:''}</button>`;}).join('');
-  openDlg(`<div class="row" style="justify-content:space-between"><h3>${seat} 號 ${esc(nm)}・${disp(g,e)}</h3><button class="btn" data-close>關閉</button></div>
-  <p class="note">點一題可以手動改答案（A→B→C→D→空白）。綠框答對、紅框答錯，括號是正確答案。</p>${thumbs[tk]?`<img src="${thumbs[tk]}" alt="掃描的答案卡">`:''}
-  ${nm||!S.classes.some(c=>c.id===e.classId)?'':`<div class="panel"><b>${seat} 號還沒有姓名</b><p class="note" style="margin:4px 0 8px">如果是新同學，填好姓名就會加進班級名單。如果是座號畫錯，請刪除這張，改好座號再掃一次。</p><div class="row"><input id="nmIn" placeholder="姓名" aria-label="姓名" style="flex:1 1 140px;min-height:44px;font-size:16px;padding:8px 10px"><button class="btn pri" id="nmGo">加入名單</button></div></div>`}<div class="ans" id="ans">${cells}</div><div class="row" style="margin-top:16px"><button class="btn" id="mkBtn">${st.mk?'取消補考標記':'標為補考'}</button><button class="btn red" id="del">刪除這張</button></div>`);
-  $('#ans').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const q=+b.dataset.q,cur=st.a[q],seq=['A','B','C','D',''];st.a[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];unsus(st,q);save();openStu(seat);renderResults();};
+// 平常只能看；按「更改答案」才能動，按「儲存」才真的改。ed：正在編輯的答案（還沒存）
+function openStu(seat,ed){const e=E(),st=e.stu[seat];if(!st)return;const A=ed||st.a,g=grade(A,e),nm=names(C(e.classId))[seat]||'',tk=e.id+':'+seat,W=a=>a==='*'?'多畫':a||'空白',ch=ed?ed.map((a,q)=>a!==st.a[q]&&q<e.n?q:-1).filter(q=>q>=0):[];
+  const cells=Array.from({length:e.n},(_,q)=>{const a=A[q],k=e.key[q],c=a==='*'||!a?'m':k&&a===k?'r':k?'x':'',h=`${q+1}. ${W(a)}${k&&a!==k?` <small>(${k})</small>`:''}`;return ed?`<button type="button" data-q="${q}" class="${c}${ch.includes(q)?' ed':''}">${h}</button>`:`<div class="${c}">${h}</div>`;}).join('');
+  openDlg(`<div class="shd"><h3>${seat} 號 ${esc(nm)}・${disp(g,e)}</h3>${ed?'':'<button type="button" class="btn" data-close>關閉</button>'}</div>
+  <p class="note">${ed?'請對照學生的答案卡。點一題會照 A、B、C、D、空白的順序換，按「儲存」才會改。':'紅色是答錯，括號是正確答案。'}</p>${thumbs[tk]?`<img src="${thumbs[tk]}" alt="掃描的答案卡">`:''}
+  ${ed||nm||!S.classes.some(c=>c.id===e.classId)?'':`<div class="panel"><b>${seat} 號還沒有姓名</b><p class="note" style="margin:4px 0 8px">如果是新同學，填好姓名就會加進班級名單。如果是座號畫錯，請刪除這張，改好座號再掃一次。</p><div class="row"><input id="nmIn" placeholder="姓名" aria-label="姓名" style="flex:1 1 140px;min-height:44px;font-size:16px;padding:8px 10px"><button type="button" class="btn pri" id="nmGo">加入名單</button></div></div>`}<div class="ans" id="ans">${cells}</div>
+  ${ed?`<div class="sfix"><p class="note" id="edN" aria-live="polite">${ch.length?ch.map(q=>`第 ${q+1} 題 ${W(st.a[q])} 改成 ${W(ed[q])}`).join('，'):'還沒有更改。'}</p><div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="edOk"${ch.length?'':' disabled'}>儲存</button><button type="button" class="btn" id="edNo">取消</button></div></div><div class="row" style="margin-top:4px"><button type="button" class="btn" id="mkBtn">${st.mk?'取消補考標記':'標為補考'}</button><button type="button" class="btn red" id="del">刪除這張</button></div>`:'<div class="row" style="margin-top:16px"><button type="button" class="btn" id="edGo" style="width:100%">更改答案</button></div>'}`);
+  const again=x=>{const y=$('#sheet').scrollTop;openStu(seat,x);$('#sheet').scrollTop=y;};
   if($('#nmGo'))$('#nmGo').onclick=()=>{const v=$('#nmIn').value.trim().replace(/\s+/g,' ');if(!v)return;const c=C(e.classId);c.roster=(c.roster||'').replace(/\s+$/,'');c.roster+=(c.roster?'\n':'')+seat+' '+v;save();updateNav();openStu(seat);renderResults();};
-  $('#mkBtn').onclick=()=>{if(st.mk)delete st.mk;else st.mk=1;save();openStu(seat);renderResults();};
-  $('#del').onclick=()=>{delete e.stu[seat];delete thumbs[tk];document.querySelectorAll(`#log [data-seat="${seat}"]`).forEach(n=>n.remove());save();updateNav();renderResults();closeDlg();};}
+  if(!ed){$('#edGo').onclick=()=>{openStu(seat,[...st.a]);$('#sheet').scrollTop=0;};return;}
+  $('#ans').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const q=+b.dataset.q,seq=['A','B','C','D',''],cur=ed[q];ed[q]=seq[(seq.indexOf(cur==='*'?'':cur)+1)%5];again(ed);};
+  $('#edNo').onclick=()=>again();
+  $('#edOk').onclick=()=>{ch.forEach(q=>{st.a[q]=ed[q];unsus(st,q);});e.ed=Date.now();save();renderResults();again();};
+  $('#mkBtn').onclick=()=>{if(st.mk)delete st.mk;else st.mk=1;e.ed=Date.now();save();renderResults();again(ed);};
+  $('#del').onclick=ev=>{const b=ev.currentTarget;if(!b.dataset.y){b.dataset.y=1;b.textContent='再按一次就刪掉';return;}delete e.stu[seat];delete thumbs[tk];e.ed=Date.now();document.querySelectorAll(`#log [data-seat="${seat}"]`).forEach(n=>n.remove());save();updateNav();renderResults();closeDlg();};}
 
 // ===== 考題資料（知識點） =====
 // 每行一題：題號|答案|冊|單元|知識點|重點|A:選這項的錯因|…|V:影片網址；# 開頭是整份設定
@@ -1192,8 +1037,8 @@ let fbDb=null,fbAuth=null,fbUser=null;
 function cloudInit(){if(fbDb)return true;if(typeof firebaseConfig==='undefined'||!firebaseConfig.projectId||!window.firebase||!firebase.firestore||!firebase.auth)return false;
   firebase.initializeApp(firebaseConfig);fbDb=firebase.firestore();fbAuth=firebase.auth();fbAuth.languageCode='zh-TW';fbAuth.onAuthStateChanged(u=>{fbUser=u;renderCloud();});return true;}
 const d2=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;};
-function renderCloud(){const e=E();$('#upSub').textContent=e.pub?`上次上傳 ${d2(e.pub)}。補掃或改過答案後，再按一次就會更新`:fbUser||!fbDb?'學生的 QR code 會同步更新':'第一次會請你登入 Google';
-  $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').textContent=fbUser?`登出 ${fbUser.email}`:'';renderRel();relPull();}
+function renderCloud(){const e=E();$('#upSub').textContent=e.pub?`上次上傳 ${d2(e.pub)}`:fbUser||!fbDb?'':'第一次會請你登入 Google';
+  $('#upOff').hidden=!e.pub;$('#upWho').hidden=!fbUser;$('#upWho').innerHTML=fbUser?`<span><b>登出 Google 帳號</b><small>${esc(fbUser.email)}</small></span><span></span>`:'';renderRel();relPull();}
 const upSay=(t,bad)=>['#upMsg','#upMsg2'].forEach(k=>{$(k).textContent=t;$(k).style.color=bad?'var(--red)':'var(--ok)';});
 // 一個班所有已上傳的考試：平均、每題答對率、前三名、進步獎。補考不列入
 function pubInfo(cid){const L=S.exams.filter(e=>e.classId===cid&&e.pub).sort(byDate).map(e=>{const R=rowsOf(e),Q=reg(R);
@@ -1227,11 +1072,11 @@ const slow=(p,ms=25000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({co
 function mergeRel(l){(l||[]).forEach(x=>{const e=S.exams.find(z=>z.id===x.id);if(e&&(x.relT||0)>(e.relT||0)){e.rel=x.rel;e.relT=x.relT;}});}
 let relAt={};async function relPull(){const e=E(),k=e.classId;if(!fbUser||!e.pub||Date.now()-(relAt[k]||0)<20000)return;relAt[k]=Date.now();try{const s=await fbDb.collection('c').doc(k).get();if(s.exists){mergeRel(s.data().ex);save();renderRel();}}catch(x){}}
 const RN=['全部鎖住','只看成績','成績和答案'],RD=['學生只看到「成績準備中」。','分數、弱點單元和觀念名稱看得到；每題對錯和答案先不給。','每題對錯、正確答案、錯因和重點都看得到。'];
-function renderRel(){const v=relOf(E());document.querySelectorAll('.relbox').forEach(b=>{b.innerHTML=`<b style="font-size:15px">學生可以看到</b><div class="relseg" role="group" aria-label="學生可以看到">${RN.map((n,i)=>`<button data-rel="${i}" aria-pressed="${i===v}">${n}</button>`).join('')}</div><p class="note" style="margin:0">${RD[v]}</p>`;});}
+function renderRel(){const v=relOf(E());document.querySelectorAll('.relbox').forEach(b=>{b.innerHTML=`<b>學生可以看到</b><div class="relseg" role="group" aria-label="學生可以看到">${RN.map((n,i)=>`<button data-rel="${i}" aria-pressed="${i===v}">${n}</button>`).join('')}</div><p class="note" style="margin:0">${RD[v]}</p>`;});}
 async function setRel(v){const e=E(),c=S.classes.find(x=>x.id===e.classId);if(upBusy||v===relOf(e))return;const o=[e.rel,e.relT];
   if(!e.pub){e.rel=v;e.relT=Date.now();save();renderRel();return;}
   upBusy=true;try{upSay('更新中…');await cloudLogin();e.rel=v;e.relT=Date.now();save();renderRel();await syncClass(c);upSay(`已改成「${RN[relOf(e)]}」，學生的頁面同步更新了。`);}
-  catch(x){[e.rel,e.relT]=o;save();upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。或直接在老師版網頁改。':cloudErr(x),1);}
+  catch(x){[e.rel,e.relT]=o;save();upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「改答案、題數、日期」裡，按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。或直接在老師版網頁改。':cloudErr(x),1);}
   upBusy=false;renderRel();}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rel]');if(!b)return;const v=+b.dataset.rel,e=E();
   if(v===2&&e.pub&&relOf(e)<2){openDlg(`<h3>公布「${esc(e.name)}」的答案？</h3><p class="note">「${esc(C(e.classId).name)}」的學生會馬上看到正確答案。如果別班或補考的同學還沒考這份題本，請先等一下。</p><div class="row"><button class="btn pri" id="yes">公布答案</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();setRel(2);};}
@@ -1261,27 +1106,27 @@ async function cloudLogin(){if(!navigator.onLine)throw {code:'network'};if(!clou
 let upBusy=false;
 function noqDlg(l,go){const had=l.some(x=>x.had),f=l.find(x=>x.had)||l[0];
   openDlg(`<h3>${had?'這樣上傳，知識點會不見':'這場還沒套用題本'}</h3><p class="note">${l.map(x=>`「${esc(x.n)}」`).join('、')}在這支手機上還沒有考題資料。${had?'學生頁面現在看得到知識點和錯因，直接上傳會把它們蓋掉，只剩下題號。':'直接上傳的話，學生只看得到對錯，看不到知識點和錯因。'}</p><div class="row"><button class="btn pri" id="yes">去套用題本</button><button class="btn${had?' red':''}" id="noqGo">${had?'仍然上傳，蓋掉知識點':'先只上傳成績'}</button><button class="btn" data-close>取消</button></div>`);
-  $('#yes').onclick=()=>{closeDlg();if(E().id!==f.id){$('#curEx').value=f.id;$('#curEx').dispatchEvent(new Event('change'));}location.hash='key';$('#tagBank').click();};
+  $('#yes').onclick=()=>{closeDlg();if(E().id!==f.id){$('#curEx').value=f.id;$('#curEx').dispatchEvent(new Event('change'));}FLOW=0;location.hash='key';$('#tagBox').open=true;$('#tagBank').click();};
   $('#noqGo').onclick=()=>{closeDlg();go();};}
 async function upload(force,okq){if(upBusy)return;const e=E(),c=S.classes.find(x=>x.id===e.classId);
-  if(!c)return upSay('請先到「考試」頁選這場考試的班級。',1);
+  if(!c)return upSay('請先到「題數、計分方式」選這場考試的班級。',1);
   if(!Object.keys(e.stu).length)return upSay('這場考試還沒有掃描任何答案卡。',1);
   if(e.key.slice(0,e.n).some(k=>!k))return upSay('標準答案還沒設定完整，設定好再上傳。',1);
   if((e.und||[]).length)return upSay(`還有 ${e.und.length} 張沒有座號，選好是誰再上傳。`,1);
-  if(susOf(e).length&&!e.susOk){e.susOk=1;setTimeout(()=>{delete e.susOk;},20000);return upSay(`還有 ${susOf(e).length} 題看不準，建議先在成績頁最上面確認。要直接上傳，就再按一次。`,1);}
+  if(susOf(e).length&&!e.susOk){e.susOk=1;setTimeout(()=>{delete e.susOk;},20000);return upSay(`還有 ${susOf(e).length} 題看不準，建議先回上一步確認。要直接上傳，就再按一次。`,1);}
   if(e.dups.length)return upSay(`還有 ${e.dups.length} 張座號重複沒有處理，處理完再上傳。`,1);
-  upBusy=true;$('#upGo').disabled=$('#upGo2').disabled=true;const was=e.pub;
+  upBusy=true;$('#upGo').disabled=true;const was=e.pub;
   try{upSay('上傳中…');await cloudLogin();await sheetFresh(e);e.pub=Date.now();const n=await syncClass(c,force,okq,e.id);
-    upSay(`已更新 ${n} 位學生和家長的頁面，目前公布「${RN[relOf(e)]}」。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。')+(absOf(e).length?`${absOf(e).join('、')} 號還沒有成績，家長頁會寫缺考，請確認是不是漏掃。`:''));}
+    upSay(`已更新 ${n} 位學生和家長的頁面，目前公布「${RN[relOf(e)]}」。`+((e.q||[]).length?'':'這場還沒匯入考題資料，學生只看得到對錯，看不到知識點。')+(absOf(e).length?`${absOf(e).join('、')} 號還沒有成績，家長頁會寫缺考，請確認是不是漏掃。`:''));const tx=$('#upMsg').textContent;$('#dM').textContent=tx;if(LASTV==='pub')go('done');}
   catch(x){if(was)e.pub=was;else delete e.pub;
     if(x.code==='lost'){upSay('先停下來，還沒有上傳。',1);openDlg(`<h3>雲端有這支手機沒有的考試</h3><p class="note">雲端上「${esc(c.name)}」還有：${x.list.map(y=>esc(y.n)).join('、')}。繼續上傳的話，這些成績會從學生頁面消失。<br>如果你換過手機或匯入過舊備份，請先取消，改匯入最新的備份檔。</p><div class="row"><button class="btn red" id="yes">仍然上傳，移除那些考試</button><button class="btn" data-close>取消</button></div>`);$('#yes').onclick=()=>{closeDlg();upload(true);};}
     else if(x.code==='noq'){upSay('先停下來，還沒有上傳。',1);noqDlg(x.list,()=>upload(force,true));}
     else upSay(cloudErr(x),1);}
-  upBusy=false;$('#upGo').disabled=$('#upGo2').disabled=false;save();renderCloud();}
+  upBusy=false;$('#upGo').disabled=false;save();renderCloud();}
 $('#upGo').addEventListener('click',()=>upload());
 $('#upWho').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 $('#upOff').addEventListener('click',()=>{const e=E(),c=C(e.classId);openDlg(`<h3>從學生頁面撤下「${esc(e.name)}」？</h3><p class="note">學生會看不到這場考試。讀卡機裡的成績不受影響，之後可以再上傳。</p><div class="row"><button class="btn red" id="yes">撤下</button><button class="btn" data-close>取消</button></div>`);
-  $('#yes').onclick=async()=>{closeDlg();const was=e.pub;try{upSay('處理中…');await cloudLogin();delete e.pub;await syncClass(c,e.id);upSay('已從學生頁面撤下。');}catch(x){e.pub=was;upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x),1);}save();renderCloud();};});
+  $('#yes').onclick=async()=>{closeDlg();const was=e.pub;try{upSay('處理中…');await cloudLogin();delete e.pub;await syncClass(c,e.id);upSay('已從學生頁面撤下。');}catch(x){e.pub=was;upSay(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「改答案、題數、日期」裡，按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x),1);}save();renderCloud();};});
 
 // ===== 學生 QR code =====
 function qrPages(c,seats,par){const tok=tokOf(c,par?'ptok':'tok'),nm=names(c),out=[],W=95,H=55;save();
@@ -1307,7 +1152,7 @@ function qrDlg(c){const all=seatsOf(c);
     if(b.dataset.s!==String(s)){b.dataset.s=s;b.textContent=`確定作廢 ${s} 號的${wn(F())} QR code？再按一次`;return;}
     b.disabled=true;const f=F(),old=tokOf(c,f)[s];
     try{say('處理中…');await cloudLogin();(c.dead=c.dead||[]).push(old);c[f][s]=newTok();save();await syncClass(c);say(`${s} 號${wn(f)}的舊 QR code 已經失效，請重印新的。`);$('#qrS')&&($('#qrS').value=s);}
-    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c[f][s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「考試」頁按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
+    catch(x){if((c.dead||[]).includes(old)){c.dead=c.dead.filter(t=>t!==old);c[f][s]=old;save();}say('沒有作廢成功，舊的還能用。'+(x.code==='noq'?'這支手機還沒套用題本，先停下來了。請到「改答案、題數、日期」裡，按「從雲端題庫選」套用，再試一次。':x.code==='lost'?'雲端有這支手機沒有的考試，請先匯入最新的備份檔。':cloudErr(x)));}
     if($('#qrX')){b.disabled=false;b.dataset.s='';b.textContent='作廢並換新的';}};}
 
 // ===== 雲端題庫：電腦上傳題本，手機直接選 =====
@@ -1326,17 +1171,36 @@ function bankPick(title,extra,go,fn){openDlg(`<h3>${title}</h3><div style="displ
 function useSheet(b){const e=E();importSheet(b.text);e.sheet=b.id;e.sheetUp=b.up;save();}
 function beginExam(cid,b,again){let ex=S.exams.find(e=>e.classId===cid&&!Object.keys(e.stu).length&&!e.dups.length&&!(e.und||[]).length&&!e.key.some(Boolean));if(!ex){ex=blankExam(cid,b.name);S.exams.push(ex);}
   ex.created=Date.now();ex.name=again?`${b.name}（${d2(Date.now()).split(' ')[0]}）`:b.name;S.cur=ex.id;useSheet(b);toScan();}
-function toScan(){setMk(false);save();closeDlg();$('#log').innerHTML='';location.hash='scan';renderExSel();renderCloud();}
-$('#stGo').addEventListener('click',()=>bankPick('開始一場考試',`<label class="field">班級<select id="stC">${S.classes.map(c=>`<option value="${c.id}"${c.id===E().classId?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`,'開始掃描',b=>{const cid=$('#stC').value,old=S.exams.filter(e=>e.classId===cid&&e.sheet===b.id&&Object.keys(e.stu).length).pop();
+function toScan(){setMk(false);save();closeDlg();$('#log').innerHTML='';FLOW=1;go('scan');renderExSel();renderCloud();}
+function startExam(cid,b){const old=S.exams.filter(e=>e.classId===cid&&e.sheet===b.id&&Object.keys(e.stu).length).pop();
   if(!old)return beginExam(cid,b);
   openDlg(`<h3>這班考過這份題本了</h3><p class="note">「${esc(old.name)}」已經有 ${Object.keys(old.stu).length} 人的成績。補考或補掃，請選「繼續那一場」。</p><div class="row"><button class="btn pri" id="goOld">繼續那一場</button><button class="btn" id="goNew">另開一場新的</button><button class="btn" data-close>取消</button></div>`);
-  $('#goOld').onclick=()=>{S.cur=old.id;toScan();};$('#goNew').onclick=()=>beginExam(cid,b,true);}));
+  $('#goOld').onclick=()=>{S.cur=old.id;toScan();};$('#goNew').onclick=()=>beginExam(cid,b,true);}
 $('#tagBank').addEventListener('click',()=>bankPick('從雲端題庫選',`<p class="note" style="margin:0">會套用到目前的考試「${esc(exLabel(E()))}」，標準答案也會換成題本的。</p>`,'套用',b=>{closeDlg();useSheet(b);renderCloud();}));
-$('#upGo2').addEventListener('click',()=>upload());
+
 // 上傳前檢查題本有沒有更新：知識點、陷阱、影片自動換新；標準答案不同就停下來
 async function sheetFresh(e){if(!e.sheet)return;let d;try{d=await slow(bankCol().doc(e.sheet).get({source:'server'}),8000);}catch(x){return;}if(!d.exists||d.data().up<=(e.sheetUp||0))return;
-  const r=parseSheet(d.data().text);if(r.err.length)return;if(r.q.length!==e.n||r.q.some((q,i)=>q.a!==e.key[i]))throw {message:'這份題本的標準答案和這場考試不同。請到「考試」頁按「從雲端題庫選」重新套用，再上傳。'};
+  const r=parseSheet(d.data().text);if(r.err.length)return;if(r.q.length!==e.n||r.q.some((q,i)=>q.a!==e.key[i]))throw {message:'這份題本的標準答案和這場考試不同。請到「改答案、題數、日期」裡，按「從雲端題庫選」重新套用，再上傳。'};
   e.q=r.q.map(({a,...x})=>x);e.sheetUp=d.data().up;save();}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go],[data-x],[data-ct],[data-nc],[data-nb],[data-ci],[data-pc],[data-n]');if(!b)return;const d=b.dataset;
+  if(d.go)return go(d.go);
+  if(d.x){pick(d.x);const e=E();FLOW=0;if(nStu(e)||undN(e))return go('exam');FLOW=1;return go(keyLeft(e)?'key':'scan');}
+  if(d.ct){pick(d.ct);FLOW=1;const e=E();return go(keyLeft(e)?'key':'chk');}
+  if(d.nc!=null){if(d.nc){NCL=d.nc;return renderNew();}return addClass();}
+  if(d.nb){NB=d.nb;return renderNew();}
+  if(d.ci){CI=d.ci;ROSTER=0;$('#clsMsg').textContent='';return go('one');}
+  if(d.pc)return personalDlg(C(d.pc));
+  if(d.n){E().n=+d.n;save();renderKey();}});
+function addClass(){let c=S.classes.find(x=>x.name==='新班級'&&!x.roster&&!S.exams.some(e=>e.classId===x.id));if(!c){c={id:uid(),name:'新班級',roster:''};S.classes.push(c);}CI=NCL=c.id;ROSTER=1;save();$('#clsMsg').textContent='';go('one');const i=$('#clsList [data-k=name]');if(i){i.focus();i.select();}}
+$('#hTop').addEventListener('click',ev=>{if(ev.target.closest('#nw')){FLOW=1;NB='';go('n1');if(BK.length&&fbUser||!BK.length)newBank();}});
+$('#nR').addEventListener('click',newBank);
+$('#nK').addEventListener('click',()=>{let ex=S.exams.find(e=>e.classId===NCL&&!nStu(e)&&!e.dups.length&&!undN(e)&&!e.key.some(Boolean));if(!ex){ex=blankExam(NCL,'新考試');S.exams.push(ex);}ex.created=Date.now();pick(ex.id);go('key');});
+$('#nGo').addEventListener('click',()=>{const b=BK.find(x=>x.id===NB);if(!b)return;const r=parseSheet(b.text);if(r.err.length){$('#nM').textContent='這份題本有錯，請在電腦的題庫修正：'+r.err[0];return;}startExam(NCL,b);});
+$('#kGo').addEventListener('click',()=>{const e=E();if(ph(e)){$('#kExam').focus();$('#kExam').scrollIntoView({block:'center'});$('#kMsg').textContent='請先填考試名稱。';return;}go(FLOW?'scan':'exam');});
+$('#sGo').addEventListener('click',()=>go(FLOW||todoN(E())?'chk':'exam'));$('#cGo').addEventListener('click',()=>go(FLOW?'pub':'exam'));$('#pLater').addEventListener('click',()=>go(FLOW?'home':'exam'));
+$('#mMk').addEventListener('click',()=>{FLOW=0;go('scan');setMk(true);});$('#mSc').addEventListener('click',()=>{FLOW=0;setMk(false);go('scan');});$('#mKey').addEventListener('click',()=>{FLOW=0;go('key');});$('#mUp').addEventListener('click',()=>{FLOW=0;go('pub');});
+['ana','ana2'].forEach(i=>$('#'+i).addEventListener('click',()=>{location.href='teacher.html';}));$('#oldUi').addEventListener('click',()=>{location.href='old.html';});
 
 renderCard();renderExSel();route();
 if(document.readyState==='complete'){cloudInit();renderCloud();}else addEventListener('load',()=>{cloudInit();renderCloud();});
