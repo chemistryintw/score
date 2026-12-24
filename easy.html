@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-IvtjN9sP8dMSLCJyg6y5/NqyoA8EIMnwRwqpRMY9BZc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="改考卷"><meta name="theme-color" content="#0f766a"><title>改考卷</title><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><style>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-8M4ZYF24SrQKHKovYAkJy0wHAsfxM9pVMklhbSZYMEs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="改考卷"><meta name="theme-color" content="#0f766a"><title>改考卷</title><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png"><style>
 :root{--ink:#1f2529;--sub:#5d666d;--p:#0f766a;--t:#e6f2ef;--l:#c4dbd6;--r:#d3261f;--bg:#fff;--on:#fff}
 @media(prefers-color-scheme:dark){:root{--ink:#eceeee;--sub:#a7afb3;--p:#74cfc0;--t:#223b37;--l:#35504b;--r:#f0564c;--bg:#1a1c1e;--on:#10201d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer}p,h1,h2{margin:0}
@@ -44,20 +44,21 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:6px 0}.dp{border-bottom:1px solid v
 .g5{grid-template-columns:repeat(5,1fr);gap:7px}.g5 .al{padding:0}
 </style></head><body><main id="m"></main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script><script>
 // 答案卡版面：所有座標單位為 mm（A5 148 x 210）
-var OMRCard = (function () {
+function mkCard(ver) {
+  var N2 = ver === 2, D = N2 ? 1 : 0; // ver 1：舊卡，2：新卡（定位點往內、圈圈縮小）
   var L = {
     W: 148, H: 210,
-    markers: [[10, 10], [138, 10], [138, 200], [10, 200]], // TL TR BR BL 中心
+    ver: ver, markers: N2 ? [[15, 15], [133, 15], [133, 195], [15, 195]] : [[10, 10], [138, 10], [138, 200], [10, 200]], // TL TR BR BL 中心
     markerSize: 7,
-    bar: { x: 17, y: 8, w: 12, h: 4 },
-    seatX0: 30, seatDx: 6, seatYs: [37.5, 43], seatR: 1.9,
-    qCols: [12, 54, 96], qY0: 59, qPitch: 6.9, qR: 2.1, optDx: 7, optX0: 9,
+    bar: N2 ? { x: 22, y: 13, w: 12, h: 4 } : { x: 17, y: 8, w: 12, h: 4 },
+    seatX0: 30, seatDx: 6, seatYs: N2 ? [41, 46.5] : [37.5, 43], seatR: N2 ? 1.7 : 1.9,
+    qCols: [12, 54, 96], qY0: N2 ? 60.5 : 59, qPitch: N2 ? 6.5 : 6.9, qR: N2 ? 1.7 : 2.1, optDx: 7, optX0: 9,
     whiteRefs: [],
     N: 60, OPTS: ['A', 'B', 'C', 'D']
   };
   L.spanW = L.markers[1][0] - L.markers[0][0]; L.spanH = L.markers[3][1] - L.markers[0][1];
   for (var i = 0; i < 20; i += 3) { var y = L.qY0 + i * L.qPitch; L.whiteRefs.push([49, y], [91, y]); }
-  L.whiteRefs.push([118, 37], [126, 43], [110, 40], [100, 47]);
+  L.whiteRefs.push([118, 37 + 3.5 * D], [126, 43 + 3.5 * D], [110, 40 + 3.5 * D], [96, 47 + 3.5 * D]);
 
   function qPos(q, k) { // q: 0..59, k: 0..3
     var col = Math.floor(q / 20), row = q % 20;
@@ -76,24 +77,24 @@ var OMRCard = (function () {
     var m = L.markerSize / 2;
     L.markers.forEach(function (p) { o.push('<rect x="' + (p[0] - m) + '" y="' + (p[1] - m) + '" width="' + L.markerSize + '" height="' + L.markerSize + '" fill="#000"/>'); });
     o.push('<rect x="' + L.bar.x + '" y="' + L.bar.y + '" width="' + L.bar.w + '" height="' + L.bar.h + '" fill="#000"/>');
-    o.push('<text x="33" y="12.4" font-size="5" font-weight="700" fill="#111">答案卡</text>');
-    if (opts.title) o.push('<text x="52" y="12.2" font-size="3" fill="#333">' + esc(opts.title) + '</text>');
+    o.push('<text x="' + (33 + 5 * D) + '" y="' + (12.4 + 5 * D) + '" font-size="5" font-weight="700" fill="#111">答案卡</text>');
+    if (opts.title) o.push('<text x="' + (52 + 5 * D) + '" y="' + (12.2 + 5 * D) + '" font-size="3" fill="#333">' + esc(opts.title) + '</text>');
     var box = function (x, y, w, h) { o.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#777" stroke-width="0.25" rx="0.6"/>'); };
     var lab = function (x, y, t, s) { o.push('<text x="' + x + '" y="' + y + '" font-size="' + (s || 2.8) + '" fill="#333">' + t + '</text>'); };
-    lab(10, 21.6, '姓名'); box(18, 17, 56, 6.5);
-    lab(78, 21.6, '班級'); box(86, 17, 52, 6.5);
-    lab(10, 30.6, '科目'); box(18, 26, 56, 6.5);
-    lab(78, 30.6, '座號'); box(86, 26, 8, 6.5); box(96, 26, 8, 6.5);
+    lab(10, 21.6 + 4 * D, '姓名'); box(18, 17 + 4 * D, 56, 6.5);
+    lab(78, 21.6 + 4 * D, '班級'); box(86, 17 + 4 * D, 52, 6.5);
+    lab(10, 30.6 + 3.8 * D, '科目'); box(18, 26 + 3.8 * D, 56, 6.5);
+    lab(78, 30.6 + 3.8 * D, '座號'); box(86, 26 + 3.8 * D, 8, 6.5); box(96, 26 + 3.8 * D, 8, 6.5);
     var ft = function (x, y, t, sz) { o.push('<text x="' + x + '" y="' + y + '" font-size="' + sz + '" fill="#000" font-weight="700">' + esc(t) + '</text>'); };
-    if (opts.name) ft(21, 21.9, opts.name, 4.2);
-    if (opts.cls) ft(89, 21.9, opts.cls, 3.8);
-    if (opts.subject) ft(21, 30.9, opts.subject, 3.8);
+    if (opts.name) ft(21, 21.9 + 4 * D, opts.name, 4.2);
+    if (opts.cls) ft(89, 21.9 + 4 * D, opts.cls, 3.8);
+    if (opts.subject) ft(21, 30.9 + 3.8 * D, opts.subject, 3.8);
     var pre = opts.seat != null && !opts.fill;
     if (pre) {
       var sd = ('0' + opts.seat).slice(-2);
-      [90, 100].forEach(function (x, i) { o.push('<text x="' + x + '" y="31.2" font-size="4.6" font-weight="700" text-anchor="middle" fill="#000">' + sd[i] + '</text>'); });
-      o.push('<text x="106" y="30.6" font-size="2.2" fill="#888">座號已印好，不用再畫</text>');
-    } else o.push('<text x="106" y="30.6" font-size="2.2" fill="#888">← 寫座號，下面也要畫</text>');
+      [90, 100].forEach(function (x, i) { o.push('<text x="' + x + '" y="' + (31.2 + 3.8 * D) + '" font-size="4.6" font-weight="700" text-anchor="middle" fill="#000">' + sd[i] + '</text>'); });
+      o.push('<text x="106" y="' + (30.6 + 3.8 * D) + '" font-size="2.2" fill="#888">座號已印好，不用再畫</text>');
+    } else o.push('<text x="106" y="' + (30.6 + 3.8 * D) + '" font-size="2.2" fill="#888">← 寫座號，下面也要畫</text>');
     ['十位', '個位'].forEach(function (t, c) {
       o.push('<text x="' + (L.seatX0 - 3.5) + '" y="' + (L.seatYs[c] + 0.8) + '" font-size="2.3" fill="#555" text-anchor="end">' + t + '</text>');
       for (var d = 0; d < 10; d++) {
@@ -102,12 +103,14 @@ var OMRCard = (function () {
         o.push('<text x="' + p[0] + '" y="' + (p[1] + 0.8) + '" font-size="2.2" fill="#a0a0a0" text-anchor="middle">' + d + '</text>');
       }
     });
-    lab(10, 39.4, '座號', 2.5);
+    lab(10, 39.4 + 3.5 * D, '座號', 2.5);
     if (pre) for (var c2 = 0; c2 < 2; c2++) { var pp = seatPos(c2, +sd[c2]); o.push('<circle cx="' + pp[0] + '" cy="' + pp[1] + '" r="' + (L.seatR * 0.92) + '" fill="#000"/>'); }
+    o.push('<g transform="translate(0 ' + 3.4 * D + ')">');
     o.push('<text x="10" y="48.2" font-size="2.7" font-weight="700" fill="#111">請用深色筆或 2B 鉛筆，把圓圈塗滿塗黑，每題只畫一個。</text>');
     o.push('<text x="10" y="51.3" font-size="2.3" fill="#333">畫錯時：用筆的，拿立可帶蓋掉；用鉛筆的，擦乾淨。再塗新的圓圈就好。四角黑色方塊不要遮住或折到。</text>');
     o.push('<text x="113.5" y="48.2" font-size="2.5" fill="#111">對</text><circle cx="118.6" cy="47.3" r="1.5" fill="#000"/><text x="122.5" y="48.2" font-size="2.5" fill="#111">不行</text><circle cx="130" cy="47.3" r="1.4" fill="none" stroke="#000" stroke-width="0.5"/><circle cx="134.4" cy="47.3" r="1.4" fill="none" stroke="#000" stroke-width="0.25"/><path d="M133.3 47.3l1 1.1 2.2-2.6" fill="none" stroke="#000" stroke-width="0.45"/>');
     o.push('<line x1="10" y1="52.5" x2="138" y2="52.5" stroke="#bbb" stroke-width="0.25"/>');
+    o.push('</g>');
     for (var q = 0; q < L.N; q++) {
       var col = Math.floor(q / 20), row = q % 20, x0 = L.qCols[col], y = L.qY0 + row * L.qPitch;
       var bold = (q + 1) % 5 === 0;
@@ -127,10 +130,13 @@ var OMRCard = (function () {
     return o.join('');
   }
   return { L: L, qPos: qPos, seatPos: seatPos, svg: svg };
-})();
+}
+var OMRCard1 = mkCard(1), OMRCard = mkCard(2);
 
 // 讀卡辨識：灰階影像 → 找四角定位塊 → 透視轉換 → 讀圓圈
-var OMRReader = (function (Card) {
+
+function mkReader(Card) {
+  var self = {};
   var L = Card.L;
 
   function homography(src, dst) { // 4 組點，src(mm) → dst(px)
@@ -197,8 +203,8 @@ var OMRReader = (function (Card) {
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
   function sampler(g, w, h, H) {
-    return function (cx, cy, r) { // mm 圓內平均灰階
-      var s = 0, n = 0, st = r / 3;
+    return function (cx, cy, r, den) { // mm 圓內平均灰階
+      var s = 0, n = 0, st = r / (den || 3);
       for (var dy = -r; dy <= r + 1e-9; dy += st) for (var dx = -r; dx <= r + 1e-9; dx += st) {
         if (dx * dx + dy * dy > r * r + 1e-9) continue;
         var p = mapPt(H, cx + dx, cy + dy), x = Math.round(p[0]), y = Math.round(p[1]);
@@ -209,48 +215,89 @@ var OMRReader = (function (Card) {
     };
   }
 
-  function locate(g, w, h) {
-    var c = findMarkers(g, w, h);
-    if (c.length < 4) return { ok: false, reason: '找不到四個角的黑色方塊' };
-    var best = null, M = Math.max(w, h);
+  // 紙會彎、鏡頭近拍會變形：分區找印好的圓圈實際在哪裡，再湊成整張紙平滑的彎曲（四個定位點固定不動）
+  function align(g, w, h, loc) {
+    var H = loc.H, rng = loc.white - loc.black, cap = rng * 0.22, B = [], q, i, j, k;
+    for (var b = 0; b < L.N / 5; b++) { var P = []; for (i = 0; i < 5; i++) for (k = 0; k < 4; k++) P.push(Card.qPos(b * 5 + i, k)); B.push([P, L.qR]); }
+    for (k = 0; k < 2; k++) { var Q = []; for (i = 0; i < 2; i++) for (j = 0; j < 5; j++) Q.push(Card.seatPos(i, k * 5 + j)); B.push([Q, L.seatR]); }
+    var cx = 74, cy = 105, sx = L.spanW / 2, sy = L.spanH / 2;
+    var bas = function (x, y) { x = (x - cx) / sx; y = (y - cy) / sy; return [1, x, y, x * y, x * x, y * y, x * x * y, x * y * y, x * x * x, y * y * y]; };
+    var NB = 10, C = [new Array(NB).fill(0), new Array(NB).fill(0)];
+    var f = function (x, y) { var v = bas(x, y), a = 0, c = 0; for (var n = 0; n < NB; n++) { a += v[n] * C[0][n]; c += v[n] * C[1][n]; } return [a, c]; };
+    function solve(pts) { // pts: [基底, 偏移, 權重]
+      for (var d = 0; d < 2; d++) {
+        var A = [];
+        for (i = 0; i < NB; i++) { A.push([]); for (j = 0; j <= NB; j++) { var t = i === j ? (i < 6 ? 0.02 : 0.25) : 0; pts.forEach(function (p) { t += p[2] * p[0][i] * (j < NB ? p[0][j] : p[1][d]); }); A[i].push(t); } }
+        for (i = 0; i < NB; i++) for (k = 0; k < NB; k++) if (k !== i) { var m = A[k][i] / A[i][i]; for (j = i; j <= NB; j++) A[k][j] -= m * A[i][j]; }
+        C[d] = A.map(function (r, n) { return r[NB] / r[n]; });
+      }
+    }
+    var score = 0;
+    function pass(range, step) {
+      var pts = L.markers.map(function (p) { return [bas(p[0], p[1]), [0, 0], 6]; }), sc = [];
+      B.forEach(function (bk) {
+        var P = bk[0], R = bk[1], mx = 0, my = 0; P.forEach(function (p) { mx += p[0] / P.length; my += p[1] / P.length; });
+        var o0 = mapPt(H, mx, my), ox = mapPt(H, mx + 1, my), oy = mapPt(H, mx, my + 1), ax = ox[0] - o0[0], ay = ox[1] - o0[1], bx = oy[0] - o0[0], by = oy[1] - o0[1], S0 = [];
+        P.forEach(function (p) { var o = f(p[0], p[1]), c = mapPt(H, p[0] + o[0], p[1] + o[1]), a = []; [R, R + 0.75, R - 0.75].forEach(function (r) { for (var n = 0; n < 12; n++) { var u = n * Math.PI / 6 + 0.2, X = Math.cos(u) * r, Y = Math.sin(u) * r; a.push(c[0] + X * ax + Y * bx, c[1] + X * ay + Y * by); } }); S0.push(a); });
+        function at(dx, dy) {
+          var tx = dx * ax + dy * bx + 0.5, ty = dx * ay + dy * by + 0.5, t = 0;
+          for (var n = 0; n < S0.length; n++) { var a = S0[n], v = [0, 0, 0], z = 0; for (var r = 0; r < 3; r++) for (var m = 0; m < 12; m++, z += 2) { var X = (a[z] + tx) | 0, Y = (a[z + 1] + ty) | 0; v[r] += X < 0 || Y < 0 || X >= w || Y >= h ? 0 : g[Y * w + X]; } var e1 = (v[1] - v[0]) / 12, e2 = (v[2] - v[0]) / 12; t += Math.max(-cap, Math.min(cap, e1)) + 0.5 * Math.max(-cap * 0.3, Math.min(cap, e2)); }
+          return t / S0.length / rng;
+        }
+        var best = [0, 0, -9], n0 = Math.round(range / step), x, y, v, all = [];
+        for (y = -n0; y <= n0; y++) for (x = -n0; x <= n0; x++) { if (x * x + y * y > n0 * n0 + 1) continue; v = at(x * step, y * step) - 0.004 * step * Math.hypot(x, y); all.push(v); if (v > best[2]) best = [x * step, y * step, v]; }
+        var c0 = best.slice(), h2 = step / 2; for (y = -1; y <= 1; y++) for (x = -1; x <= 1; x++) { v = at(c0[0] + x * h2, c0[1] + y * h2) - 0.004 * Math.hypot(c0[0] + x * h2, c0[1] + y * h2); if (v > best[2]) best = [c0[0] + x * h2, c0[1] + y * h2, v]; }
+        var o1 = f(mx, my), wt = Math.max(0.02, Math.min(1, best[2] / 0.12)); sc.push(at(0, 0));
+        pts.push([bas(mx, my), [o1[0] + best[0], o1[1] + best[1]], wt]);
+      });
+      var w0 = pts.map(function (p) { return p[2]; });
+      for (var it = 0; it < 4; it++) { solve(pts); pts.forEach(function (p, n) { if (n < 4) return; var ex = p[1][0], ey = p[1][1]; for (var m = 0; m < NB; m++) { ex -= p[0][m] * C[0][m]; ey -= p[0][m] * C[1][m]; } p[2] = w0[n] / (1 + (ex * ex + ey * ey) * 6); }); }
+      return sc.reduce(function (a, b) { return a + b; }, 0) / sc.length;
+    }
+    pass(2.6, 0.5); pass(1.2, 0.4); score = pass(0.4, 0.2);
+    return { f: f, score: score };
+  }
+
+  // 這一種版面有哪些可能的四個定位點，各自有多像一張完整的答案卡
+  function cands(g, w, h, c) {
+    var qs = [], small = false, cand = [], flip = false;
     for (var a = 0; a < c.length; a++) for (var b = a + 1; b < c.length; b++) for (var d = b + 1; d < c.length; d++) for (var e = d + 1; e < c.length; e++) {
-      var pts = [c[a], c[b], c[d], c[e]];
-      var ns = pts.map(function (p) { return p.n; });
-      if (Math.max.apply(null, ns) / Math.min.apply(null, ns) > 3.5) continue;
+      var pts = [c[a], c[b], c[d], c[e]], ns = pts.map(function (p) { return p.n; });
+      if (Math.max.apply(null, ns) / Math.min.apply(null, ns) > 3) continue; // 四個方塊要差不多大
       var cx = 0, cy = 0; pts.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; });
       pts.sort(function (p, q) { return Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx); });
       var ar = area(pts); if (ar <= 0) continue;
+      if (ar < w * h * 0.05) { small = true; continue; }
       var conv = true;
       for (var i = 0; i < 4; i++) { var p0 = pts[i], p1 = pts[(i + 1) % 4], p2 = pts[(i + 2) % 4]; if ((p1.x - p0.x) * (p2.y - p1.y) - (p1.y - p0.y) * (p2.x - p1.x) <= 0) conv = false; }
       if (!conv) continue;
+      if (Math.abs(Math.log(dist(pts[0], pts[1]) / dist(pts[2], pts[3]))) + Math.abs(Math.log(dist(pts[1], pts[2]) / dist(pts[3], pts[0]))) > 0.8) continue; // 對邊要差不多長
       var side = Math.sqrt(ar / (L.spanW * L.spanH)) * L.markerSize, msz = Math.sqrt(ns.reduce(function (s, v) { return s + v; }, 0) / 4);
       if (msz / side < 0.45 || msz / side > 1.9) continue;
-      if (!best || ar > best.ar) best = { ar: ar, pts: pts };
+      qs.push({ ar: ar, pts: pts });
     }
-    if (!best) return { ok: false, reason: '找不到四個角的黑色方塊' };
-    if (best.ar < w * h * 0.05) return { ok: false, reason: '答案卡太小，請靠近一點拍' };
-    var cand = [];
-    for (var s = 0; s < 4; s++) {
+    qs.sort(function (a, b) { return b.ar - a.ar; }).slice(0, 60).forEach(function (best) { for (var s = 0; s < 4; s++) {
       var q = [0, 1, 2, 3].map(function (k) { return best.pts[(s + k) % 4]; });
       var hor = dist(q[0], q[1]) + dist(q[2], q[3]), ver = dist(q[1], q[2]) + dist(q[3], q[0]);
       var ratio = ver / hor, R0 = L.spanH / L.spanW; if (ratio < R0 * 0.7 || ratio > R0 * 1.4) continue;
       var H = homography(L.markers, q.map(function (p) { return [p.x, p.y]; })); if (!H) continue;
       var S = sampler(g, w, h, H);
       var wr = L.whiteRefs.map(function (p) { return S(p[0], p[1], 1.0); }).sort(function (x, y) { return x - y; });
-      var white = wr[Math.floor(wr.length * 0.6)];
-      var black = L.markers.reduce(function (t, p) { return t + S(p[0], p[1], L.markerSize * 0.25); }, 0) / 4;
+      var white = wr[Math.floor(wr.length * 0.6)], black = L.markers.reduce(function (t, p) { return t + S(p[0], p[1], L.markerSize * 0.25); }, 0) / 4;
       if (white - black < 30) continue;
+      flip = true;
       var by = L.bar.y + L.bar.h / 2, br = L.bar.h * 0.3;
-      var bar = S(L.bar.x + L.bar.w * 0.3, by, br) + S(L.bar.x + L.bar.w * 0.7, by, br);
-      var barFill = (white - bar / 2) / (white - black);
-      cand.push({ H: H, white: white, black: black, barFill: barFill, quad: q });
-    }
-    cand.sort(function (a, b) { return b.barFill - a.barFill; });
-    if (!cand.length || cand[0].barFill < 0.5) return { ok: false, reason: '無法判斷答案卡方向，請確認左上角的黑色長條有入鏡' };
-    var r = cand[0]; r.ok = true; return r;
+      var bar = S(L.bar.x + L.bar.w * 0.3, by, br) + S(L.bar.x + L.bar.w * 0.7, by, br), barFill = (white - bar / 2) / (white - black);
+      if (barFill < 0.5) continue;
+      // 印好的圓圈線有沒有對準：混到別張的定位點，或版面不對，圓圈就對不上
+      var hit = 0, all = 0;
+      for (var qq = 0; qq < 60; qq += 2) for (var k = 0; k < 4; k++) { var p = Card.qPos(qq, k), on = 0, out = 0; for (var j = 0; j < 8; j++) { var u = j * Math.PI / 4, cu = Math.cos(u), su = Math.sin(u); on += S(p[0] + cu * L.qR, p[1] + su * L.qR, 0.12); out += S(p[0] + cu * (L.qR + 0.8), p[1] + su * (L.qR + 0.8), 0.12); } var df = (out - on) / 8 / (white - black); hit += Math.max(-0.1, Math.min(0.15, df)); all++; }
+      cand.push({ H: H, white: white, black: black, barFill: barFill, quad: q, fit: hit / all, card: Card, rd: self });
+    } });
+    return { cand: cand, small: small, flip: flip };
   }
 
-  var SUS = 0.06;
+  var SUS = 0.065, GAP = 0.8;
   function pick(f, TH) {
     var o = f.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; });
     if (o[0][0] < TH) return -1;
@@ -258,24 +305,31 @@ var OMRReader = (function (Card) {
     return o[0][1];
   }
 
-  function read(g, w, h) {
-    var loc = locate(g, w, h);
-    if (!loc.ok) return loc;
+  function read(g, w, h, loc) {
     var S = sampler(g, w, h, loc.H), rng = loc.white - loc.black;
     function fillAt(p, r) { return Math.max(0, Math.min(1, (loc.white - S(p[0], p[1], r)) / rng)); }
-    // 用每題圓圈之間的白紙當「局部白色」，抵消光線不均（一邊亮一邊暗）
-    function localFill(pts, r, gapR) {
-      var wl = [];
-      for (var i = 0; i + 1 < pts.length; i++) wl.push(S((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2, gapR));
-      wl.sort(function (a, b) { return b - a; });
-      var wloc = Math.max(wl[Math.min(1, wl.length - 1)], loc.black + 30), rr = Math.max(20, wloc - loc.black);
-      return pts.map(function (p) { return Math.max(0, Math.min(1, (wloc - S(p[0], p[1], r)) / rr)); });
+    // 每個圈圈只跟自己外圍一圈的白紙比，影子只蓋到半題也不會誤判
+    var al = loc.al || align(g, w, h, loc);
+    function qp(q, k) { var p = Card.qPos(q, k), o = al.f(p[0], p[1]); return [p[0] + o[0], p[1] + o[1]]; }
+    function sPos(c, d) { var p = Card.seatPos(c, d), o = al.f(p[0], p[1]); return [p[0] + o[0], p[1] + o[1]]; }
+    var bk = Math.min(0.75, loc.black / Math.max(1, loc.white));
+    function ownWhite(p, r) {
+      var v = []; for (var j = 0; j < 16; j++) { var u = j * Math.PI / 8; v.push(S(p[0] + Math.cos(u) * r, p[1] + Math.sin(u) * r, 0.25)); }
+      v.sort(function (a, b) { return a - b; });
+      return Math.max((v[7] + v[8] + v[9] + v[10]) / 4, loc.black + 20);
     }
+    function dark(v, wl) { return Math.max(0, Math.min(1, (wl - v) / Math.max(18, wl * (1 - bk)))); }
+    function localFill(pts, r, gapR, R) { return pts.map(function (p) { return dark(S(p[0], p[1], r, 6), ownWhite(p, R + GAP)); }); }
     var answers = [], fills = [], all = [];
     for (var q = 0; q < L.N; q++) {
-      var f = localFill([0, 1, 2, 3].map(function (k) { return Card.qPos(q, k); }), L.qR * 0.62, 0.6);
+      var f = localFill([0, 1, 2, 3].map(function (k) { return qp(q, k); }), L.qR * 0.62, 0.6, L.qR);
       fills.push(f); all.push.apply(all, f);
     }
+    function even(M) { // 各字母的底色拉齊
+      var lo = [0, 1, 2, 3].map(function (k) { var c = M.map(function (f) { return f[k]; }).sort(function (a, b) { return a - b; }); return c[Math.floor(c.length * 0.3)]; }), m = (lo[0] + lo[1] + lo[2] + lo[3]) / 4;
+      M.forEach(function (f) { for (var k = 0; k < 4; k++) f[k] = Math.max(0, f[k] - Math.max(-0.12, Math.min(0.12, lo[k] - m))); });
+    }
+    even(fills); all = []; fills.forEach(function (f) { all.push.apply(all, f); });
     // 依這張卡空白圓圈的底色自動調整門檻，淺色鉛筆也讀得到
     all.sort(function (a, b) { return a - b; });
     var base = all[Math.floor(all.length * 0.4)];
@@ -283,12 +337,9 @@ var OMRReader = (function (Card) {
     fills.forEach(function (f) { var k = pick(f, TH); answers.push(k >= 0 ? L.OPTS[k] : k === -2 ? '*' : ''); });
     var tr = [], sus = {};
     for (q = 0; q < L.N; q++) {
-      var ps = [0, 1, 2, 3].map(function (k) { return Card.qPos(q, k); }), wl = [];
-      for (var i = 0; i < 3; i++) wl.push(S((ps[i][0] + ps[i + 1][0]) / 2, ps[i][1], 0.5));
-      wl.sort(function (a, b) { return b - a; });
-      var wq = Math.max(wl[1], loc.black + 30), rq = Math.max(20, wq - loc.black);
-      tr.push(ps.map(function (p) { var s = 0; for (var j = 0; j < 20; j++) { var an = j * Math.PI / 10, m = 0; [0.72, 0.86, 1.0].forEach(function (z) { m += (wq - S(p[0] + Math.cos(an) * L.qR * z, p[1] + Math.sin(an) * L.qR * z, 0.12)) / rq / 3; }); s += Math.max(0, Math.min(1, m)); } return s / 20; }));
+      tr.push([0, 1, 2, 3].map(function (k) { var p = qp(q, k), wq = ownWhite(p, L.qR + GAP), s = 0; for (var j = 0; j < 20; j++) { var an = j * Math.PI / 10, m = 0; [0.72, 0.86, 1.0].forEach(function (z) { m += dark(S(p[0] + Math.cos(an) * L.qR * z, p[1] + Math.sin(an) * L.qR * z, 0.12), wq) / 3; }); s += m; } return s / 20; }));
     }
+    even(tr);
     var emp = []; tr.forEach(function (t) { emp.push.apply(emp, t.slice().sort(function (x, y) { return x - y; }).slice(0, 3)); });
     emp.sort(function (a, b) { return a - b; });
     var rt = emp[Math.floor(emp.length * 0.4)];
@@ -296,7 +347,8 @@ var OMRReader = (function (Card) {
     var dirt = [];
     answers.forEach(function (a, q) { if (!a || a === '*') return; var m = 0; [0, 1, 2, 3].forEach(function (k) { if (L.OPTS[k] !== a) m = Math.max(m, fills[q][k] - base, tr[q][k] - rt); }); dirt.push(m); });
     dirt.sort(function (a, b) { return a - b; });
-    var lim = Math.max(SUS, dirt.length >= 5 ? dirt[Math.floor(dirt.length * 0.85)] * 1.3 : 0);
+    var ns = fills.map(function (f, q) { var a = f.map(function (v, k) { return Math.max(v - base, tr[q][k] - rt); }).sort(function (x, y) { return y - x; }); return a[1]; }).sort(function (x, y) { return x - y; });
+    var lim = Math.max(SUS, ns[Math.floor(ns.length * 0.85)] * 1.6, dirt.length >= 5 ? dirt[Math.floor(dirt.length * 0.85)] * 1.3 : 0);
     answers.forEach(function (a, q) {
       if (a) return;
       var sc = [0, 1, 2, 3].map(function (k) { return [Math.max(fills[q][k] - base, tr[q][k] - rt), k]; }).sort(function (x, y) { return y[0] - x[0]; });
@@ -304,20 +356,41 @@ var OMRReader = (function (Card) {
     });
     var digits = [], seatOk = true, seatFills = [];
     for (var c = 0; c < 2; c++) {
-      var sp = []; for (var d = 0; d < 10; d++) sp.push(Card.seatPos(c, d));
-      var f2 = localFill(sp, L.seatR * 0.62, 0.45);
+      var sp = []; for (var d = 0; d < 10; d++) sp.push(sPos(c, d));
+      var f2 = localFill(sp, L.seatR * 0.62, 0.45, L.seatR);
       seatFills.push(f2);
       var dd = pick(f2, TH); if (dd < 0) seatOk = false; digits.push(dd);
     }
     // 姓名欄的筆跡，用來分辨是不是同一張卡（沒畫座號時要靠這個）
     var nm = [];
-    for (var ny = 0; ny < 9; ny++) for (var nx = 0; nx < 90; nx++) nm.push(fillAt([19.5 + nx * 0.6, 17.9 + ny * 0.6], 0.3));
-    return { ok: true, nm: nm, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, sus: sus, fills: fills, seatFills: seatFills,
+    for (var ny = 0; ny < 9; ny++) for (var nx = 0; nx < 90; nx++) nm.push(fillAt([19.5 + nx * 0.6, 17.9 + ny * 0.6 + (L.ver === 2 ? 4 : 0)], 0.3));
+    return { ok: true, card: Card, al: al, fit: loc.fit, nm: nm, th: TH, base: base, H: loc.H, quad: loc.quad, answers: answers, sus: sus, fills: fills, seatFills: seatFills,
       seat: seatOk ? digits[0] * 10 + digits[1] : null, seatErr: seatOk ? '' : (digits.indexOf(-2) >= 0 ? '座號畫了兩個以上' : '座號沒有畫') };
   }
 
-  return { read: read, toGray: toGray, mapPt: mapPt, locate: locate };
-})(OMRCard);
+  self.read = read; self.cands = cands; self.align = align; self.toGray = toGray; self.mapPt = mapPt; self.findMarkers = findMarkers; return self;
+}
+// 新舊兩種答案卡都試，選圓圈對得最準的那一種；分不出來就不讀
+var OMRReader = (function () {
+  var RS = [mkReader(OMRCard), mkReader(OMRCard1)], FITMIN = 0.038;
+  function read(g, w, h) {
+    var c = RS[0].findMarkers(g, w, h), no = '找不到四個角的黑色方塊';
+    if (c.length < 4) return { ok: false, reason: no };
+    var A = RS.map(function (r) { return r.cands(g, w, h, c); }), L = A[0].cand.concat(A[1].cand).sort(function (a, b) { return b.fit - a.fit; });
+    if (!L.length) return { ok: false, reason: A[0].flip || A[1].flip ? '無法判斷答案卡方向，請確認左上角的黑色長條有入鏡' : A[0].small || A[1].small ? '答案卡太小，請靠近一點拍' : no };
+    // 拍得近、紙有彎時，先對準再比（圓圈對得最準的才是真的那一張）
+    if (L[0].fit < 0.09 || L[1] && L[1].fit > L[0].fit * 0.5) {
+      L = L.slice(0, 5); L.forEach(function (c) { c.al = c.rd.align(g, w, h, c); c.fit = Math.max(0, c.al.score) * 0.45; });
+      L.sort(function (a, b) { return b.fit - a.fit; });
+    }
+    if (L[0].fit < FITMIN) return { ok: false, mix: 1, fit: L[0].fit, reason: '下面的考卷露出來了，請把整疊對齊再掃' };
+    if (L[1] && L[1].fit > L[0].fit * 0.7) return { ok: false, mix: 1, fit: L[0].fit, fit2: L[1].fit, reason: '分不出是哪一張，請把整疊對齊再掃' };
+    var r = L[0].rd.read(g, w, h, L[0]); r.g = g; r.fit2 = L[1] ? L[1].fit : 0; return r;
+  }
+  return { read: read, toGray: RS[0].toGray, mapPt: RS[0].mapPt };
+})();
+
+
 
 const $=s=>document.querySelector(s);
 const O=['A','B','C','D'];
@@ -365,12 +438,15 @@ function readSrc(src,sw,sh,max){
 }
 async function readFile(file){const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();return readSrc(img,img.naturalWidth,img.naturalHeight,1400);}finally{URL.revokeObjectURL(url);}}
+const qAt=(r,q,k)=>{const p=r.card.qPos(q,k),o=r.al.f(p[0],p[1]);return [p[0]+o[0],p[1]+o[1]];};
+// 四個定位點佔畫面的比例，太近時紙會變形、鉛筆也容易反光
+const nearBy=r=>{const q=r.quad;return Math.abs(q.reduce((t,p,i)=>t+p.x*q[(i+1)%4].y-q[(i+1)%4].x*p.y,0))/2/r.w/r.h>.45;};
 function thumb(r,e){const c=r.canvas,x=c.getContext('2d');
   if(r.H){const px=p=>OMRReader.mapPt(r.H,p[0],p[1]);const unit=Math.hypot(...[0,1].map(i=>px([1,0])[i]-px([0,0])[i]));
     x.lineWidth=Math.max(2,unit*0.5);
     r.answers.forEach((a,q)=>{if(q>=e.n)return;const k=O.indexOf(a);
-      if(k>=0){const p=px(OMRCard.qPos(q,k));x.strokeStyle=e.key[q]?(e.key[q]===a?'#18a058':'#e0243a'):'#2563eb';x.beginPath();x.arc(p[0],p[1],unit*3,0,7);x.stroke();}
-      else{const p=px(OMRCard.qPos(q,-1));x.fillStyle='#e08a00';x.beginPath();x.arc(p[0],p[1],unit*1.4,0,7);x.fill();}});}
+      if(k>=0){const p=px(qAt(r,q,k));x.strokeStyle=e.key[q]?(e.key[q]===a?'#18a058':'#e0243a'):'#2563eb';x.beginPath();x.arc(p[0],p[1],unit*3,0,7);x.stroke();}
+      else{const p=px(qAt(r,q,-1));x.fillStyle='#e08a00';x.beginPath();x.arc(p[0],p[1],unit*1.4,0,7);x.fill();}});}
   const t=document.createElement('canvas'),s=Math.min(1,700/Math.max(c.width,c.height));t.width=c.width*s;t.height=c.height*s;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
   return t.toDataURL('image/jpeg',0.7);}
 function grade(ans,e){let ok=0,blank=0,multi=0;for(let q=0;q<e.n;q++){if(ans[q]==='*')multi++;else if(!ans[q])blank++;else if(ans[q]===e.key[q])ok++;}
@@ -465,7 +541,7 @@ const ymd=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.get
 function crop(r,x0,y0,x1,y1,w){const h=Math.round(w*(y1-y0)/(x1-x0)),d=r.canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,r.w,r.h).data,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),o=x.createImageData(w,h);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=OMRReader.mapPt(r.H,x0+(x1-x0)*i/w,y0+(y1-y0)*j/h),a=(Math.max(0,Math.min(r.h-1,Math.round(p[1])))*r.w+Math.max(0,Math.min(r.w-1,Math.round(p[0]))))*4,b=(j*w+i)*4;o.data[b]=d[a];o.data[b+1]=d[a+1];o.data[b+2]=d[a+2];o.data[b+3]=255}
  x.putImageData(o,0,0);return c.toDataURL('image/jpeg',0.72)}
-const nameCrop=r=>crop(r,8,15,140,34,460),rowCrop=(r,q)=>{const L=OMRCard.L,x=L.qCols[Math.floor(q/20)],y=L.qY0+q%20*L.qPitch;return crop(r,x,y-3.4,x+35,y+3.4,240)};
+const nameCrop=r=>{const d=r.card.L.ver===2?4:0;return crop(r,8,15+d,140,34+d,460)},rowCrop=(r,q)=>{const L=r.card.L,x=L.qCols[Math.floor(q/20)],y=L.qY0+q%20*L.qPitch,o=r.al.f(x+18,y);return crop(r,x+o[0],y+o[1]-3.4,x+35+o[0],y+o[1]+3.4,240)};
 const faint=(r,e)=>{const q={},c={};for(let i=0;i<e.n;i++)if(r.answers[i]==='*'||(!r.answers[i]&&r.sus&&r.sus[i])){q[i]=r.answers[i]||r.sus[i];c[i]=rowCrop(r,i)}return Object.keys(q).length?{q,c}:{}};
 const rec=d=>({a:d.a,t:d.t,...(d.mk?{mk:1}:{}),...(d.q?{q:d.q,c:d.c||{}}:{})});
 const unsus=(s,q)=>{if(s.q){delete s.q[q];if(s.c)delete s.c[q];if(!Object.keys(s.q).length){delete s.q;delete s.c}}};
@@ -486,17 +562,17 @@ function store(r){const e=E(),seat=r.seat,f=faint(r,e),im=seat==null?nameCrop(r)
 const NW=90,NH=9,ink=v=>v.map((x,i)=>{const c=i%NW,y=i-c,w=[];for(let k=Math.max(0,c-12);k<=Math.min(NW-1,c+12);k+=2)w.push(v[y+k]);w.sort((a,b)=>a-b);return Math.max(0,x-w[3]-.08)}),inkSum=v=>ink(v).reduce((a,b)=>a+b,0);
 function nmDiff(a,b){if(!a||!b)return 1;const p=ink(a),q=ink(b),n=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));if(inkSum(a)<INK&&inkSum(b)<INK)return 0;const m=n(p)*n(q);if(!m)return 1;let best=0;for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++){let d=0;for(let y=0;y<NH;y++)for(let x=0;x<NW;x++){const X=x+dx,Y=y+dy;if(X>=0&&X<NW&&Y>=0&&Y<NH)d+=p[y*NW+x]*q[Y*NW+X]}best=Math.max(best,d/m)}return 1-best}
 const INK=5;const NMT=.1,NML=.22,UN={};let LT={cur:null,last:null,gone:0};const trkReset=()=>{LT={cur:null,last:null,gone:0}};
-function trk(r,n,torch){if(!r.ok){if(++LT.gone>=4){LT.cur=null;if(LT.last)LT.last.gone=1}return{s:'none'}}LT.gone=0;
+function trk(r,n,torch){if(!r.ok){if(++LT.gone>=4){LT.cur=null;if(LT.last)LT.last.gone=1}return{s:'none',mix:r.mix,why:r.reason}}LT.gone=0;
  const same=c=>(c.seat==null||r.seat==null||c.seat===r.seat)&&clash(c.a,r.answers)<=2,L=LT.last;
  if(L&&(L.seat==null?r.seat==null&&(!L.gone||inkSum(r.nm)>INK)&&clash(L.a,r.answers)<=2&&nmDiff(L.nm,r.nm)<(L.gone?NMT:NML):!L.gone&&same(L)&&(r.seat!=null||nmDiff(L.nm,r.nm)<NML)))return{s:'done',last:LT.last};
  let c=LT.cur;if(!c||!same(c)||(r.seat==null||c.seat==null)&&nmDiff(c.nm,r.nm)>=NML)c=LT.cur={nm:r.nm,seat:null,a:Array(60).fill(''),v:Array.from({length:60},()=>({})),u:Array.from({length:60},()=>({})),sv:{},n:0,rep:0,sig:''};
  c.n++;const add=(o,k)=>{o[k]=(o[k]||0)+1},top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||['',0];r.answers.forEach((x,i)=>{if(x)add(c.v[i],x);else if(r.sus&&r.sus[i])add(c.u[i],r.sus[i])});if(r.seat!=null)add(c.sv,r.seat);
- const g=r.seat+':'+r.answers.join('');c.rep=g===c.sig?c.rep+1:1;c.sig=g;const sus={};
- c.a=c.v.map((o,i)=>{const[x,k]=top(o);if(k>=2)return x;const[y]=top(c.u[i]);if(k&&x!=='*')sus[i]=x;else if(y)sus[i]=y;return''});const[sx,sk]=top(c.sv);c.seat=sk>=2?+sx:null;
+ const sus={};
+ c.a=c.v.map((o,i)=>{const[x,k]=top(o);if(k>=2)return x;const[y]=top(c.u[i]);if(k&&x!=='*')sus[i]=x;else if(y)sus[i]=y;return''});const[sx,sk]=top(c.sv);c.seat=sk>=2?+sx:null;const g=c.seat+':'+c.a.join();c.rep=c.n>1&&g===c.sig?c.rep+1:1;c.sig=g;
  let bl=0,su=0;for(let i=0;i<n;i++)if(!c.a[i]){bl++;if(sus[i])su++}
- const need=Math.max(3,bl?6:0,su?8:0,bl&&torch?12:0,c.seat==null?8:0);if(c.n<need||(c.rep<3&&c.n<12))return{s:'hold',why:c.n<3?'':c.seat==null?'seat':bl&&torch?'glare':su?'faint':''};
+ const need=Math.max(3,bl?6:0,su?8:0,bl&&torch?12:0,c.seat==null?8:0);if(c.n<need||c.rep<3)return{s:'hold',why:nearBy(r)?'near':c.n<3?'':c.seat==null?'seat':bl&&torch?'glare':su?'faint':''};
  const out={...r,answers:c.a.slice(),seat:c.seat,sus};LT.last={nm:r.nm,seat:c.seat,a:out.answers};LT.cur=null;return{s:'new',r:out}}
-const HOLD={seat:'還沒看到座號，再拿穩一下',glare:'好像有反光，手機斜一點',faint:'有幾題不夠黑，再拿穩一下','':'請拿穩'};
+const HOLD={near:'拿遠一點會更準',seat:'還沒看到座號，再拿穩一下',glare:'好像有反光，手機斜一點',faint:'有幾題不夠黑，再拿穩一下','':'請拿穩'};
 
 const KEY='easy-omr-v1';let S=null,saveBad=false,actx=null,mkOn=false,ED={id:'',ret:'home'},SEAT=0,ASK=null,SAY='',FAIL=[];
 const blankS=()=>({title:'',classes:[],exams:[],cur:'',pr:0,bk:0});
@@ -557,7 +633,7 @@ dl:()=>{const e=E();if(!e)return'';return top_('res','成績')+`<h1>要下載哪
 more:()=>top_('res','成績')+`<h1>還要做什麼？</h1><div style="margin-top:16px">${row('掃補考的答案卡','加進這場考試，平均不計入','id="mm"')}${row('改名稱、班級、題數、日期','成績會跟著更新','data-go="exam"')}${row('改標準答案','改完會重新算分','data-go="key"')}${row('刪除這場考試','答案和成績都會刪掉','id="dx"')}</div>`,
 ask:()=>ASK?top_(ASK.b,'返回')+`<h1>${ASK.t}</h1><p>${ASK.p}</p><p class="n" style="margin-top:8px">刪掉就找不回來了。</p><div class="gr"></div><button class="go" data-go="${ASK.b}">取消</button><button class="al rd" id="yes">確定刪除</button>`:'',
 set:()=>top_('home','首頁')+`<h1>備份</h1><p class="n">班級和成績只存在這支手機。換手機、清除瀏覽器資料之前，記得先匯出。</p>${inst()}<div style="margin-top:16px">${row('匯出備份',S.bk?`上次備份 ${md(S.bk)}`:'還沒備份過','id="bo"','存檔')}<label class="ex"><span><b>匯入備份</b><small>會取代這支手機現在的資料</small></span><span>選檔案</span><input type="file" id="bi" accept=".json,application/json" hidden></label></div>${msgP}<div id="bc"></div>`,
-help:()=>top_('home','首頁')+`<h1>怎麼用</h1><h2>學生畫卡</h2><ul><li>用深色筆或 2B 鉛筆，把圓圈塗滿塗黑。原子筆最不容易反光。</li><li>座號兩排都要畫，例如 7 號畫 0 和 7。</li><li>畫錯時，用筆的拿立可帶蓋掉，用鉛筆的擦乾淨，再塗新的圓圈。</li><li>立可帶不要遮到四個角的黑色方塊。</li></ul><h2>老師掃描</h2><ul><li>把答案卡平放在桌上，光線要夠，避開影子。</li><li>四個角都進到畫面，聽到「嗶」就換下一張。</li><li>讀不到時，手機拿正，稍微拉遠一點。</li><li>盡量不要開補光，鉛筆會反光。</li><li>忘了畫座號也能掃，掃完再點名字就好。</li><li>有漏讀的，同一張再掃一次就會補上。</li></ul><h2>印答案卡</h2><ul><li>列印選「實際大小」或「符合頁面」都可以。</li><li>影印也能用，但不要影印到歪掉或太淡。</li></ul><h2>資料在哪裡</h2><ul><li>只存在這支手機，不會上傳，也不用登入。</li><li>換手機前，到「備份」匯出一份，再到新手機匯入。</li></ul>`};
+help:()=>top_('home','首頁')+`<h1>怎麼用</h1><h2>學生畫卡</h2><ul><li>用深色筆或 2B 鉛筆，把圓圈塗滿塗黑。原子筆最不容易反光。</li><li>座號兩排都要畫，例如 7 號畫 0 和 7。</li><li>畫錯時，用筆的拿立可帶蓋掉，用鉛筆的擦乾淨，再塗新的圓圈。</li><li>立可帶不要遮到四個角的黑色方塊。</li></ul><h2>老師掃描</h2><ul><li>把答案卡平放在桌上，光線要夠，避開影子。</li><li>四個角都進到畫面，聽到「嗶」就換下一張。</li><li>手機拿遠一點，四周留一些桌面，比貼近拍更準。</li><li>盡量不要開補光，鉛筆會反光。</li><li>忘了畫座號也能掃，掃完再點名字就好。</li><li>有漏讀的，同一張再掃一次就會補上。</li></ul><h2>印答案卡</h2><ul><li>列印選「實際大小」或「符合頁面」都可以。</li><li>影印也能用，但不要影印到歪掉或太淡。</li></ul><h2>資料在哪裡</h2><ul><li>只存在這支手機，不會上傳，也不用登入。</li><li>換手機前，到「備份」匯出一份，再到新手機匯入。</li></ul>`};
 
 function newExam(){S.cur='';Object.assign(ED,{xf:'new',xn:20,xc:(S.classes.find(c=>c.id===ED.lc)||S.classes[0]).id,xv:'',xd:''});mkOn=false;go('exam')}
 function openEdit(id,ret){ED={...ED,id,ret,mode:null,nv:null};go('edit')}
@@ -624,12 +700,12 @@ function wireScan(){scanHead(cnt(E())?'可以繼續掃，或直接看成績。':
   const v=$('#vid');if(!v){stream.getTracks().forEach(t=>t.stop());stream=null;return}v.srcObject=stream;await v.play().catch(()=>{});trkReset();$('#cam').classList.add('on');$('#go1').setAttribute('aria-label','停止掃描');$('#gt').textContent='按一下停止';document.body.style.overflow='hidden';torchOn=false;const tk=stream.getVideoTracks()[0];$('#lt').hidden=!(tk.getCapabilities&&tk.getCapabilities().torch);$('#lt').onclick=async()=>{try{await tk.applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;$('#lt').textContent=torchOn?'關燈':'補光';if(torchOn)$('#lv').innerHTML='補光會讓鉛筆反光，手機斜一點拿。光線夠就不用開。'}catch(e){}};liveOn=true;tick()};
  const files=async(f)=>{if(busy||!f.length)return;busy=true;FAIL=[];let ok=0;for(let i=0;i<f.length;i++){$('#s1')&&($('#s1').textContent=`讀取中，${i+1} / ${f.length}`);let r;try{r=await readFile(f[i])}catch(e){r={ok:false,reason:'無法讀取這張照片'}}if(!$('#fl'))break;if(!r.ok)FAIL.push([i+1,r.reason,'']);else{const t=took(r);ok++;scanHead(t.t)}await new Promise(z=>setTimeout(z,0))}busy=false;if(!$('#fl'))return;if(f.length>1||FAIL.length)scanHead(`讀好 ${ok} 張${FAIL.length?`，${FAIL.length} 張沒有讀到`:''}`);$('#fl').innerHTML=FAIL.map(([i,t,im])=>`<div class="wn"><b>${f.length>1?`第 ${i} 張沒有讀到`:'這張沒有讀到'}</b><p>${esc(t)}。請改好後再拍一次。</p>${im?`<img class="ph" src="${im}" alt="沒有讀到的答案卡">`:''}</div>`).join('')};
  ['f1','f2'].forEach(i=>{$('#'+i).onchange=e=>{const l=[...e.target.files];e.target.value='';files(l)}});$('#sd').onclick=()=>{const e=E();go(todo(e)?'fix':'res')}}
-function tick(){if(!liveOn)return;const v=$('#vid');if(!v)return;if(v.readyState>=2&&v.videoWidth){let r;try{r=readSrc(v,v.videoWidth,v.videoHeight,1100)}catch(e){r={ok:false,reason:''}}
-  const k=trk(r,E().n,torchOn);if(k.s==='none'){drawQuad(null);pill('請把答案卡放進畫面，四個角都要看得到')}
+function tick(){const t0=performance.now();if(!liveOn)return;const v=$('#vid');if(!v)return;if(v.readyState>=2&&v.videoWidth){let r;try{r=readSrc(v,v.videoWidth,v.videoHeight,1100)}catch(e){r={ok:false,reason:''}}
+  const k=trk(r,E().n,torchOn);if(k.s==='none'){drawQuad(null);k.mix?pill(k.why,'w'):pill('四個角都要入鏡，下面的考卷不要露出來')}
   else if(k.s==='done'){drawQuad(r,'#35cf8e');pill(k.last.seat==null?'沒有座號，先放著，請換下一張':'讀好了，請換下一張',k.last.seat==null?'w':'k')}
   else if(k.s==='hold'){drawQuad(r,k.why?'#f5b301':'#fff');pill(HOLD[k.why]||'請拿穩',k.why?'w':'')}
   else{const t=took(k.r);scanHead(t.t);drawQuad(r,'#35cf8e');pill(t.x.kind==='und'?'沒有座號，先放著，請換下一張':'讀好了，請換下一張',t.x.kind==='und'?'w':'k');beep();try{navigator.vibrate&&navigator.vibrate(t.x.kind==='dup'||t.x.kind==='und'?[80,60,80]:80)}catch(e){}}}
- setTimeout(tick,120)}
+ setTimeout(tick,Math.max(30,120-(performance.now()-t0)))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveOn)stopLive()});
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{S=clean(JSON.parse(e.newValue));if(!liveOn)render()}catch(x){}});
 render();
