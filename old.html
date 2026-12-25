@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-NnNSfoHciv1jdPMJNhlEPZYBbJnox9hMNQDclgk4A5I=' 'sha256-XOc2DmbTbxTO68bkKoMypM1UL0uSYeT4mQBoJj0NA8E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-NnNSfoHciv1jdPMJNhlEPZYBbJnox9hMNQDclgk4A5I=' 'sha256-AJapliaMu3u3mYFiWqtxhnEUzTtmlcvD1cEHB2hcESI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>讀卡機舊版（備用）</title>
 <meta name="claude:search" content="用手機拍照批改畫卡答案卡的讀卡工具，像學校的讀卡機。可下載 A5 的 60 題 A–D 單選答案卡，分班級管理名單與多場考試，連續掃描或上傳照片自動辨識座號與作答並算分。成績頁有分數分布柱狀圖、每題答對率與鑑別度，可匯出分頁的 Excel。">
@@ -35,6 +35,7 @@ h2{font-size:22px;font-weight:900;margin:24px 0 6px;line-height:1.2}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .w{color:var(--warn)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1140,8 +1141,11 @@ $('#clr').addEventListener('click',()=>{const e=E();openDlg(`<h3>清除「${esc(
   $('#yes').onclick=()=>{e.stu={};e.dups=[];e.und=[];$('#log').innerHTML='';save();updateNav();renderResults();closeDlg();};});
 
 // 學生詳細／手動修正
-function openDlg(h){$('#sheet').innerHTML=h;$('#dlg').classList.add('on');}
-function closeDlg(){$('#dlg').classList.remove('on');}
+// 視窗打開時，把後面那一頁固定住，免得滑到後面去（iPhone 只能用這個辦法）
+let pgY=null;const pgLock=on=>{const b=document.body.style;if(on){if(pgY!=null)return;pgY=scrollY;b.position='fixed';b.top=-pgY+'px';b.left=b.right='0';b.width='100%';}else if(pgY!=null){const y=pgY;pgY=null;b.position=b.top=b.left=b.right=b.width='';scrollTo(0,y);}};
+function openDlg(h){$('#sheet').innerHTML=h;if(!$('#dlg').classList.contains('on'))$('#sheet').scrollTop=0;$('#dlg').classList.add('on');pgLock(1);}
+function closeDlg(){$('#dlg').classList.remove('on');pgLock(0);}
+addEventListener('hashchange',()=>{if(pgY!=null){pgY=0;document.body.style.top='0';}},true);
 $('#dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg'||ev.target.closest('[data-close]'))closeDlg();});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeDlg();});
 // 平常只能看；按「更改答案」才能動，按「儲存」才真的改。ed：正在編輯的答案（還沒存）
