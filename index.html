@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-NnNSfoHciv1jdPMJNhlEPZYBbJnox9hMNQDclgk4A5I=' 'sha256-r/TuB3SeFEKRfnpfi3VtVqk1E7e0E9ton+77tS6Y5XQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js 'sha256-qymB6w07diTlaEZ9uQZtG+mYSZ3Nj/2kHxOe/jlMWb0=' 'sha256-IRct7lxjQL+gesd0Iq1iM5ChBjx/fp+dfIK0M0uq+aI=' 'sha256-NnNSfoHciv1jdPMJNhlEPZYBbJnox9hMNQDclgk4A5I=' 'sha256-lkzZxS4SA5oQFYub5cR3NIMzy4Zo90L4Gxhmy2PXHQY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com; frame-src https://score-report-78428.firebaseapp.com; child-src https://score-report-78428.firebaseapp.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>讀卡機</title>
 <meta name="claude:search" content="用手機拍照批改畫卡答案卡的讀卡工具，像學校的讀卡機。可下載 A5 的 60 題 A–D 單選答案卡，分班級管理名單與多場考試，連續掃描或上傳照片自動辨識座號與作答並算分。成績頁有分數分布柱狀圖、每題答對率與鑑別度，可匯出分頁的 Excel。">
@@ -1139,11 +1139,21 @@ function qrPages(c,seats,par){const tok=tokOf(c,par?'ptok':'tok'),nm=names(c),ou
       x.strokeStyle='#999';x.lineWidth=0.25;x.setLineDash([1.5,1.5]);x.strokeRect(X,Y,W,H);x.setLineDash([]);});
     out.push(cv);}
   return out;}
+// 備用卡：先印好的座號，代碼先記起來。之後名單加上這個座號，就會自動用同一張卡
+const spareTxt=()=>S.classes.map(c=>{const u=seatsOf(c),l=(c.sp||[]).filter(s=>!u.includes(s));return l.length?`${c.name}還有 ${l.join('、')} 號的備用卡。`:''}).filter(Boolean).join('');
+function spareIn(d){if(!d||d.kind!=='spare'||!Array.isArray(d.l))throw 0;const ok=t=>/^[A-Za-z0-9]{22}$/.test(t),o=[];
+  for(const g of d.l){const m=S.classes.filter(c=>c.name.includes(g.c));if(m.length!==1){o.push(`找不到「${g.c}」這個班，沒有登記。`);continue;}
+    const c=m[0],u=seatsOf(c),A=[],B=[];c.tok=c.tok||{};c.ptok=c.ptok||{};
+    for(const x of g.s){if(!(x.s>=1&&x.s<=99)||!ok(x.t)||!ok(x.p))throw 0;if(u.includes(x.s)&&(c.tok[x.s]!==x.t||c.ptok[x.s]!==x.p)){B.push(x.s);continue;}c.tok[x.s]=x.t;c.ptok[x.s]=x.p;A.push(x.s);}
+    if(A.length){c.sp=[...new Set([...(c.sp||[]),...A])].sort((a,b)=>a-b);o.push(`${c.name} ${A.join('、')} 號登記好了。`);}if(B.length)o.push(`${c.name} ${B.join('、')} 號已經有人在用，沒有登記。`);}
+  save();return o.join('');}
 function qrDlg(c){const all=seatsOf(c);
   openDlg(`<h3>「${esc(c.name)}」的 QR code</h3><p class="note">學生和家長的代碼不同，請分開印、分開發。同一張可以一直用，之後每次上傳成績都會自動更新。目前有 ${all.length} 人。</p>
   <div style="display:grid;gap:12px"><label class="field">給誰的<select id="qrW"><option value="tok">學生</option><option value="ptok">家長</option></select></label><label class="field">只印這些座號（空白就是全班）<input id="qrS" placeholder="例如：15, 16"></label>
   <div class="row"><button class="btn pri" id="qrGo"${all.length?'':' disabled'}>產生 PDF</button><button class="btn" data-close>關閉</button></div><p class="note" id="qrM" style="margin:0">${all.length?'':'請先在名單貼上「座號 姓名」。'}</p>
-  <label class="field">QR code 外流時，作廢重發（填座號）<input id="qrR" type="number" min="1" max="99" inputmode="numeric"></label><div class="row"><button class="btn red" id="qrX">作廢並換新的</button></div></div>`);
+  <label class="field">QR code 外流時，作廢重發（填座號）<input id="qrR" type="number" min="1" max="99" inputmode="numeric"></label><div class="row"><button class="btn red" id="qrX">作廢並換新的</button></div>
+  <div class="field">預先印好的備用卡<label class="btn" style="display:grid;place-items:center;cursor:pointer;text-align:center">登記備用卡<input type="file" id="qrB" accept=".json,application/json" hidden></label></div><p class="note" id="qrBM" role="status" style="margin:0">${esc(spareTxt())}</p></div>`);
+  $('#qrB').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;let t='';try{t=spareIn(JSON.parse(await f.text()))}catch(x){t='這不是備用卡的登記檔。'}$('#qrBM')&&($('#qrBM').textContent=t);};
   const F=()=>$('#qrW').value,wn=f=>f==='ptok'?'家長':'學生';$('#qrW').onchange=()=>{const b=$('#qrX');b.dataset.s='';b.textContent='作廢並換新的';};
   const say=t=>$('#qrM')&&($('#qrM').textContent=t);
   $('#qrGo').onclick=async()=>{const w=($('#qrS').value.match(/\d+/g)||[]).map(Number),bad=w.filter(s=>!all.includes(s));if(bad.length)return say(`名單上沒有 ${bad.join('、')} 號。`);
